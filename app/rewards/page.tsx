@@ -13,7 +13,7 @@ const BADGES = ['Star performer', 'Team player', 'Customer hero', 'Innovator', '
 export default function Rewards() {
   const s = useApp(); const { openPayment } = useUI();
   const [pts, setPts] = useState<Record<string, number>>({ 'Kabir Sethi': 4200, 'Riya Sen': 3650, 'Arjun Mehta': 3100, 'Sara Khan': 2800, 'Nisha Kapoor': 2400, 'Dev Sharma': 1900, 'Meera Iyer': 1500 });
-  const [wall, setWall] = useState([{ to: 'Kabir Sethi', from: 'Aditi Verma', badge: 'Customer hero', pts: 500, msg: 'Zero failed payouts during Diwali rush' }, { to: 'Riya Sen', from: 'Nisha Kapoor', badge: 'Team player', pts: 300, msg: 'Covered two shifts for the team' }]);
+  const [wall, setWall] = useState([{ to: 'Kabir Sethi', from: 'Anshul Malik', badge: 'Customer hero', pts: 500, msg: 'Zero failed payouts during Diwali rush' }, { to: 'Riya Sen', from: 'Nisha Kapoor', badge: 'Team player', pts: 300, msg: 'Covered two shifts for the team' }]);
   const [give, setGive] = useState(false);
   const [f, setF] = useState({ to: s.people[1].name, badge: BADGES[0], pts: '500', msg: '' });
   const [err, setErr] = useState<Record<string, string>>({});
@@ -26,7 +26,7 @@ export default function Rewards() {
     if (f.msg.trim().length < 10) e.msg = 'Message must be at least 10 characters';
     setErr(e); if (Object.keys(e).length) return;
     setPts({ ...pts, [f.to]: (pts[f.to] || 0) + p }); setBudget(budget - p / 10);
-    setWall([{ to: f.to, from: 'Aditi Verma', badge: f.badge, pts: p, msg: f.msg.trim() }, ...wall]);
+    setWall([{ to: f.to, from: 'Anshul Malik', badge: f.badge, pts: p, msg: f.msg.trim() }, ...wall]);
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#047857', '#0DA678', '#FBBF24'] });
     toast.success(`${p} points sent to ${f.to}`); setGive(false); setF({ ...f, msg: '' });
   };

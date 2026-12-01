@@ -84,7 +84,18 @@ export const useApp = create<AppState>()(
       set: (patch) => set(patch),
       reset: () => set(initial()),
     }),
-    { name: 'budgetree-hr-v1' }
+    {
+      name: 'budgetree-hr-v1',
+      version: 1,
+      migrate: (persisted) => {
+        const state = persisted as AppState;
+        return {
+          ...state,
+          people: state.people?.map((person) => person.manager === 'Aditi Verma' ? { ...person, manager: 'Anshul Malik' } : person) ?? PEOPLE,
+          announcements: state.announcements?.map((announcement) => announcement.by === 'Aditi Verma' ? { ...announcement, by: 'Anshul Malik' } : announcement) ?? ANNOUNCEMENTS,
+        };
+      },
+    }
   )
 );
 

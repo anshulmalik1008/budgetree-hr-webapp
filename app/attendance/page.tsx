@@ -1,9 +1,9 @@
 'use client';
-import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, CheckCheck, Upload, Pencil, MapPin, Clock, Zap, CalendarDays, TrendingUp, ChevronLeft, ChevronRight, Send, Check as CheckI, X, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
 import { Button, Card, Stat, PillTabs, SearchBox, Select, Badge, toneOf, Person as PersonCell, Drawer, Field, Input, Toggle, Chips, cn, Check } from '@/components/ui';
 import { DataTable } from '@/components/table';
@@ -15,31 +15,31 @@ const TABS = ['Live Attendance', 'Daily Attendance', 'Attendance Dashboard', 'Co
 const STATUSES = ['Present', 'Absent', 'Half day', 'Week off', 'Holiday', 'Paid leave', 'Unpaid leave'];
 
 function AttInner() {
-  const qs = useSearchParams();
   const s = useApp();
-  const [tab, setTab] = useState(qs.get('tab') || 'Live Attendance');
+  const [tab, setTab] = usePageTab('tab', TABS);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
   const staff = s.people.slice(0, 12).filter((p) => p.status !== 'Inactive' && p.name !== 'Meera Iyer');
-  const [day, setDay] = useState<Record<string, { status: string; inT: string; outT: string; ot: string; note: string }>>(() =>
-    Object.fromEntries(staff.map((p) => {
-      const pu = PUNCHES[p.name];
-      return [p.name, { status: pu ? (p.name === 'Rohan Gupta' ? 'Half day' : 'Present') : 'Absent', inT: pu ? to24(pu.time) : '', outT: '', ot: '', note: '' }];
-    })));
+  const [dayEdits, setDayEdits] = useState<Record<string, { status: string; inT: string; outT: string; ot: string; note: string }>>({});
+  const day = Object.fromEntries(staff.map((p) => {
+    const punch = PUNCHES[p.name];
+    return [p.id, dayEdits[p.id] ?? { status: punch ? (p.name === 'Rohan Gupta' ? 'Half day' : 'Present') : 'Absent', inT: punch ? to24(punch.time) : '', outT: '', ot: '', note: '' }];
+  }));
   const [edit, setEdit] = useState<string | null>(null);
   const [form, setForm] = useState({ status: 'Present', inT: '', outT: '', ot: '', note: '' });
   const [ferr, setFerr] = useState<Record<string, string>>({});
 
   const list = staff.filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()));
-  const openEdit = (n: string) => { setEdit(n); setForm(day[n]); setFerr({}); };
+  const openEdit = (id: string) => { setEdit(id); setForm(day[id]); setFerr({}); };
+  const editName = staff.find((p) => p.id === edit)?.name;
   const save = () => {
     const e: Record<string, string> = {};
     if (['Present', 'Half day'].includes(form.status) && !form.inT) e.inT = 'Punch-in time is required for this status';
     if (form.inT && form.outT && form.outT <= form.inT) e.outT = 'Punch-out must be after punch-in';
     if (form.ot && (Number(form.ot) < 0 || Number(form.ot) > 8)) e.ot = 'Overtime must be between 0 and 8 hours';
     setFerr(e);
-    if (Object.keys(e).length) return;
-    setDay({ ...day, [edit!]: form }); toast.success(`Attendance updated for ${edit}`); setEdit(null);
+    if (Object.keys(e).length || !edit) return;
+    setDayEdits((previous) => ({ ...previous, [edit]: form })); toast.success(`Attendance updated for ${editName}`); setEdit(null);
   };
 
   const live = list.map((p) => ({ p, pu: PUNCHES[p.name] }));
@@ -73,15 +73,15 @@ function AttInner() {
       </>
     );
   } else if (tab === 'Daily Attendance') {
-    const c = (st: string) => Object.entries(day).filter(([n, v]) => list.some((p) => p.name === n) && v.status === st).length;
+    const c = (st: string) => Object.entries(day).filter(([n, v]) => list.some((p) => p.id === n) && v.status === st).length;
     content = (
       <>
         <div className="mb-4 flex flex-wrap gap-2">{['Present', 'Absent', 'Half day', 'Paid leave'].map((st) => <Badge key={st} tone={toneOf(st)} className="!px-3 !py-1.5 !text-xs">{st} {c(st)}</Badge>)}</div>
-        <DataTable minWidth={900} rows={list.map((p) => ({ id: p.id, p, d: day[p.name] }))} cols={[
+        <DataTable minWidth={900} rows={list.map((p) => ({ id: p.id, p, d: day[p.id] }))} cols={[
           { key: 'n', header: 'Staff', width: 240, render: (x: any) => <PersonCell name={x.p.name} sub={x.p.role} /> },
           { key: 'i', header: 'First in', render: (x: any) => fmt12(x.d.inT) }, { key: 'o', header: 'Last out', render: (x: any) => fmt12(x.d.outT) },
           { key: 'h', header: 'Hours worked', render: (x: any) => hours(x.d.inT, x.d.outT) }, { key: 's', header: 'Status', render: (x: any) => <Badge tone={toneOf(x.d.status)}>{x.d.status}</Badge> },
-          { key: 'e', header: '', render: (x: any) => <Button size="sm" kind="secondary" icon={Pencil} onClick={() => openEdit(x.p.name)}>Edit</Button> },
+          { key: 'e', header: '', render: (x: any) => <Button size="sm" kind="secondary" icon={Pencil} onClick={() => openEdit(x.p.id)}>Edit</Button> },
         ]} />
       </>
     );
@@ -111,17 +111,17 @@ function AttInner() {
     <div>
       <PageHeader title="Attendance" sub="Real-time punches, daily status, rosters and corrections" actions={<>
         <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-white px-4 text-[13px] font-semibold transition hover:border-brand-300"><Upload className="h-4 w-4" />Import<input type="file" accept=".csv,.xlsx" className="hidden" onChange={(e) => e.target.files?.[0] && toast.success(`${e.target.files[0].name} imported - 0 errors`)} /></label>
-        <Button kind="secondary" icon={Download} onClick={() => downloadCSV('attendance-01-dec-2026', [['Staff', 'Status', 'In', 'Out', 'Hours'], ...staff.map((p) => [p.name, day[p.name].status, fmt12(day[p.name].inT), fmt12(day[p.name].outT), hours(day[p.name].inT, day[p.name].outT)])])}>Download report</Button>
-        <Button icon={CheckCheck} onClick={() => { setTab('Daily Attendance'); openEdit(staff.find((p) => day[p.name].status === 'Absent')?.name || staff[0].name); }}>Mark attendance</Button>
+        <Button kind="secondary" icon={Download} onClick={() => downloadCSV('attendance-01-dec-2026', [['Staff', 'Status', 'In', 'Out', 'Hours'], ...staff.map((p) => [p.name, day[p.id].status, fmt12(day[p.id].inT), fmt12(day[p.id].outT), hours(day[p.id].inT, day[p.id].outT)])])}>Download report</Button>
+        <Button icon={CheckCheck} disabled={!staff.length} onClick={() => { setTab('Daily Attendance'); openEdit(staff.find((p) => day[p.id].status === 'Absent')?.id || staff[0].id); }}>Mark attendance</Button>
       </>} />
       <div className="mb-5 grid grid-cols-3 gap-4">
         {Object.entries(counts).map(([k, v], i) => <Stat key={k} i={i} label={k === 'In' ? 'Punched in' : k} num={v} icon={k === 'In' ? CheckI : k === 'Late' ? Clock : X} tone={k === 'In' ? 'ok' : k === 'Late' ? 'warn' : 'bad'} sub={k === 'In' ? `of ${list.length} staff` : undefined} />)}
       </div>
       <PillTabs id="att-tabs" tabs={TABS} value={tab} onChange={setTab} />
       {['Daily Attendance', 'Attendance Dashboard', 'Live Attendance'].includes(tab) && <div className="mt-4 flex flex-wrap gap-3"><SearchBox value={q} onChange={setQ} className="w-full sm:w-64" /><Select value="All branches" options={['All branches', 'Noida HQ', 'Bengaluru']} className="w-40" label="Branch" /><Select value={tab === 'Attendance Dashboard' ? 'Nov 2026' : '01 Dec 2026'} options={tab === 'Attendance Dashboard' ? ['Nov 2026', 'Oct 2026'] : ['01 Dec 2026', '30 Nov 2026']} className="w-40" label="Date" /></div>}
-      <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4">{content}</motion.div>
+      <div className="mt-4">{content}</div>
 
-      <Drawer open={!!edit} onClose={() => setEdit(null)} title="Edit attendance" sub={`${edit} · Tue, 1 Dec 2026`}>
+      <Drawer open={!!edit} onClose={() => setEdit(null)} title="Edit attendance" sub={`${editName} · Tue, 1 Dec 2026`}>
         <div className="space-y-5">
           <div><div className="mb-2 text-xs font-bold uppercase text-muted">Status</div>
             <div className="flex flex-wrap gap-2">{STATUSES.map((st) => <button key={st} onClick={() => setForm({ ...form, status: st })} className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition', form.status === st ? 'border-brand-700 bg-brand-700 text-white' : 'border-line text-body hover:border-brand-300')}>{st}</button>)}</div>

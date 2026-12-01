@@ -47,7 +47,7 @@ export default function Dashboard() {
         <div className="relative flex flex-wrap items-end gap-6">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-brand-100"><Sparkles className="h-4 w-4" />Tue, 1 Dec 2026 · <Clock2 /></div>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{greet()}, Aditi 👋</h1>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{greet()}, Anshul Malik 👋</h1>
             <p className="mt-2 max-w-xl text-sm text-brand-100">Payday is today. {inr(net)} is ready for 11 staff and {pending} requests are waiting for you.</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link href="/payroll?tab=Run Payroll" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-[13px] font-bold text-brand-800 transition hover:-translate-y-0.5 hover:shadow-lg"><Zap className="h-4 w-4" />Run payroll</Link>

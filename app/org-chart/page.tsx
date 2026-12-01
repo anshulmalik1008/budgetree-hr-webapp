@@ -8,11 +8,11 @@ import { Avatar, Button, Card, cn } from '@/components/ui';
 import { useApp } from '@/lib/store';
 
 const TREE: Record<string, string[]> = {
-  'Rahul Arora': ['Nikhil Rao', 'Arjun Mehta', 'Kabir Sethi', 'Aditi Verma', 'Sara Khan'],
+  'Rahul Arora': ['Nikhil Rao', 'Arjun Mehta', 'Kabir Sethi', 'Anshul Malik', 'Sara Khan'],
   'Nikhil Rao': ['Rohan Gupta', 'Ishita Rao', 'Nisha Kapoor'], 'Arjun Mehta': ['Aman Verma', 'Karan Malhotra', 'Dev Sharma'],
-  'Kabir Sethi': ['Meera Iyer', 'Vikram Joshi'], 'Aditi Verma': ['Riya Sen', 'Tanya Bose'], 'Nisha Kapoor': ['Pooja Nair'],
+  'Kabir Sethi': ['Meera Iyer', 'Vikram Joshi'], 'Anshul Malik': ['Riya Sen', 'Tanya Bose'], 'Nisha Kapoor': ['Pooja Nair'],
 };
-const ROLES: Record<string, string> = { 'Rahul Arora': 'Founder & CEO', 'Nikhil Rao': 'Chief Growth Officer', 'Aditi Verma': 'HR Head' };
+const ROLES: Record<string, string> = { 'Rahul Arora': 'Founder & CEO', 'Nikhil Rao': 'Chief Growth Officer', 'Anshul Malik': 'HR Head' };
 
 function Node({ name, depth = 0 }: { name: string; depth?: number }) {
   const people = useApp((s) => s.people);

@@ -32,7 +32,7 @@ function ClaimInner() {
           </div>
           <div className="mt-5 mb-3 text-sm font-bold">Approval flow</div>
           <div className="grid gap-3 sm:grid-cols-3">
-            {[[c.who, 'Submitted', 'Done'], ['Aditi Verma', 'Manager approval', st === 'Pending' ? 'Pending' : st], ['Sara Khan', 'Finance approval', st === 'Approved' ? 'Pending' : 'Waiting']].map(([n, r, x], i) => (
+            {[[c.who, 'Submitted', 'Done'], ['Anshul Malik', 'Manager approval', st === 'Pending' ? 'Pending' : st], ['Sara Khan', 'Finance approval', st === 'Approved' ? 'Pending' : 'Waiting']].map(([n, r, x], i) => (
               <motion.div key={r} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }} className="flex items-center gap-3 rounded-xl bg-soft p-3">
                 <Avatar name={n} size={34} /><div><div className="text-[13px] font-bold">{n}</div><div className="text-[11px] text-muted">{r} · {x}</div></div>
               </motion.div>

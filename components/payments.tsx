@@ -65,7 +65,7 @@ function Success({ title, amount, id, utr, onDone, after }: { title: string; amo
         {after && <div className="flex justify-between"><span className="text-muted">Wallet balance now</span><span className="font-semibold">{after}</span></div>}
       </div>
       <div className="mt-6 flex w-full gap-2.5">
-        <Button kind="secondary" className="flex-1" icon={Receipt} onClick={() => toast.success('Receipt sent to aditi@budgetree.in')}>Email receipt</Button>
+        <Button kind="secondary" className="flex-1" icon={Receipt} onClick={() => toast.success('Demo receipt sent')}>Email receipt</Button>
         <Button className="flex-1" onClick={onDone}>Done</Button>
       </div>
     </div>

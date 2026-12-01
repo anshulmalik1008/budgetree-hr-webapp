@@ -17,7 +17,7 @@ const P = (o: Partial<Person> & Pick<Person, 'id' | 'name' | 'role' | 'dept'>): 
 export const PEOPLE: Person[] = [
   P({ id: 'BT-101', name: 'Nisha Kapoor', role: 'Product Manager', dept: 'Product', doj: '01/01/2024', phone: '+91 98100 00000', ctc: 65000, manager: 'Nikhil Rao', bank: 'HDFC Bank', acct: 'XXXXXX4021', upi: 'nisha@okhdfc', gender: 'Female' }),
   P({ id: 'BT-102', name: 'Arjun Mehta', role: 'Engineering Lead', dept: 'Engineering', doj: '04/02/2025', phone: '+91 98107 34291', ctc: 120000, days: 29, manager: 'Rahul Arora', bank: 'ICICI Bank', acct: 'XXXXXX4134', ifsc: 'ICIC0004321', mode: 'Selfie', gender: 'Male', blood: 'O+' }),
-  P({ id: 'BT-103', name: 'Riya Sen', role: 'HR Executive', dept: 'People', type: 'Probation', doj: '07/03/2026', phone: '+91 98114 68582', ctc: 38000, manager: 'Aditi Verma', bank: 'State Bank of India', acct: 'XXXXXX4247', ifsc: 'SBIN0011223', bankStatus: 'Failed', verify: 'Verified', shift: 'Morning 08:00 - 17:00', mode: 'QR code', status: 'Probation', upi: 'riya@oksbi' }),
+  P({ id: 'BT-103', name: 'Riya Sen', role: 'HR Executive', dept: 'People', type: 'Probation', doj: '07/03/2026', phone: '+91 98114 68582', ctc: 38000, manager: 'Anshul Malik', bank: 'State Bank of India', acct: 'XXXXXX4247', ifsc: 'SBIN0011223', bankStatus: 'Failed', verify: 'Verified', shift: 'Morning 08:00 - 17:00', mode: 'QR code', status: 'Probation', upi: 'riya@oksbi' }),
   P({ id: 'BT-104', name: 'Dev Sharma', role: 'QA Analyst', dept: 'Quality', doj: '10/04/2024', phone: '+91 98122 02873', ctc: 45000, days: 28.5, bank: 'Axis Bank', acct: 'XXXXXX4360', ifsc: 'UTIB0000456', verify: 'Failed', mode: 'Biometric', gender: 'Male', blood: 'A+' }),
   P({ id: 'BT-105', name: 'Sara Khan', role: 'Finance Associate', dept: 'Finance', type: 'Intern', doj: '13/05/2025', phone: '+91 98129 37164', ctc: 30000, manager: 'Kabir Sethi', bank: 'Kotak Mahindra Bank', acct: 'XXXXXX4473', ifsc: 'KKBK0000789', verify: 'Pending', shift: 'Flexible 9 hrs/day', status: 'Probation', upi: 'sara@okhdfc' }),
   P({ id: 'BT-106', name: 'Kabir Sethi', role: 'Operations Manager', dept: 'Operations', doj: '16/06/2026', phone: '+91 98136 71455', ctc: 85000, manager: 'Rahul Arora', branch: 'Bengaluru', mode: 'Selfie', gender: 'Male', blood: 'O-' }),
@@ -28,7 +28,7 @@ export const PEOPLE: Person[] = [
   P({ id: 'BT-111', name: 'Karan Malhotra', role: 'Frontend Developer', dept: 'Engineering', type: 'Intern', doj: '03/02/2025', phone: '+91 98173 42910', ctc: 0, bankStatus: 'Not verified', verify: 'Pending', status: 'Probation', gender: 'Male' }),
   P({ id: 'BT-112', name: 'Meera Iyer', role: 'Business Analyst', dept: 'Operations', doj: '06/03/2026', phone: '+91 98180 77201', ctc: 52000, manager: 'Kabir Sethi', bank: 'ICICI Bank', acct: 'XXXXXX5151', ifsc: 'ICIC0004321' }),
   P({ id: 'BT-113', name: 'Vikram Joshi', role: 'Office Assistant', dept: 'Admin', type: 'Contract', doj: '11/04/2026', phone: '+91 98187 45531', ctc: 18000, manager: 'Kabir Sethi', bank: 'Bank of Baroda', acct: 'XXXXXX5264', ifsc: 'BARB0NOIDAX', gender: 'Male', status: 'Inactive' }),
-  P({ id: 'BT-114', name: 'Tanya Bose', role: 'Legal Associate', dept: 'Legal', doj: '16/12/2025', phone: '+91 98194 12260', ctc: 50000, manager: 'Aditi Verma', bank: 'HDFC Bank', acct: 'XXXXXX5377', status: 'Inactive' }),
+  P({ id: 'BT-114', name: 'Tanya Bose', role: 'Legal Associate', dept: 'Legal', doj: '16/12/2025', phone: '+91 98194 12260', ctc: 50000, manager: 'Anshul Malik', bank: 'HDFC Bank', acct: 'XXXXXX5377', status: 'Inactive' }),
 ];
 
 export const inr = (v: number, dec = false) => {
@@ -105,8 +105,8 @@ export const SHIFTS = [
 ];
 
 export const ANNOUNCEMENTS = [
-  { title: 'Year-end holiday schedule', by: 'Aditi Verma', date: '28 Nov 2026', body: 'Office will remain closed on 25 Dec (Christmas). Optional holiday on 31 Dec can be availed through the app. Please plan handovers before 23 Dec.', reads: '12 / 14 read' },
-  { title: 'Post-Diwali WFH guidelines', by: 'Aditi Verma', date: '10 Nov 2026', body: 'WFH was allowed on 10 - 12 Nov. Please regularise attendance for these days from the app by 15 Nov so payroll is not affected.', reads: '14 / 14 read' },
+  { title: 'Year-end holiday schedule', by: 'Anshul Malik', date: '28 Nov 2026', body: 'Office will remain closed on 25 Dec (Christmas). Optional holiday on 31 Dec can be availed through the app. Please plan handovers before 23 Dec.', reads: '12 / 14 read' },
+  { title: 'Post-Diwali WFH guidelines', by: 'Anshul Malik', date: '10 Nov 2026', body: 'WFH was allowed on 10 - 12 Nov. Please regularise attendance for these days from the app by 15 Nov so payroll is not affected.', reads: '14 / 14 read' },
   { title: 'New expense policy', by: 'Sara Khan', date: '30 Oct 2026', body: 'Food claims are now capped at ₹600 per day and need a receipt. Travel claims above ₹5,000 need manager approval.', reads: '13 / 14 read' },
 ];
 
@@ -137,7 +137,7 @@ export const GOALS = [
   { goal: 'Launch HRMS mobile app v2', owner: 'Arjun Mehta', team: 'Engineering', p: 62, st: 'At risk' },
   { goal: 'Process ₹50 Cr payouts in Q4', owner: 'Kabir Sethi', team: 'Operations', p: 71, st: 'On track' },
   { goal: 'Cut payroll processing to 1 day', owner: 'Sara Khan', team: 'Finance', p: 90, st: 'On track' },
-  { goal: 'Hire 6 engineers', owner: 'Aditi Verma', team: 'People', p: 33, st: 'Off track' },
+  { goal: 'Hire 6 engineers', owner: 'Anshul Malik', team: 'People', p: 33, st: 'Off track' },
   { goal: 'NPS above 60', owner: 'Ishita Rao', team: 'Sales', p: 55, st: 'At risk' },
   { goal: 'ISO 27001 surveillance audit', owner: 'Tanya Bose', team: 'Legal', p: 100, st: 'Done' },
 ];

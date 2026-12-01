@@ -18,7 +18,7 @@ export default function Performance() {
   const [rate, setRate] = useState<any>(null);
   const [fb, setFb] = useState({ to: s.people[1].name, text: '' });
   const [fbErr, setFbErr] = useState('');
-  const [feed, setFeed] = useState([{ from: 'Aditi Verma', to: 'Kabir Sethi', text: 'Handled the Diwali payout spike without a single failed transfer. Great ownership.', when: '2 days ago' }, { from: 'Nisha Kapoor', to: 'Riya Sen', text: 'Fantastic job onboarding 4 new joiners in one week.', when: '5 days ago' }]);
+  const [feed, setFeed] = useState([{ from: 'Anshul Malik', to: 'Kabir Sethi', text: 'Handled the Diwali payout spike without a single failed transfer. Great ownership.', when: '2 days ago' }, { from: 'Nisha Kapoor', to: 'Riya Sen', text: 'Fantastic job onboarding 4 new joiners in one week.', when: '5 days ago' }]);
   const done = rows.filter((r) => r.mgr).length;
   return (
     <div>
@@ -44,7 +44,7 @@ export default function Performance() {
             <div className="space-y-4">
               <Field label="To" req><Select value={fb.to} onChange={(v) => setFb({ ...fb, to: v })} options={s.people.map((p) => p.name)} /></Field>
               <Field label="Feedback" req error={fbErr} hint={`${fb.text.length}/300`}><textarea value={fb.text} onChange={(e) => setFb({ ...fb, text: e.target.value.slice(0, 300) })} rows={4} className="w-full rounded-[10px] border border-line p-3 text-[13px] outline-none focus:border-brand-500" placeholder="Be specific about what went well" /></Field>
-              <Button icon={Send} onClick={() => { if (fb.text.trim().length < 10) return setFbErr('Write at least 10 characters'); setFbErr(''); setFeed([{ from: 'Aditi Verma', to: fb.to, text: fb.text.trim(), when: 'Just now' }, ...feed]); setFb({ ...fb, text: '' }); toast.success(`Feedback sent to ${fb.to}`); }}>Send feedback</Button>
+              <Button icon={Send} onClick={() => { if (fb.text.trim().length < 10) return setFbErr('Write at least 10 characters'); setFbErr(''); setFeed([{ from: 'Anshul Malik', to: fb.to, text: fb.text.trim(), when: 'Just now' }, ...feed]); setFb({ ...fb, text: '' }); toast.success(`Feedback sent to ${fb.to}`); }}>Send feedback</Button>
             </div>
           </Card>
           <Card title="Recent feedback">{feed.map((f, i) => <motion.div key={i + f.text} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="border-b border-line2 py-3 last:border-0"><div className="text-xs text-muted"><b className="text-ink">{f.from}</b> → <b className="text-ink">{f.to}</b> · {f.when}</div><div className="mt-1 text-[13px] text-body">{f.text}</div></motion.div>)}</Card>

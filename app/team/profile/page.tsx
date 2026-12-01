@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, AlertCircle, Save, ShieldCheck, Pencil, Upload, Download, FileText, Clock, Camera, Zap, Eye, Lock, Plus, Trash2, Briefcase, CalendarDays, Heart, Star, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
 import { Button, Card, Badge, toneOf, Field, Input, Select, Toggle, Stat, Chips, cn, Empty } from '@/components/ui';
 import { DataTable } from '@/components/table';
@@ -21,7 +22,7 @@ function ProfileInner() {
   const s = useApp();
   const { openPayment } = useUI();
   const p = s.people.find((x) => x.id === qs.get('id')) || s.people[6];
-  const [sec, setSec] = useState(qs.get('sec') || 'Personal Details');
+  const [sec, setSec] = usePageTab('sec', MENU);
   const [edit, setEdit] = useState(false);
   const [f, setF] = useState<Record<string, string>>({});
   const [err, setErr] = useState<Record<string, string>>({});
@@ -31,6 +32,7 @@ function ProfileInner() {
       role: p.role, dept: p.dept, branch: p.branch, type: p.type, manager: p.manager, holder: p.name, bank: p.bank === '-' ? '' : p.bank, acct: '50100234567' + p.id.slice(-2), acct2: '50100234567' + p.id.slice(-2), ifsc: p.ifsc === '-' ? '' : p.ifsc, upi: p.upi || '' });
     setEdit(false); setErr({});
   }, [p.id]);
+  useEffect(() => { setEdit(false); setErr({}); }, [sec]);
   const u = (k: string) => (e: any) => setF({ ...f, [k]: e?.target ? e.target.value : e });
 
   const saveSec = (rules: Record<string, (v: string) => string | null>, patch: () => void) => {
@@ -197,7 +199,7 @@ function ProfileInner() {
           {MENU.map((m) => {
             const warn = (m === 'Staff Verification' && p.verify !== 'Verified') || (m === 'Bank Account' && p.bankStatus !== 'Verified');
             return (
-              <button key={m} onClick={() => { setSec(m); setEdit(false); setErr({}); }} className={cn('relative flex w-full items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold transition', sec === m ? 'text-brand-700' : 'text-body hover:bg-soft')}>
+              <button key={m} onClick={() => setSec(m)} className={cn('relative flex w-full items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-semibold transition', sec === m ? 'text-brand-700' : 'text-body hover:bg-soft')}>
                 {sec === m && <motion.span layoutId="prof" className="absolute inset-0 rounded-[10px] bg-brand-100" />}
                 <span className="relative flex-1">{m}{warn && <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-red-600"><AlertCircle className="h-3 w-3" />Not verified</span>}</span>
                 <ChevronRight className="relative h-4 w-4 text-muted" />
@@ -205,7 +207,7 @@ function ProfileInner() {
             );
           })}
         </nav>
-        <motion.div key={sec} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>{body}</motion.div>
+        <div>{body}</div>
       </div>
     </div>
   );

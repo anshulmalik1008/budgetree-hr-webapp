@@ -19,7 +19,7 @@ export default function Announcements() {
   const send = (when: string) => {
     setTouched(true);
     if (e.t || e.m) return toast.error('Please fix the highlighted fields');
-    s.set({ announcements: [{ title: t.trim(), by: 'Aditi Verma', date: when === 'now' ? '01 Dec 2026' : 'Scheduled · 02 Dec, 10:00 AM', body: m.trim(), reads: when === 'now' ? '0 / 14 read' : 'Scheduled' }, ...s.announcements] });
+    s.set({ announcements: [{ title: t.trim(), by: 'Anshul Malik', date: when === 'now' ? '01 Dec 2026' : 'Scheduled · 02 Dec, 10:00 AM', body: m.trim(), reads: when === 'now' ? '0 / 14 read' : 'Scheduled' }, ...s.announcements] });
     toast.success(when === 'now' ? `Announcement sent to ${aud}${push ? ' via push & WhatsApp' : ''}` : 'Announcement scheduled for tomorrow 10:00 AM');
     setT(''); setM(''); setTouched(false);
   };

@@ -1,9 +1,10 @@
 'use client';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Suspense, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Settings, Zap, AlertTriangle, Plus, ArrowRight, Wallet, CheckCircle2, Clock, FileSpreadsheet, Lock, Save, Send, Share2, MoreVertical, Upload, Download, RefreshCw, Gift, Eye } from 'lucide-react';
 import { toast } from 'sonner';
+import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
 import { Button, Card, Stat, PillTabs, SearchBox, Select, Badge, toneOf, Person as PersonCell, Modal, Field, Input, Drawer, cn } from '@/components/ui';
 import { DataTable } from '@/components/table';
@@ -16,17 +17,17 @@ import { downloadCSV } from '@/lib/download';
 const TABS = ['Payroll Summary', 'Run Payroll', 'Advance', 'Incentives', 'Reimbursements', 'TDS', 'Payment History'];
 
 function PayrollInner() {
-  const qs = useSearchParams();
   const router = useRouter();
   const s = useApp();
   const { openPayment, openAddFunds } = useUI();
-  const [tab, setTab] = useState(qs.get('tab') || 'Payroll Summary');
+  const [tab, setTab] = usePageTab('tab', TABS);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string[]>([]);
   const [month, setMonth] = useState('Nov 2026');
   const [amtModal, setAmtModal] = useState<{ kind: 'advance' | 'incentive' | 'reimb'; p: Person } | null>(null);
   const [tdsFor, setTdsFor] = useState<Person | null>(null);
   const [more, setMore] = useState(false);
+  useEffect(() => setSel([]), [tab]);
 
   const staff = useMemo(() => s.people.filter((p) => p.status !== 'Inactive' && (!q || p.name.toLowerCase().includes(q.toLowerCase()))), [s.people, q]);
   const rows = staff.map((p) => ({ p, r: payrollRow(p), st: s.payroll[p.id] || { finalized: false, paid: false, advance: 0, incentive: 0, reimb: 0 } }));
@@ -167,8 +168,8 @@ function PayrollInner() {
     );
   } else {
     const hist = [
-      ...rows.filter((x) => x.st.paid).map((x) => ({ id: 'S' + x.p.id, who: x.p.name, role: x.p.role, date: 'Today', type: 'Salary', amt: payable(x), st: 'Success', utr: x.st.utr || '-', by: 'Aditi Verma' })),
-      ...s.txns.filter((t) => t.amount < 0).map((t) => ({ id: t.id, who: t.title.split(' - ')[1] || 'Budgetree', role: t.title.split(' - ')[0], date: t.date, type: t.title.split(' - ')[0], amt: -t.amount, st: t.status, utr: t.utr || '-', by: 'Aditi Verma' })),
+      ...rows.filter((x) => x.st.paid).map((x) => ({ id: 'S' + x.p.id, who: x.p.name, role: x.p.role, date: 'Today', type: 'Salary', amt: payable(x), st: 'Success', utr: x.st.utr || '-', by: 'Anshul Malik' })),
+      ...s.txns.filter((t) => t.amount < 0).map((t) => ({ id: t.id, who: t.title.split(' - ')[1] || 'Budgetree', role: t.title.split(' - ')[0], date: t.date, type: t.title.split(' - ')[0], amt: -t.amount, st: t.status, utr: t.utr || '-', by: 'Anshul Malik' })),
     ];
     content = (
       <>
@@ -189,9 +190,9 @@ function PayrollInner() {
         <Button kind="secondary" icon={Settings} onClick={() => router.push('/settings')}>Payroll settings</Button>
         <Button icon={Zap} onClick={() => setTab('Run Payroll')}>Run payroll</Button>
       </>} />
-      <PillTabs id="pay-tabs" tabs={TABS} value={tab} onChange={(t) => { setTab(t); setSel([]); }} />
+      <PillTabs id="pay-tabs" tabs={TABS} value={tab} onChange={setTab} />
       {tab !== 'Payroll Summary' && <div className="my-4"><SearchBox value={q} onChange={setQ} className="w-full sm:w-72" /></div>}
-      <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={tab === 'Payroll Summary' ? 'mt-5' : ''}>{content}</motion.div>
+      <div className={tab === 'Payroll Summary' ? 'mt-5' : ''}>{content}</div>
       <AmountModal data={amtModal} onClose={() => setAmtModal(null)} />
       <Drawer open={!!tdsFor} onClose={() => setTdsFor(null)} title={`TDS - ${tdsFor?.name}`} sub="FY 2026-27 · New regime">
         {tdsFor && (

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Layers, Share2, Plus, Download, Upload, ShieldCheck, Landmark, Check as CheckI, Pencil, Zap, Users, Shield, UserPlus, Copy, MessageCircle, Send, Mail, QrCode, AlertCircle, Clock } from 'lucide-react';
 import { toast } from 'sonner';
+import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
 import { Button, Card, Stat, PillTabs, SearchBox, Select, Badge, toneOf, Person as PersonCell, Toggle, Modal, Field, Input, Chips, Progress, cn } from '@/components/ui';
 import { DataTable, Col } from '@/components/table';
@@ -20,12 +21,14 @@ function TeamInner() {
   const { openPayment } = useUI();
   const router = useRouter();
   const qs = useSearchParams();
-  const [tab, setTab] = useState(qs.get('tab') || 'Staff Details');
+  const [tab, setTab] = usePageTab('tab', TABS);
   const [q, setQ] = useState('');
   const [branch, setBranch] = useState('All branches');
   const [dept, setDept] = useState('All departments');
   const [sel, setSel] = useState<string[]>([]);
-  const [add, setAdd] = useState(qs.get('add') === '1');
+  const addRequested = qs.get('add') === '1';
+  const [add, setAdd] = useState(addRequested);
+  useEffect(() => { if (addRequested) setAdd(true); }, [addRequested]);
   const [invite, setInvite] = useState(false);
   const [bulk, setBulk] = useState(false);
   const [salaryFor, setSalaryFor] = useState<Person | null>(null);
@@ -179,7 +182,7 @@ function TeamInner() {
         {tabAction[tab]}
         <Button kind="secondary" icon={Download} onClick={() => downloadCSV(`staff-${tab.toLowerCase().replace(/\W+/g, '-')}`, [['ID', 'Name', 'Role', 'Department', 'Type', 'DOJ', 'Phone', 'Branch', 'CTC', 'Bank', 'Bank status', 'Verification'], ...people.map((p) => [p.id, p.name, p.role, p.dept, p.type, p.doj, p.phone, p.branch, p.ctc, p.bank, p.bankStatus, p.verify])])}>Export</Button>
       </div>
-      <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{content}</motion.div>
+      <div>{content}</div>
 
       <AddStaff open={add} onClose={() => setAdd(false)} />
       <InviteStaff open={invite} onClose={() => setInvite(false)} />

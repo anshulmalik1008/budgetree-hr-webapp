@@ -1,9 +1,10 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MessageCircle, User, Download, Plus, Briefcase, MoreVertical } from 'lucide-react';
 import { toast } from 'sonner';
+import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
 import { Avatar, Button, Chips, SearchBox, Select, Badge, Modal, Field, Input, Card } from '@/components/ui';
 import { useApp } from '@/lib/store';
@@ -13,8 +14,7 @@ import { downloadCSV } from '@/lib/download';
 function DirInner() {
   const s = useApp();
   const router = useRouter();
-  const qs = useSearchParams();
-  const [view, setView] = useState(qs.get('view') === 'departments' ? 'Departments' : 'People');
+  const [view, setView] = usePageTab('view', ['People', 'Departments'], ['people', 'departments']);
   const [q, setQ] = useState('');
   const [dept, setDept] = useState('All departments');
   const [add, setAdd] = useState(false);

@@ -103,8 +103,8 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         </Link>
         <div className="relative">
           <button onClick={() => setMenu(!menu)} className="flex items-center gap-2.5 rounded-[10px] py-1 pl-1 pr-2 transition hover:bg-soft">
-            <Avatar name="Aditi Verma" size={34} />
-            <div className="hidden text-left sm:block"><div className="text-[13px] font-bold leading-tight">Aditi Verma</div><div className="text-[11px] text-muted">HR Admin</div></div>
+            <Avatar name="Anshul Malik" size={34} />
+            <div className="hidden text-left sm:block"><div className="text-[13px] font-bold leading-tight">Anshul Malik</div><div className="text-[11px] text-muted">HR Admin</div></div>
             <ChevronDown className="h-4 w-4 text-muted" />
           </button>
           <AnimatePresence>
@@ -198,11 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </AnimatePresence>
       <div className="px-4 pb-10 md:px-7 lg:ml-[256px]">
         <Topbar onMenu={() => setOpen(true)} />
-        <AnimatePresence mode="wait">
-          <motion.main key={path} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-            {children}
-          </motion.main>
-        </AnimatePresence>
+        <main>{children}</main>
       </div>
       <Palette />
     </div>
