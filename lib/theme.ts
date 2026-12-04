@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 
 export type Mode = 'light' | 'dark' | 'system';
 type S = { admin: Mode; app: Mode | null; setAdmin: (m: Mode) => void; setApp: (m: Mode) => void };
-/** Admin portals default to light. The employee app asks on first launch. */
+/** Admin portals and the employee app both default to light; users can switch in settings. */
 export const useTheme = create<S>()(persist((set) => ({
   admin: 'light', app: null,
   setAdmin: (m) => set({ admin: m }),
@@ -20,4 +20,4 @@ export function apply(dark: boolean) {
   setTimeout(() => r.classList.remove('theme-anim'), 400);
 }
 /** Inline script for <head>: sets the right class before first paint (no flash). */
-export const NO_FLASH = "try{var s=JSON.parse(localStorage.getItem('budgetree-theme-v2')||'{}').state||{};var a=location.pathname.indexOf('/app')===0;var m=a?(s.app||'system'):(s.admin||'light');var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}";
+export const NO_FLASH = "try{var s=JSON.parse(localStorage.getItem('budgetree-theme-v2')||'{}').state||{};var a=location.pathname.indexOf('/app')===0;var m=a?(s.app||'light'):(s.admin||'light');var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}";

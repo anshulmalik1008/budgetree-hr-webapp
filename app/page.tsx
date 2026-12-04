@@ -91,7 +91,7 @@ function Login() {
                 <div className="mt-6 rounded-2xl border border-dashed border-line p-4">
                   <div className="text-[11px] font-bold uppercase tracking-wide text-muted">Demo accounts</div>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {[['hr@budgetree.in', 'Anshul Malik', 'HR Admin'], ['jainat@budgetree.in', 'Jainat', 'Management']].map(([em, n, r]) => (
+                    {[['hr@budgetree.in', 'Anshul Malik', 'HR Admin'], ['ceo@budgetree.in', 'CEO', 'Management']].map(([em, n, r]) => (
                       <button key={em} onClick={() => { setEmail(em); setErr({}); }} className={`flex items-center gap-2 rounded-xl border p-2 text-left transition hover:border-brand-400 ${email === em ? 'border-brand-500 bg-brand-50' : 'border-line'}`}>
                         <Avatar name={n} size={30} /><div className="min-w-0"><div className="truncate text-xs font-bold">{r}</div><div className="truncate text-[11px] text-muted">{em}</div></div>
                       </button>

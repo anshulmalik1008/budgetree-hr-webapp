@@ -33,17 +33,17 @@ export default function HRHome() {
   ].filter((x) => x.show);
   return (
     <div className="space-y-6">
-      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[28px] hero-dark p-7 text-white">
+      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[24px] hero-dark p-5 text-white sm:rounded-[28px] sm:p-7">
         <div className="absolute inset-0 opacity-70" style={{ background: 'radial-gradient(50% 80% at 90% 0%, #0DA67855, transparent), radial-gradient(40% 60% at 0% 100%, #34B38533, transparent)' }} />
         <div className="relative flex flex-wrap items-end gap-6">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-emerald-200/80">{now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
-            <h1 className="mt-1.5 text-[30px] font-extrabold tracking-tight">{greet()}, Anshul Malik</h1>
+            <h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight sm:text-[30px]">{greet()}, Anshul Malik</h1>
             <p className="mt-1 text-sm text-emerald-100/75">You have {tasks.length} things to look at today. Everything else is running on autopilot.</p>
           </div>
-          <div className="flex gap-2.5">
-            <Link href="/hr/payroll"><Button kind="secondary" className="!border-white/20 !bg-white/10 !text-white hover:!bg-white/20">Run payroll</Button></Link>
-            <Link href="/hr/recognition?give=1"><Button className="!bg-gold !text-[#1B1507] !shadow-none">Recognize</Button></Link>
+          <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto">
+            <Link href="/hr/payroll"><Button kind="secondary" className="w-full !border-white/20 !bg-white/10 !text-white hover:!bg-white/20">Run payroll</Button></Link>
+            <Link href="/hr/recognition?give=1"><Button className="w-full !bg-gold !text-[#1B1507] !shadow-none">Recognize</Button></Link>
           </div>
         </div>
       </motion.section>

@@ -9,7 +9,7 @@ import { PaymentGate, AddFunds, UpgradeModal } from './payments';
 export function Providers({ children }: { children: React.ReactNode }) {
   const inApp = usePathname().startsWith('/app');
   const t = useTheme();
-  const mode = inApp ? (t.app || 'system') : t.admin;
+  const mode = inApp ? (t.app || 'light') : t.admin;
   const [sys, setSys] = useState(false);
   useEffect(() => { const mq = window.matchMedia('(prefers-color-scheme: dark)'); setSys(mq.matches); const h = (e: MediaQueryListEvent) => setSys(e.matches); mq.addEventListener('change', h); return () => mq.removeEventListener('change', h); }, []);
   const dark = mode === 'dark' || (mode === 'system' && sys);

@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 export type Portal = 'hr' | 'mgmt';
 export const ADMIN_ACCOUNTS: Record<string, { portal: Portal; name: string; title: string }> = {
   'hr@budgetree.in': { portal: 'hr', name: 'Anshul Malik', title: 'HR Admin' },
-  'jainat@budgetree.in': { portal: 'mgmt', name: 'Jainat', title: 'Management' },
+  'ceo@budgetree.in': { portal: 'mgmt', name: 'CEO', title: 'Chief Executive' },
 };
 export const PUBLIC_DOMAINS = ['gmail.com', 'yahoo.com', 'yahoo.in', 'hotmail.com', 'outlook.com', 'rediffmail.com', 'icloud.com', 'live.com', 'proton.me', 'protonmail.com'];
 

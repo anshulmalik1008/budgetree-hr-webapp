@@ -39,7 +39,7 @@ export function BudgetsPage({ mode }: { mode: 'hr' | 'mgmt' }) {
       <LineTabs id="bud" tabs={tabs} value={tab} onChange={setTab} counts={{ 'Budget requests': e.budgetReqs.filter((b) => b.status === 'Pending').length }} />
       <div className="mt-5">
         {tab === 'Giving budgets' && <DataTable rows={Object.entries(e.budgets).map(([name, v]) => ({ id: name, name, v }))} cols={[
-          { key: 'name', header: 'Person', render: (r: any) => <PersonCell name={r.name} sub={people.find((p) => p.name === r.name)?.role || (r.name === 'Jainat' ? 'Management' : r.name === 'Anshul Malik' ? 'HR Admin' : '')} /> },
+          { key: 'name', header: 'Person', render: (r: any) => <PersonCell name={r.name} sub={people.find((p) => p.name === r.name)?.role || (r.name === 'CEO' ? 'Management' : r.name === 'Anshul Malik' ? 'HR Admin' : '')} /> },
           { key: 'v', header: 'Budget left', render: (r: any) => <b>{r.v.toLocaleString('en-IN')} pts</b>, sort: (r: any) => r.v },
           { key: 'x', header: '', render: (r: any) => <Button size="sm" kind="secondary" icon={Pencil} onClick={() => { setErr(''); setEdit({ name: r.name, v: String(r.v) }); }}>Edit</Button> },
         ]} />}
@@ -100,7 +100,7 @@ export function BudgetsPage({ mode }: { mode: 'hr' | 'mgmt' }) {
       </Modal>
       <Modal open={wal} onClose={() => setWal(false)} width={460} title="Create wallet">
         <div className="space-y-4 p-6"><Field label="Wallet name" req error={wErr}><Input value={wf.name} onChange={(ev) => setWf({ ...wf, name: ev.target.value.slice(0, 40) })} placeholder="e.g. Engineering spot awards" /></Field>
-          <Field label="Owner"><Select value={wf.owner} onChange={(v) => setWf({ ...wf, owner: v })} options={['Anshul Malik', 'Jainat', ...people.filter((p) => p.status !== 'Inactive').map((p) => p.name)]} /></Field>
+          <Field label="Owner"><Select value={wf.owner} onChange={(v) => setWf({ ...wf, owner: v })} options={['Anshul Malik', 'CEO', ...people.filter((p) => p.status !== 'Inactive').map((p) => p.name)]} /></Field>
           <Field label="Who it funds"><Select value={wf.criteria} onChange={(v) => setWf({ ...wf, criteria: v })} options={['All employees', 'Department = Engineering', 'Department = Sales', 'Location = Bengaluru', 'Managers only']} /></Field>
           <div className="flex justify-end gap-2.5"><Button kind="secondary" onClick={() => setWal(false)}>Cancel</Button><Button onClick={() => { if (wf.name.trim().length < 3) return setWErr('Name must be at least 3 characters'); if (e.wallets.some((w) => w.name.toLowerCase() === wf.name.trim().toLowerCase())) return setWErr('A wallet with this name exists'); e.set({ wallets: [...e.wallets, { id: uid('W'), name: wf.name.trim(), owner: wf.owner, balance: 0, criteria: wf.criteria }] }); toast.success('Wallet created'); setWal(false); setWf({ ...wf, name: '' }); }}>Create</Button></div></div>
       </Modal>

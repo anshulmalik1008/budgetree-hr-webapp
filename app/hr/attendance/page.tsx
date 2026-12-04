@@ -5,6 +5,7 @@ import { Download, CheckCheck, Upload, Pencil, MapPin, Clock, Zap, CalendarDays,
 import { toast } from 'sonner';
 import { usePageTab } from '@/lib/navigation';
 import { PageHeader } from '@/components/shell';
+import { AppPunches } from '@/components/engage/app-punches';
 import { Button, Card, Stat, PillTabs, SearchBox, Select, Badge, toneOf, Person as PersonCell, Drawer, Field, Input, Toggle, Chips, cn, Check } from '@/components/ui';
 import { DataTable } from '@/components/table';
 import { useApp } from '@/lib/store';
@@ -114,6 +115,7 @@ function AttInner() {
         <Button kind="secondary" icon={Download} onClick={() => downloadCSV('attendance-01-dec-2026', [['Staff', 'Status', 'In', 'Out', 'Hours'], ...staff.map((p) => [p.name, day[p.id].status, fmt12(day[p.id].inT), fmt12(day[p.id].outT), hours(day[p.id].inT, day[p.id].outT)])])}>Download report</Button>
         <Button icon={CheckCheck} disabled={!staff.length} onClick={() => { setTab('Daily Attendance'); openEdit(staff.find((p) => day[p.id].status === 'Absent')?.id || staff[0].id); }}>Mark attendance</Button>
       </>} />
+      <AppPunches />
       <div className="mb-5 grid grid-cols-3 gap-4">
         {Object.entries(counts).map(([k, v], i) => <Stat key={k} i={i} label={k === 'In' ? 'Punched in' : k} num={v} icon={k === 'In' ? CheckI : k === 'Late' ? Clock : X} tone={k === 'In' ? 'ok' : k === 'Late' ? 'warn' : 'bad'} sub={k === 'In' ? `of ${list.length} staff` : undefined} />)}
       </div>

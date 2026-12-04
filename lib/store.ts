@@ -1,6 +1,9 @@
 'use client';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { audit } from './audit';
+import { hrSelfApproval, HR_SELF_MSG } from './hrteam';
+import { toast } from 'sonner';
 import { PEOPLE, Person, LEAVE_REQUESTS, CLAIMS, REGULARIZATIONS, ADVANCE_REQUESTS, ANNOUNCEMENTS, ASSETS } from './data';
 
 export type Txn = { id: string; title: string; amount: number; date: string; method: string; status: 'Success' | 'Processing' | 'Failed'; utr?: string };
@@ -69,6 +72,7 @@ export const useApp = create<AppState>()(
       debit: (amt, title, method = 'Wallet', utr) => {
         const id = txnId();
         set((s) => ({ wallet: s.wallet - amt, txns: [{ id, title, amount: -amt, date: now(), method, status: 'Success', utr }, ...s.txns] }));
+        audit('Paid', `${title} · ₹${amt.toLocaleString('en-IN')}`);
         return id;
       },
       credit: (amt, title, method) => {
@@ -77,9 +81,9 @@ export const useApp = create<AppState>()(
         return id;
       },
       updatePerson: (id, patch) => set((s) => ({ people: s.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
-      addPerson: (p) => set((s) => ({ people: [...s.people, p], payroll: { ...s.payroll, [p.id]: { finalized: false, paid: false, advance: 0, incentive: 0, reimb: 0 } } })),
+      addPerson: (p) => { audit('Added employee', `${p.name} · ${p.role}`); return set((s) => ({ people: [...s.people, p], payroll: { ...s.payroll, [p.id]: { finalized: false, paid: false, advance: 0, incentive: 0, reimb: 0 } } })); },
       setPay: (id, patch) => set((s) => ({ payroll: { ...s.payroll, [id]: { ...s.payroll[id], ...patch } } })),
-      setStatus: (kind, id, st) => set((s) => ({ [kind]: { ...(s[kind] as Record<string, Status>), [id]: st } }) as Partial<AppState>),
+      setStatus: (kind, id, st) => { const src = [...LEAVE_REQUESTS, ...CLAIMS, ...REGULARIZATIONS, ...ADVANCE_REQUESTS].find((x: any) => x.id === id) as any; if (st !== 'Pending' && hrSelfApproval(src?.who, get().people)) { toast.error(HR_SELF_MSG); return; } audit(`${st} ${({ leaveStatus: 'leave', claimStatus: 'claim', regStatus: 'regularisation', advStatus: 'advance' } as Record<string, string>)[kind]}`, id); set((s) => ({ [kind]: { ...(s[kind] as Record<string, Status>), [id]: st } }) as Partial<AppState>); },
       toggle: (key, val) => set((s) => ({ settings: { ...s.settings, [key]: val ?? !s.settings[key] } })),
       set: (patch) => set(patch),
       reset: () => set(initial()),
@@ -87,12 +91,18 @@ export const useApp = create<AppState>()(
     {
       name: 'budgetree-hr-v1',
       version: 1,
-      migrate: (persisted) => {
-        const state = persisted as AppState;
+      migrate: (persisted) => persisted as AppState,
+      merge: (persisted, current) => {
+        const state = { ...current, ...(persisted as Partial<AppState> | undefined) };
+        const ids = new Set(state.people.map((person) => person.id));
         return {
           ...state,
-          people: state.people?.map((person) => person.manager === 'Aditi Verma' ? { ...person, manager: 'Anshul Malik' } : person) ?? PEOPLE,
-          announcements: state.announcements?.map((announcement) => announcement.by === 'Aditi Verma' ? { ...announcement, by: 'Anshul Malik' } : announcement) ?? ANNOUNCEMENTS,
+          people: [...PEOPLE.filter((person) => !ids.has(person.id)), ...state.people].map((person) =>
+            person.manager === 'Aditi Verma' ? { ...person, manager: 'Anshul Malik' } : person
+          ),
+          announcements: state.announcements.map((announcement) =>
+            announcement.by === 'Aditi Verma' ? { ...announcement, by: 'Anshul Malik' } : announcement
+          ),
         };
       },
     }

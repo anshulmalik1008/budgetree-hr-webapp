@@ -61,7 +61,7 @@ export function ActionPlan() {
         <div className="grid gap-4 p-6 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Title" req error={err.title}><Input value={f.title} onChange={(ev) => setF({ ...f, title: ev.target.value.slice(0, 60) })} /></Field></div>
           <div className="sm:col-span-2"><Field label="Description" req error={err.desc}><Input value={f.desc} onChange={(ev) => setF({ ...f, desc: ev.target.value.slice(0, 160) })} /></Field></div>
-          <Field label="Owner"><Select value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={['Anshul Malik', 'Jainat', ...people.map((p) => p.name)]} /></Field>
+          <Field label="Owner"><Select value={f.owner} onChange={(v) => setF({ ...f, owner: v })} options={['Anshul Malik', 'CEO', ...people.map((p) => p.name)]} /></Field>
           <Field label="Due" req error={err.due}><Input type="date" min="2026-12-04" value={f.due} onChange={(ev) => setF({ ...f, due: ev.target.value })} /></Field>
           <Field label="Tag"><Select value={f.tag} onChange={(v) => setF({ ...f, tag: v })} options={['Wellbeing', 'Communication', 'Career', 'Workload', 'Recognition']} /></Field>
           <div className="flex items-end justify-end gap-2.5"><Button kind="secondary" onClick={() => setAdd(false)}>Cancel</Button><Button onClick={save}>Add task</Button></div>

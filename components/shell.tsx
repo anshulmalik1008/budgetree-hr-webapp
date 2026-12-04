@@ -9,7 +9,7 @@ import {
   Settings, Search, HelpCircle, Megaphone, ChevronDown, Menu, X, ChevronRight, Sparkles, RotateCcw, LogOut, ChevronsLeft, ChevronsRight,
   PanelRight, Bot, Trophy, Users2, Footprints, HeartHandshake, Coins, ShoppingBag, Building2, PieChart, TrendingUp, CheckSquare, Activity, Smile, Crown, Link2, Gamepad2,
 } from 'lucide-react';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useUI } from '@/lib/store';
 import { useEngage } from '@/lib/engage';
 import { useSession, ADMIN_ACCOUNTS, Portal } from '@/lib/session';
@@ -18,7 +18,7 @@ import { Avatar, cn, Badge } from './ui';
 import { toast } from 'sonner';
 import { EmployeeAppShell } from './app-shell';
 import { blocked } from '@/lib/features';
-import { Lock, ToggleRight, Route, Laptop, GraduationCap, FileSignature, ScrollText } from 'lucide-react';
+import { Lock, ToggleRight, Route, Laptop, GraduationCap, FileSignature, ScrollText, Eye, UserCheck, Inbox as InboxI, CalendarCheck as CalChk, Menu as MenuI, LayoutDashboard as LDash, Bell as BellI, ShieldCheck as ShieldI } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
 import { BrandLogo, BrandMark } from './brand';
 
@@ -42,6 +42,7 @@ export const MG_PINNED: NavItem[] = [
 export const MG_NAV: NavGroup[] = [
   { sec: 'Insights', icon: PieChart, items: [{ name: 'Workforce', href: '/mgmt/workforce', icon: Users }, { name: 'Cost & payroll', href: '/mgmt/cost', icon: IndianRupee }, { name: 'Engagement', href: '/mgmt/engagement', icon: Smile }, { name: 'Goals & OKRs', href: '/mgmt/goals', icon: Target }] },
   { sec: 'Culture', icon: Crown, items: [{ name: 'Recognition', href: '/mgmt/recognition', icon: Award }, { name: 'Budgets', href: '/mgmt/budgets', icon: Coins }, { name: 'Leaderboard', href: '/mgmt/leaderboard', icon: Trophy }, { name: 'Announcements', href: '/mgmt/announcements', icon: Megaphone }, { name: 'Org chart', href: '/mgmt/org-chart', icon: Network }] },
+  { sec: 'HR monitor', icon: Eye, items: [{ name: 'HR monitor', href: '/mgmt/hr-monitor', icon: Activity }, { name: 'HR team', href: '/mgmt/hr-team', icon: UserCheck }, { name: 'Attendance', href: '/hr/attendance', icon: Clock }, { name: 'Leave', href: '/hr/leave', icon: CalendarDays }, { name: 'Requests', href: '/hr/requests', icon: Inbox }, { name: 'Payroll', href: '/hr/payroll', icon: Wallet }, { name: 'Employees', href: '/hr/team', icon: Users }, { name: 'Recruitment', href: '/hr/recruitment', icon: Briefcase }, { name: 'Expenses', href: '/hr/expenses', icon: CreditCard }, { name: 'Compliance', href: '/hr/compliance', icon: ShieldCheck }] },
   { sec: 'Control', icon: Building2, items: [{ name: 'Access & features', href: '/mgmt/access', icon: ToggleRight }, { name: 'Admin hub', href: '/mgmt/admin', icon: LayoutGrid }, { name: 'Reports', href: '/mgmt/reports', icon: BarChart3 }, { name: 'Billing', href: '/mgmt/billing', icon: Wallet }] },
 ];
 
@@ -132,7 +133,8 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
     ? [[Wallet, 'Run payroll', '/hr/payroll'], [UserPlus, 'Add staff', '/hr/team?add=1'], [Award, 'Recognize', '/hr/recognition?give=1'], [Megaphone, 'Announce', '/hr/announcements'], [Gift, 'Send gift', '/hr/gifts'], [BarChart3, 'Reports', '/hr/reports']]
     : [[CheckSquare, 'Approvals', '/mgmt/approvals'], [Coins, 'Fund budget', '/mgmt/budgets'], [Award, 'Recognize', '/mgmt/recognition?give=1'], [Megaphone, 'Message all', '/mgmt/announcements'], [BarChart3, 'Reports', '/mgmt/reports'], [Bot, 'Ask Copilot', '/mgmt/copilot']];
   const go = (h: string) => { router.push(h); onClose?.(); };
-  const notes = NOTIFICATIONS.slice(0, 4);
+  const live = e.hrNotes.slice(0, 4).map((n) => ({ who: n.who, text: n.text, sub: n.sub, when: 'Today ' + n.at, unread: !n.read, photo: n.photo }));
+  const notes = portal === 'hr' ? [...live, ...NOTIFICATIONS].slice(0, 5) : NOTIFICATIONS.slice(0, 4);
   const pendingMg = e.mgmtApprovals.filter((a) => a.status === 'Pending');
   return (
     <div className="space-y-4">
@@ -165,7 +167,7 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
         {[['Riya Sen', 'Birthday'], ['Arjun Mehta', '3 yrs work anniversary']].map(([n, k]) => (
           <div key={n} className="flex items-center gap-2.5 py-1.5">
             <Avatar name={n} size={32} /><div className="min-w-0 flex-1"><div className="truncate text-[13px] font-semibold">{n}</div><div className="text-[11px] text-muted">{k}</div></div>
-            <button disabled={wished.includes(n)} onClick={() => { setWished([...wished, n]); e.post({ kind: 'celebration', by: portal === 'hr' ? 'Anshul Malik' : 'Jainat', text: `Wishing ${n} a very happy ${k.includes('Birthday') ? 'birthday' : 'work anniversary'}!` }); toast.success(`Wish posted for ${n}`); }} className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 disabled:bg-soft disabled:text-muted">{wished.includes(n) ? 'Sent' : 'Wish'}</button>
+            <button disabled={wished.includes(n)} onClick={() => { setWished([...wished, n]); e.post({ kind: 'celebration', by: portal === 'hr' ? 'Anshul Malik' : 'CEO', text: `Wishing ${n} a very happy ${k.includes('Birthday') ? 'birthday' : 'work anniversary'}!` }); toast.success(`Wish posted for ${n}`); }} className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 disabled:bg-soft disabled:text-muted">{wished.includes(n) ? 'Sent' : 'Wish'}</button>
           </div>
         ))}
       </div>
@@ -173,7 +175,7 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
         <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-2 text-[13px] font-bold"><Bell className="h-4 w-4 text-brand-700" />Notifications</span><button onClick={() => go(portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals')} className="text-[11px] font-semibold text-brand-700">See all</button></div>
         {notes.map((n, i) => (
           <div key={i} className="flex gap-2.5 border-b border-line2 py-2 last:border-0">
-            <Avatar name={n.who} size={28} /><div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{n.text}</div><div className="truncate text-[11px] text-muted">{n.when}</div></div>
+            {(n as any).photo ? <img src={(n as any).photo} alt="" className="h-7 w-7 rounded-full object-cover" /> : <Avatar name={n.who} size={28} />}<div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{n.text}</div><div className="truncate text-[11px] text-muted">{n.when}</div></div>
             {n.unread && !s.readAll && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
           </div>
         ))}
@@ -190,15 +192,18 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
 function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void; onRail: () => void }) {
   const { setPalette } = useUI();
   const readAll = useApp((s) => s.readAll);
+  const hrUnread = useEngage((e) => e.hrNotes.filter((n) => !n.read).length);
   const resetApp = useApp((s) => s.reset); const resetEng = useEngage((s) => s.reset);
   const { email, logout } = useSession();
-  const acc = ADMIN_ACCOUNTS[email] || (portal === 'hr' ? ADMIN_ACCOUNTS['hr@budgetree.in'] : ADMIN_ACCOUNTS['jainat@budgetree.in']);
+  const acc = ADMIN_ACCOUNTS[email] || (portal === 'hr' ? ADMIN_ACCOUNTS['hr@budgetree.in'] : ADMIN_ACCOUNTS['ceo@budgetree.in']);
   const [menu, setMenu] = useState(false);
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-30 mb-5 flex items-center gap-2.5 bg-canvas/80 py-3 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 -mx-3 mb-4 flex items-center gap-2 bg-canvas/80 px-3 py-2.5 backdrop-blur-xl sm:mx-0 sm:mb-5 sm:gap-2.5 sm:px-0 sm:py-3">
       <button onClick={onMenu} className="rounded-xl border border-line bg-white p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-      <button onClick={() => setPalette(true)} className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-[13px] text-muted transition hover:border-brand-300 md:max-w-[420px]">
+      <div className="flex items-center gap-2 lg:hidden"><BrandMark size={34} /></div>
+      <button onClick={() => setPalette(true)} aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-muted sm:hidden"><Search className="h-[18px] w-[18px]" /></button>
+      <button onClick={() => setPalette(true)} className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-[13px] text-muted transition hover:border-brand-300 sm:flex md:max-w-[420px]">
         <Search className="h-4 w-4 shrink-0" /><span className="truncate">Search people, pages or actions</span>
         <kbd className="ml-auto hidden rounded-md border border-line bg-soft px-1.5 text-[11px] font-semibold sm:block">Ctrl K</kbd>
       </button>
@@ -207,14 +212,14 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
       <ThemeToggle />
       <Link href={portal === 'hr' ? '/hr/help' : '/mgmt/copilot'} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft sm:block" aria-label="Help"><HelpCircle className="h-[18px] w-[18px] text-body" /></Link>
       <Link href={portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals'} className="relative rounded-xl border border-line bg-white p-2 transition hover:bg-soft" aria-label="Notifications">
-        <Bell className="h-[18px] w-[18px] text-body" />{!readAll && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulsering rounded-full bg-red-500" />}
+        <Bell className="h-[18px] w-[18px] text-body" />{portal === 'hr' && hrUnread > 0 ? <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white">{hrUnread}</span> : !readAll && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulsering rounded-full bg-red-500" />}
       </Link>
       <button onClick={onRail} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft lg:block min-[1660px]:hidden" aria-label="Toggle side panel"><PanelRight className="h-[18px] w-[18px] text-body" /></button>
       <div className="relative">
-        <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-2xl border border-line bg-white py-1 pl-1 pr-2.5 transition hover:bg-soft">
+        <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-1 transition hover:bg-soft sm:pr-2.5">
           <Avatar name={acc.name} size={32} />
           <div className="hidden text-left sm:block"><div className="text-[12px] font-bold leading-tight">{acc.name}</div><div className="text-[10px] text-muted">{acc.title}</div></div>
-          <ChevronDown className="h-4 w-4 text-muted" />
+          <ChevronDown className="hidden h-4 w-4 text-muted sm:block" />
         </button>
         <AnimatePresence>
           {menu && (
@@ -267,6 +272,24 @@ function Palette({ portal }: { portal: Portal }) {
       )}
     </AnimatePresence>
   );
+}
+
+/** Shows live toasts in the HR portal when employees punch or raise requests (syncs across tabs). */
+function LiveNotifier() {
+  const notes = useEngage((e) => e.hrNotes);
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const h = (ev: StorageEvent) => { if (ev.key === 'budgetree-engage-v1') useEngage.persist.rehydrate(); else if (ev.key === 'budgetree-hr-v1') useApp.persist.rehydrate(); };
+    window.addEventListener('storage', h); return () => window.removeEventListener('storage', h);
+  }, []);
+  useEffect(() => {
+    if (!seen.current) { seen.current = new Set(notes.map((n) => n.id)); return; }
+    notes.filter((n) => !seen.current!.has(n.id)).reverse().forEach((n) => {
+      seen.current!.add(n.id);
+      toast(n.text, { description: n.sub, icon: n.photo ? <img src={n.photo} alt="" className="h-8 w-8 rounded-full object-cover" /> : undefined, duration: 6000 });
+    });
+  }, [notes]);
+  return null;
 }
 
 function Tour({ portal }: { portal: Portal }) {
@@ -329,8 +352,8 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)] min-[1660px]:pr-[336px]" style={{ ['--sb' as any]: `${w + 16}px` }}>
-        <div className="mx-auto max-w-[1400px] px-4 md:px-6">
+      <div className="pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)] min-[1660px]:pr-[336px]" style={{ ['--sb' as any]: `${w + 16}px` }}>
+        <div className="mx-auto max-w-[1400px] px-3 sm:px-4 md:px-6 [overflow-x:clip]">
           <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={() => setRail(true)} />
           <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : children}</main>
         </div>
@@ -338,6 +361,39 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       <aside className="fixed inset-y-0 right-0 hidden w-[336px] overflow-y-auto p-3 pl-1 min-[1660px]:block no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>
       <Palette portal={portal} />
       <Tour portal={portal} />
+      {portal === 'hr' && <LiveNotifier />}
+      <MobileTabs portal={portal} onMenu={() => setOpen(true)} />
+    </div>
+  );
+}
+
+function MobileTabs({ portal, onMenu }: { portal: Portal; onMenu: () => void }) {
+  const path = usePathname(); const { setPalette } = useUI();
+  const hrN = useEngage((e) => e.hrNotes.filter((n) => !n.read).length);
+  const pend = useEngage((e) => e.empReqs.filter((r) => r.status === 'Pending').length);
+  const tabs = portal === 'hr'
+    ? [{ h: '/hr', l: 'Home', i: LDash }, { h: '/hr/requests', l: 'Requests', i: InboxI, n: pend }, { h: '/hr/attendance', l: 'Attendance', i: CalChk }, { h: '/hr/notifications', l: 'Alerts', i: BellI, n: hrN }]
+    : [{ h: '/mgmt', l: 'Home', i: LDash }, { h: '/mgmt/hr-monitor', l: 'HR monitor', i: Eye }, { h: '/mgmt/hr-team', l: 'HR team', i: CalChk }, { h: '/mgmt/access', l: 'Access', i: ShieldI }];
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur-xl lg:hidden">
+      <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
+        {tabs.map((t) => { const on = t.h === '/hr' || t.h === '/mgmt' ? path === t.h : path.startsWith(t.h); return (
+          <Link key={t.h} href={t.h} className="relative flex flex-1 flex-col items-center gap-0.5 py-1.5">
+            {on && <span className="absolute -top-1.5 h-[3px] w-8 rounded-full bg-brand-600" />}
+            <span className="relative"><t.i className={cn('h-[22px] w-[22px]', on ? 'text-brand-700' : 'text-muted')} strokeWidth={on ? 2.2 : 1.8} />{!!(t as any).n && <span className="absolute -right-2 -top-1 min-w-[16px] rounded-full bg-red-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{Math.min((t as any).n, 99)}</span>}</span>
+            <span className={cn('text-[10.5px] font-semibold', on ? 'text-brand-700' : 'text-muted')}>{t.l}</span>
+          </Link>); })}
+        <button onClick={onMenu} className="flex flex-1 flex-col items-center gap-0.5 py-1.5"><MenuI className="h-[22px] w-[22px] text-muted" strokeWidth={1.8} /><span className="text-[10.5px] font-semibold text-muted">Menu</span></button>
+      </div>
+    </nav>
+  );
+}
+
+function MonitorBar() {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-gold/30 bg-gold-soft px-4 py-2.5 text-[13px] text-ink">
+      <Eye className="h-4 w-4 text-gold" /><b>Monitoring the HR workspace</b><span className="text-body">You see exactly what HR sees. Actions you take are recorded in the audit log.</span>
+      <Link href="/mgmt/hr-monitor" className="ml-auto text-xs font-bold text-brand-700">HR monitor →</Link>
     </div>
   );
 }
@@ -360,29 +416,31 @@ export function AppShell({ children }: { children: ReactNode }) {
   const portal = useSession((s) => s.portal);
   useEffect(() => setMounted(true), []);
   const want: Portal | null = path.startsWith('/hr') ? 'hr' : path.startsWith('/mgmt') ? 'mgmt' : null;
+  // Management may open HR modules in monitor mode; HR can never open management pages.
+  const allowed = portal === want || (portal === 'mgmt' && want === 'hr' && path !== '/hr');
   useEffect(() => {
     if (!mounted || !want) return;
     if (!portal) router.replace('/?next=' + encodeURIComponent(path));
-    else if (portal !== want) router.replace('/' + portal);
-  }, [mounted, want, portal, path, router]);
+    else if (!allowed) router.replace('/' + portal);
+  }, [mounted, want, portal, path, router, allowed]);
   if (!mounted) return <Loading />;
   if (path.startsWith('/app')) return <EmployeeAppShell>{children}</EmployeeAppShell>;
   if (!want) return <>{children}</>;
-  if (portal !== want) return <Loading />;
-  return <PortalShell portal={want}>{children}</PortalShell>;
+  if (!allowed || !portal) return <Loading />;
+  return <PortalShell portal={portal}>{portal === 'mgmt' && want === 'hr' && <MonitorBar />}{children}</PortalShell>;
 }
 
 export function PageHeader({ title, sub, actions, back, tag, person }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; back?: string; tag?: ReactNode; person?: string }) {
   const router = useRouter();
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-3">
+    <div className="mb-5 flex flex-wrap items-center gap-3 sm:mb-6">
       {back && <button onClick={() => router.push(back)} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-white transition hover:-translate-x-0.5 hover:bg-soft"><ChevronRight className="h-4 w-4 rotate-180" /></button>}
       {person && <Avatar name={person} size={46} />}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-[26px] font-extrabold tracking-tight text-ink">{title}</h1>{tag}</div>
+        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-[22px] font-extrabold tracking-tight text-ink sm:text-[26px]">{title}</h1>{tag}</div>
         {sub && <p className="mt-0.5 text-[13px] text-muted">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5">{actions}</div>}
     </div>
   );
 }

@@ -1,7 +1,12 @@
 'use client';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { audit } from './audit';
+import { hrSelfApproval, HR_SELF_MSG } from './hrteam';
+import { toast } from 'sonner';
+import { useApp } from './store';
 
+export type Punch = { t: string; photo: string; lat: number; lng: number; dist: number; acc: number; place: string };
 export type Comment = { by: string; text: string; time: string };
 export type FeedItem = {
   id: string; kind: 'recognition' | 'post' | 'media' | 'poll' | 'celebration' | 'announcement';
@@ -50,7 +55,7 @@ const CATALOG: Item[] = [
 const initial = () => ({
   pointValue: 1, // ₹ per point
   points: { 'Riya Sen': 1850, 'Kabir Sethi': 4200, 'Arjun Mehta': 3100, 'Sara Khan': 2800, 'Nisha Kapoor': 2400, 'Dev Sharma': 1900, 'Meera Iyer': 1500, 'Aman Verma': 1200, 'Pooja Nair': 980, 'Rohan Gupta': 760, 'Ishita Rao': 1340, 'Karan Malhotra': 200 } as Record<string, number>,
-  budgets: { 'Riya Sen': 600, 'Anshul Malik': 5000, 'Jainat': 20000, 'Kabir Sethi': 1500, 'Arjun Mehta': 1500, 'Nisha Kapoor': 1500 } as Record<string, number>,
+  budgets: { 'Riya Sen': 600, 'Anshul Malik': 5000, 'CEO': 20000, 'Kabir Sethi': 1500, 'Arjun Mehta': 1500, 'Nisha Kapoor': 1500 } as Record<string, number>,
   deptBudgets: [
     { dept: 'Engineering', allocated: 60000, used: 38200 }, { dept: 'Sales', allocated: 45000, used: 41100 }, { dept: 'Operations', allocated: 30000, used: 12650 },
     { dept: 'Product', allocated: 25000, used: 14900 }, { dept: 'People', allocated: 20000, used: 9800 }, { dept: 'Finance', allocated: 15000, used: 4300 },
@@ -117,7 +122,7 @@ const initial = () => ({
   empReqs: [] as EmpReq[],
   actionPlans: [
     { id: 'AP-1', title: 'Mental wellness session for Sales', desc: 'Pulse survey shows high stress in Sales. Book a counsellor session.', owner: 'Anshul Malik', due: '15 Dec 2026', status: 'To do', tag: 'Wellbeing' },
-    { id: 'AP-2', title: 'Quarterly townhall', desc: 'Leadership to address career growth questions raised in the eNPS survey.', owner: 'Jainat', due: '10 Jan 2027', status: 'In progress', tag: 'Communication' },
+    { id: 'AP-2', title: 'Quarterly townhall', desc: 'Leadership to address career growth questions raised in the eNPS survey.', owner: 'CEO', due: '10 Jan 2027', status: 'In progress', tag: 'Communication' },
     { id: 'AP-3', title: '1:1s with product managers', desc: 'Managers to hold career 1:1s with every PM this month.', owner: 'Nisha Kapoor', due: '01 Dec 2026', status: 'Completed', tag: 'Career' },
   ] as { id: string; title: string; desc: string; owner: string; due: string; status: 'To do' | 'In progress' | 'Completed'; tag: string }[],
   giftPrograms: [
@@ -154,6 +159,19 @@ const initial = () => ({
     { id: 'PO-3', title: 'Prevention of sexual harassment (POSH)', cat: 'Conduct', version: 'v1', date: '15 Apr 2026', body: 'Budgetree has zero tolerance for harassment. The Internal Committee can be reached at ic@budgetree.in. All complaints are confidential.', ack: ['Kabir Sethi', 'Arjun Mehta', 'Nisha Kapoor', 'Sara Khan', 'Meera Iyer', 'Dev Sharma', 'Aman Verma', 'Pooja Nair', 'Ishita Rao', 'Rohan Gupta', 'Karan Malhotra'], required: true },
     { id: 'PO-4', title: 'Work from home guidelines', cat: 'Work', version: 'v2', date: '10 Nov 2026', body: 'Up to 2 WFH days a week with manager approval. Be reachable on Slack between 10 AM and 6 PM.', ack: ['Arjun Mehta', 'Pooja Nair'], required: false },
   ] as { id: string; title: string; cat: string; version: string; date: string; body: string; ack: string[]; required: boolean }[],
+  audit: [
+    { at: '04 Dec, 10:42 am', by: 'Anshul Malik', role: 'HR', action: 'Approved leave', detail: 'Kabir Sethi · Casual leave · 1 day' },
+    { at: '04 Dec, 10:15 am', by: 'Anshul Malik', role: 'HR', action: 'Edited employee', detail: 'Meera Iyer · emergency contact' },
+    { at: '04 Dec, 09:58 am', by: 'Anshul Malik', role: 'HR', action: 'Sent recognition', detail: 'Customer hero → Kabir Sethi · 250 pts' },
+    { at: '03 Dec, 06:20 pm', by: 'Anshul Malik', role: 'HR', action: 'Paid', detail: 'Salary advance - Arjun Mehta · ₹15,000' },
+    { at: '03 Dec, 04:05 pm', by: 'Riya Sen', role: 'HR', action: 'Added candidate', detail: 'Ananya Singh · Senior Backend Engineer' },
+    { at: '03 Dec, 11:30 am', by: 'Anshul Malik', role: 'HR', action: 'Rejected claim', detail: 'RC-2288 · duplicate bill' },
+    { at: '02 Dec, 05:12 pm', by: 'Anshul Malik', role: 'HR', action: 'Finalized payroll', detail: 'November 2026 · 11 employees' },
+  ] as { at: string; by: string; role: string; action: string; detail: string }[],
+  geo: { name: 'Noida HQ, Sector 62', lat: 28.6273, lng: 77.3725, radius: 200, anywhere: false },
+  punches: {} as Record<string, Record<string, { in?: Punch; out?: Punch }>>,
+  hrReviews: { 'Anshul Malik': { rating: 4, note: 'Strong hiring quarter; payroll closed on time.', goal: 'Cut leave approval time to under 24 hours' }, 'Riya Sen': { rating: 3, note: 'Good onboarding support. Needs to close tickets faster.', goal: 'Resolve 90% helpdesk tickets within 48 hours' } } as Record<string, { rating: number; note: string; goal: string }>,
+  hrNotes: [] as { id: string; at: string; who: string; text: string; sub: string; photo?: string; kind: 'punch' | 'request'; read: boolean }[],
   featHR: {} as Record<string, boolean>,
   featEmp: {} as Record<string, boolean>,
   featLog: [] as { at: string; text: string }[],
@@ -215,6 +233,13 @@ type State = ReturnType<typeof initial> & {
   redeem: (who: string, itemIds: string[], cashPaid: number) => Order[];
 };
 
+/** Live notification for the HR portal (management monitors without being notified). */
+export function notifyHR(n: { who: string; text: string; sub: string; photo?: string; kind: 'punch' | 'request' }) {
+  const st = useEngage.getState();
+  const at = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  st.set({ hrNotes: [{ id: uid('N'), at, read: false, ...n }, ...st.hrNotes].slice(0, 100) });
+}
+
 export const useEngage = create<State>()(persist((set, get) => ({
   ...initial(),
   set: (p) => set(p),
@@ -224,6 +249,7 @@ export const useEngage = create<State>()(persist((set, get) => ({
     const total = points * to.length;
     if ((s.budgets[by] ?? 0) < total) return { ok: false, error: `Not enough budget. You have ${s.budgets[by] ?? 0} points left` };
     const pending = aw.approval;
+    audit('Sent recognition', `${aw.name} → ${to.join(', ')} · ${points * to.length} pts`);
     const item: FeedItem = { id: uid('F'), kind: 'recognition', by, to, award: aw.name, value, points, text, time: t(), likes: [], comments: [], status: pending ? 'Pending' : 'Live' };
     const pts = { ...s.points }; if (!pending) to.forEach((n) => (pts[n] = (pts[n] || 0) + points));
     set({ feed: [item, ...s.feed], budgets: { ...s.budgets, [by]: (s.budgets[by] ?? 0) - total }, points: pts });
@@ -231,6 +257,7 @@ export const useEngage = create<State>()(persist((set, get) => ({
   },
   approveReco: (id, ok) => {
     const s = get(); const f = s.feed.find((x) => x.id === id); if (!f) return;
+    audit(ok ? 'Approved recognition' : 'Declined recognition', `${f.award} → ${(f.to || []).join(', ')}`);
     const pts = { ...s.points }; const budgets = { ...s.budgets };
     if (ok) f.to!.forEach((n) => (pts[n] = (pts[n] || 0) + (f.points || 0)));
     else budgets[f.by] = (budgets[f.by] || 0) + (f.points || 0) * f.to!.length;
@@ -245,8 +272,8 @@ export const useEngage = create<State>()(persist((set, get) => ({
   comment: (id, who, text) => set((s) => ({ feed: s.feed.map((f) => (f.id === id ? { ...f, comments: [...f.comments, { by: who, text, time: t() }] } : f)) })),
   vote: (id, opt, who) => set((s) => ({ feed: s.feed.map((f) => (f.id === id && f.poll ? { ...f, poll: f.poll.map((o, i) => ({ ...o, votes: i === opt ? (o.votes.includes(who) ? o.votes : [...o.votes, who]) : o.votes.filter((v) => v !== who) })) } : f)) })),
   post: (p) => set((s) => ({ feed: [{ id: uid('F'), time: t(), likes: [], comments: [], ...p } as FeedItem, ...s.feed] })),
-  addReq: (r) => { const id = uid(r.kind === 'leave' ? 'LR' : r.kind === 'claim' ? 'RC' : r.kind === 'advance' ? 'AR' : r.kind === 'ticket' ? 'HD' : 'RG'); set((s) => ({ empReqs: [{ ...r, id, date: t(), status: 'Pending' }, ...s.empReqs] })); return id; },
-  setReq: (id, status) => set((s) => ({ empReqs: s.empReqs.map((r) => (r.id === id ? { ...r, status } : r)) })),
+  addReq: (r) => { audit('Raised request', `${r.title} · ${r.who}`); notifyHR({ who: r.who, text: `${r.who} raised ${r.title.toLowerCase()}`, sub: r.detail.slice(0, 80), kind: 'request' }); const id = uid(r.kind === 'leave' ? 'LR' : r.kind === 'claim' ? 'RC' : r.kind === 'advance' ? 'AR' : r.kind === 'ticket' ? 'HD' : 'RG'); set((s) => ({ empReqs: [{ ...r, id, date: t(), status: 'Pending' }, ...s.empReqs] })); return id; },
+  setReq: (id, status) => { const r = get().empReqs.find((x) => x.id === id); if (r && hrSelfApproval(r.who, useApp.getState().people)) { toast.error(HR_SELF_MSG); return; } if (r) audit(`${status} request`, `${r.title} · ${r.who}`); set((s) => ({ empReqs: s.empReqs.map((x) => (x.id === id ? { ...x, status } : x)) })); },
   redeem: (who, ids, cash) => {
     const s = get(); const items = ids.map((i) => s.catalog.find((c) => c.id === i)!).filter(Boolean);
     const total = items.reduce((a, b) => a + b.pts, 0); const fromPts = total - cash;
@@ -255,4 +282,4 @@ export const useEngage = create<State>()(persist((set, get) => ({
     set({ orders: [...orders, ...s.orders], points: { ...s.points, [who]: Math.max(0, (s.points[who] || 0) - fromPts) }, cart: [] });
     return orders;
   },
-}), { name: 'budgetree-engage-v1' }));
+}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));

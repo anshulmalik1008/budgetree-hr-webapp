@@ -52,27 +52,27 @@ export default function WalletPage() {
       <AppHeader title="Wallet" sub="Salary, claims and points" />
       <div className="px-4"><Seg id="wl" items={['Salary', 'Points & shop']} value={tab} onChange={setTab} />
         {tab === 'Salary' && <>
-          <div className="relative mt-4 overflow-hidden rounded-[28px] hero-dark p-6 text-white">
-            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gold/15" />
+          <div className="relative mt-4 overflow-hidden rounded-2xl hero-dark p-6 text-white">
+            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
             <div className="flex items-center justify-between text-xs text-white/60">November net pay<button aria-label="Toggle amount" onClick={() => setShow(!show)}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
-            <div className="mt-1 text-[34px] font-extrabold tracking-tight">{show ? inr(r.net) : '₹ • • • • •'}</div>
+            <div className="mt-1 text-[34px] font-bold tracking-tight">{show ? inr(r.net) : '₹ • • • • •'}</div>
             <div className="text-xs text-white/60">Credited 01 Dec to {me.bank} {me.acct.slice(-4)}</div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-[11px]">{[['Gross', r.earned], ['Deductions', r.ded], ['Paid days', me.days]].map(([a, b]) => <div key={a as string} className="rounded-2xl bg-white/10 p-2.5"><div className="text-white/50">{a}</div><b className="text-[13px]">{a === 'Paid days' ? b : show ? inr(b as number) : '•••'}</b></div>)}</div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <ACard onClick={() => { setAErr({}); setAdv(true); }} className="!p-4"><Zap className="h-5 w-5 text-amber-500" /><div className="mt-2 text-[14px] font-extrabold">Get paid early</div><div className="text-[11px] text-muted">{inr(Math.floor(earned * 0.5))} available</div></ACard>
-            <ACard onClick={() => { setCErr({}); setCl(true); }} className="!p-4"><Receipt className="h-5 w-5 text-brand-600" /><div className="mt-2 text-[14px] font-extrabold">Claim expense</div><div className="text-[11px] text-muted">Snap the bill</div></ACard>
+            <ACard onClick={() => { setAErr({}); setAdv(true); }} className="!p-4"><Zap className="h-5 w-5 text-amber-500" /><div className="mt-2 text-[14px] font-bold">Get paid early</div><div className="text-[11px] text-muted">{inr(Math.floor(earned * 0.5))} available</div></ACard>
+            <ACard onClick={() => { setCErr({}); setCl(true); }} className="!p-4"><Receipt className="h-5 w-5 text-brand-600" /><div className="mt-2 text-[14px] font-bold">Claim expense</div><div className="text-[11px] text-muted">Snap the bill</div></ACard>
           </div>
           <SectionTitle>Payslips</SectionTitle>
-          <ACard className="!p-2">{['Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026'].map((m) => <button key={m} onClick={() => downloadText(`payslip-${me.id}-${m.replace(' ', '-')}.txt`, slip(m))} className="flex w-full items-center gap-3 rounded-2xl p-3 text-left hover:bg-soft"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-soft"><Download className="h-4 w-4" /></span><div className="flex-1"><div className="text-[13px] font-extrabold">{m}</div><div className="text-[11px] text-muted">PDF · {show ? inr(r.net) : 'tap to download'}</div></div><ChevronRight className="h-4 w-4 text-muted" /></button>)}</ACard>
+          <ACard className="!p-2">{['Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026'].map((m) => <button key={m} onClick={() => downloadText(`payslip-${me.id}-${m.replace(' ', '-')}.txt`, slip(m))} className="flex w-full items-center gap-3 rounded-2xl p-3 text-left hover:bg-soft"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-soft"><Download className="h-4 w-4" /></span><div className="flex-1"><div className="text-[13px] font-bold">{m}</div><div className="text-[11px] text-muted">PDF · {show ? inr(r.net) : 'tap to download'}</div></div><ChevronRight className="h-4 w-4 text-muted" /></button>)}</ACard>
           <SectionTitle>Requests</SectionTitle>
-          {myReqs.length === 0 ? <Empty2 emoji="🧾" title="No claims or advances yet" /> : <div className="space-y-2">{myReqs.map((x) => <ACard key={x.id} className="flex items-center gap-3"><div className="min-w-0 flex-1"><div className="text-[13px] font-extrabold">{x.title}</div><div className="truncate text-[11px] text-muted">{x.detail}</div></div><div className="text-right"><b className="text-[13px]">{inr(x.amount || 0)}</b><div className={cn('text-[10px] font-bold', x.status === 'Approved' ? 'text-brand-600' : x.status === 'Rejected' ? 'text-red-600' : 'text-amber-600')}>{x.status}</div></div></ACard>)}</div>}
+          {myReqs.length === 0 ? <Empty2 emoji="🧾" title="No claims or advances yet" /> : <div className="space-y-2">{myReqs.map((x) => <ACard key={x.id} className="flex items-center gap-3"><div className="min-w-0 flex-1"><div className="text-[13px] font-bold">{x.title}</div><div className="truncate text-[11px] text-muted">{x.detail}</div></div><div className="text-right"><b className="text-[13px]">{inr(x.amount || 0)}</b><div className={cn('text-[10px] font-bold', x.status === 'Approved' ? 'text-brand-600' : x.status === 'Rejected' ? 'text-red-600' : 'text-amber-600')}>{x.status}</div></div></ACard>)}</div>}
         </>}
         {tab === 'Points & shop' && <>
-          <div className="relative mt-4 overflow-hidden rounded-[28px] bg-gold p-6 text-ink">
-            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }} className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[18px] border-black/10" />
-            <div className="text-xs font-bold text-ink/60">My points</div><div className="mt-1 text-[38px] font-extrabold tracking-tight">{(e.points[me.name] || 0).toLocaleString('en-IN')}</div><div className="text-xs font-semibold">Worth {inr((e.points[me.name] || 0) * e.pointValue)} · 500+ brands</div>
-            <Link href="/app/shop"><ABtn className="mt-4" icon={ShoppingBag}>Shop now</ABtn></Link>
+          <div className="relative mt-4 overflow-hidden rounded-2xl hero-dark p-6 text-white">
+            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }} className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/5" />
+            <div className="text-xs font-semibold text-white/60">My points</div><div className="mt-1 text-[38px] font-bold tracking-tight text-gold">{(e.points[me.name] || 0).toLocaleString('en-IN')}</div><div className="text-xs font-semibold">Worth {inr((e.points[me.name] || 0) * e.pointValue)} · 500+ brands</div>
+            <Link href="/app/shop"><ABtn kind="lime" className="mt-4" icon={ShoppingBag}>Shop now</ABtn></Link>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">{[[Gift, 'Gift a friend', '/app/gift'], [Ticket, 'My vouchers', '/app/orders'], [TrendingUp, 'Incentives', '/app/incentives']].map(([I, t, h]: any) => <Link key={t} href={h}><ACard className="flex flex-col items-center gap-1.5 !p-3 text-center"><I className="h-5 w-5 text-brand-600" /><span className="text-[11px] font-bold">{t}</span></ACard></Link>)}</div>
           <SectionTitle>Points history</SectionTitle>
@@ -81,7 +81,7 @@ export default function WalletPage() {
       </div>
       <Sheet open={adv} onClose={() => setAdv(false)} title="Get paid early">
         <div className="space-y-4">
-          <div className="flex gap-2">{['Early wage', 'Salary advance'].map((k) => <button key={k} onClick={() => setAf({ ...af, kind: k })} className={cn('flex-1 rounded-2xl p-3 text-left text-xs', af.kind === k ? 'bg-deep text-white' : 'bg-soft')}><b className="block text-[13px]">{k}</b>{k === 'Early wage' ? 'From salary already earned' : 'Recovered in EMIs'}</button>)}</div>
+          <div className="flex gap-2">{['Early wage', 'Salary advance'].map((k) => <button key={k} onClick={() => setAf({ ...af, kind: k })} className={cn('flex-1 rounded-2xl p-3 text-left text-xs', af.kind === k ? 'bg-brand-700 text-white' : 'bg-soft')}><b className="block text-[13px]">{k}</b>{k === 'Early wage' ? 'From salary already earned' : 'Recovered in EMIs'}</button>)}</div>
           <AField label="Amount (₹)" error={aErr.amount} hint={`Up to ${inr(maxAdv)}`}><input inputMode="numeric" className={aInput} value={af.amount} onChange={(ev) => setAf({ ...af, amount: ev.target.value.replace(/\D/g, '').slice(0, 6) })} placeholder="5000" /></AField>
           <AField label="Reason" error={aErr.reason}><input className={aInput} value={af.reason} onChange={(ev) => setAf({ ...af, reason: ev.target.value.slice(0, 120) })} placeholder="e.g. Rent due" /></AField>
           <ABtn className="w-full" onClick={submitAdv}>Request {af.amount ? inr(Number(af.amount)) : ''}</ABtn>
@@ -89,7 +89,7 @@ export default function WalletPage() {
       </Sheet>
       <Sheet open={cl} onClose={() => setCl(false)} title="Claim an expense">
         <div className="space-y-4">
-          <AField label="Category"><div className="flex flex-wrap gap-2">{['Travel', 'Food', 'Internet & phone', 'Client meeting', 'Stationery', 'Fuel'].map((c) => <button key={c} onClick={() => setCf({ ...cf, cat: c })} className={cn('rounded-full px-3 py-1.5 text-xs font-bold', cf.cat === c ? 'bg-deep text-white' : 'bg-soft')}>{c}</button>)}</div></AField>
+          <AField label="Category"><div className="flex flex-wrap gap-2">{['Travel', 'Food', 'Internet & phone', 'Client meeting', 'Stationery', 'Fuel'].map((c) => <button key={c} onClick={() => setCf({ ...cf, cat: c })} className={cn('rounded-full px-3 py-1.5 text-xs font-bold', cf.cat === c ? 'bg-brand-700 text-white' : 'bg-soft')}>{c}</button>)}</div></AField>
           <div className="grid grid-cols-2 gap-3"><AField label="Amount (₹)" error={cErr.amount}><input inputMode="numeric" className={aInput} value={cf.amount} onChange={(ev) => setCf({ ...cf, amount: ev.target.value.replace(/\D/g, '').slice(0, 6) })} /></AField><AField label="Date" error={cErr.date}><input type="date" max="2026-12-04" className={aInput} value={cf.date} onChange={(ev) => setCf({ ...cf, date: ev.target.value })} /></AField></div>
           <AField label="Description" error={cErr.desc}><input className={aInput} value={cf.desc} onChange={(ev) => setCf({ ...cf, desc: ev.target.value.slice(0, 120) })} placeholder="Cab to client office" /></AField>
           <AField label="Bill / receipt" error={cErr.file} hint="JPG, PNG or PDF up to 5 MB">

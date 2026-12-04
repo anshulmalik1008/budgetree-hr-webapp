@@ -15,6 +15,7 @@ const P = (o: Partial<Person> & Pick<Person, 'id' | 'name' | 'role' | 'dept'>): 
 });
 
 export const PEOPLE: Person[] = [
+  P({ id: 'BT-100', name: 'Anshul Malik', role: 'HR Manager', dept: 'People', doj: '15/02/2023', phone: '+91 98102 55190', ctc: 95000, manager: 'CEO', bank: 'HDFC Bank', acct: 'XXXXXX3988', email: 'hr@budgetree.in', upi: 'aditi@okhdfc' }),
   P({ id: 'BT-101', name: 'Nisha Kapoor', role: 'Product Manager', dept: 'Product', doj: '01/01/2024', phone: '+91 98100 00000', ctc: 65000, manager: 'Nikhil Rao', bank: 'HDFC Bank', acct: 'XXXXXX4021', upi: 'nisha@okhdfc', gender: 'Female' }),
   P({ id: 'BT-102', name: 'Arjun Mehta', role: 'Engineering Lead', dept: 'Engineering', doj: '04/02/2025', phone: '+91 98107 34291', ctc: 120000, days: 29, manager: 'Rahul Arora', bank: 'ICICI Bank', acct: 'XXXXXX4134', ifsc: 'ICIC0004321', mode: 'Selfie', gender: 'Male', blood: 'O+' }),
   P({ id: 'BT-103', name: 'Riya Sen', role: 'HR Executive', dept: 'People', type: 'Probation', doj: '07/03/2026', phone: '+91 98114 68582', ctc: 38000, manager: 'Anshul Malik', bank: 'State Bank of India', acct: 'XXXXXX4247', ifsc: 'SBIN0011223', bankStatus: 'Failed', verify: 'Verified', shift: 'Morning 08:00 - 17:00', mode: 'QR code', status: 'Probation', upi: 'riya@oksbi' }),

@@ -62,7 +62,7 @@ export default function Access() {
         </div>
         <div className="space-y-4">
           <Card title="How it works"><ul className="space-y-2 text-[13px] text-body"><li className="flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-brand-600" />Turned-off modules disappear from menus and shortcuts.</li><li className="flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-brand-600" />Direct links show a “turned off” screen, so nothing can be reached by URL.</li><li className="flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-brand-600" />Home, profile and alerts always stay on.</li></ul></Card>
-          <Card title="Change log" right={<History className="h-4 w-4 text-muted" />}>{e.featLog.length ? e.featLog.map((l, i) => <div key={i} className="border-b border-line2 py-2 text-xs last:border-0"><div className="font-semibold text-ink">{l.text}</div><div className="text-muted">Jainat · {l.at}</div></div>) : <div className="text-xs text-muted">No changes yet</div>}</Card>
+          <Card title="Change log" right={<History className="h-4 w-4 text-muted" />}>{e.featLog.length ? e.featLog.map((l, i) => <div key={i} className="border-b border-line2 py-2 text-xs last:border-0"><div className="font-semibold text-ink">{l.text}</div><div className="text-muted">CEO · {l.at}</div></div>) : <div className="text-xs text-muted">No changes yet</div>}</Card>
         </div>
       </div>
     </div>

@@ -38,7 +38,7 @@ export function Card({ children, className, title, sub, right, pad = true, delay
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('rounded-3xl border border-line/80 bg-white shadow-card', pad && 'p-5 md:p-6', className)}
+      className={cn('min-w-0 rounded-3xl border border-line/80 bg-white shadow-card', pad && 'p-4 sm:p-5 md:p-6', className)}
     >
       {(title || right) && (
         <div className={cn('flex items-start gap-3', pad ? 'mb-4' : 'p-5 pb-0 mb-4')}>
@@ -224,7 +224,7 @@ export function Stat({ label, value, sub, icon: Icon, tone = 'ok', subTone, i = 
 }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -3 }} className="group rounded-3xl border border-line/80 bg-white p-5 shadow-card transition-shadow hover:shadow-pop">
+      whileHover={{ y: -3 }} className="group min-w-0 rounded-3xl border border-line/80 bg-white p-4 sm:p-5 shadow-card transition-shadow hover:shadow-pop">
       <div className="flex items-center gap-2.5">
         <span className={cn('flex h-10 w-10 items-center justify-center rounded-2xl transition-transform group-hover:scale-110', STAT_TONE[tone])}><Icon className="h-[18px] w-[18px]" /></span>
         <span className="text-xs font-medium text-body">{label}</span>
