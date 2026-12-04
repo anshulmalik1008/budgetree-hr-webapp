@@ -1,16 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: { sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'] },
       colors: {
         brand: { 50: '#ECFDF5', 100: '#E7F5EE', 200: '#BFE8D3', 300: '#86D4AE', 400: '#34B385', 500: '#0DA678', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' },
-        ink: '#0B1F17', body: '#41564C', muted: '#7F938A', line: '#E1EAE4', line2: '#EDF2EF', canvas: '#F3F6F4', soft: '#F7FAF8',
+        ink: 'rgb(var(--ink) / <alpha-value>)', body: 'rgb(var(--body) / <alpha-value>)', muted: 'rgb(var(--muted) / <alpha-value>)', line: 'rgb(var(--line) / <alpha-value>)', line2: 'rgb(var(--line2) / <alpha-value>)', canvas: 'rgb(var(--canvas) / <alpha-value>)', soft: 'rgb(var(--soft) / <alpha-value>)', surface: 'rgb(var(--surface) / <alpha-value>)', deep: 'rgb(var(--deep) / <alpha-value>)', gold: { DEFAULT: 'rgb(var(--gold) / <alpha-value>)', soft: 'rgb(var(--gold-soft) / <alpha-value>)' }, coral: '#F0866A',
       },
       boxShadow: {
-        card: '0 1px 3px rgba(11,31,23,.05)',
-        pop: '0 14px 36px rgba(11,31,23,.16)',
+        card: 'var(--shadow-card)',
+        pop: 'var(--shadow-pop)',
         glow: '0 8px 24px rgba(4,120,87,.28)',
       },
       backgroundImage: {

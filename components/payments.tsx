@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence, motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { celebrate } from '@/lib/celebrate';
 import { Wallet, Smartphone, CreditCard, Landmark, ShieldCheck, CheckCircle2, AlertTriangle, Lock, Zap, Crown, Check as CheckIcon, Copy, Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp, useUI } from '@/lib/store';
@@ -17,9 +17,8 @@ const METHODS = [
 ];
 
 function burst() {
-  const c = ['#047857', '#0DA678', '#BFE8D3', '#FBBF24'];
-  confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 }, colors: c, zIndex: 9999 });
-  setTimeout(() => confetti({ particleCount: 50, spread: 100, origin: { y: 0.5 }, colors: c, zIndex: 9999 }), 220);
+  const c = ['#047857', '#0DA678', '#BFE8D3', '#E2BE70'];
+  celebrate();
 }
 
 function Processing({ label }: { label: string }) {
@@ -65,7 +64,7 @@ function Success({ title, amount, id, utr, onDone, after }: { title: string; amo
         {after && <div className="flex justify-between"><span className="text-muted">Wallet balance now</span><span className="font-semibold">{after}</span></div>}
       </div>
       <div className="mt-6 flex w-full gap-2.5">
-        <Button kind="secondary" className="flex-1" icon={Receipt} onClick={() => toast.success('Demo receipt sent')}>Email receipt</Button>
+        <Button kind="secondary" className="flex-1" icon={Receipt} onClick={() => toast.success('Receipt sent to your registered email')}>Email receipt</Button>
         <Button className="flex-1" onClick={onDone}>Done</Button>
       </div>
     </div>

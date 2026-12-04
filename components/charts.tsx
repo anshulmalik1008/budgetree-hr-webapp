@@ -7,8 +7,8 @@ export function Bars({ data, h = 220, color = 'url(#gbar)', fmt }: { data: { nam
   return (
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
-        <defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0DA678" /><stop offset="1" stopColor="#065F46" /></linearGradient></defs>
-        <CartesianGrid vertical={false} stroke="#EDF2EF" />
+        <defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10B981" /><stop offset="1" stopColor="#065F46" /></linearGradient></defs>
+        <CartesianGrid vertical={false} stroke="rgb(var(--line))" />
         <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} />
         <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} tickFormatter={fmt} />
         <Tooltip {...tip} formatter={(v: number) => (fmt ? fmt(v) : v)} />
@@ -23,11 +23,11 @@ export function AreaTrend({ data, h = 220, fmt }: { data: { name: string; v: num
     <ResponsiveContainer width="100%" height={h}>
       <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
         <defs><linearGradient id="garea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0DA678" stopOpacity={0.35} /><stop offset="1" stopColor="#0DA678" stopOpacity={0} /></linearGradient></defs>
-        <CartesianGrid vertical={false} stroke="#EDF2EF" />
+        <CartesianGrid vertical={false} stroke="rgb(var(--line))" />
         <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} />
         <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} tickFormatter={fmt} />
         <Tooltip {...tip} formatter={(v: number) => (fmt ? fmt(v) : v)} />
-        <Area type="monotone" dataKey="v" stroke="#047857" strokeWidth={2.5} fill="url(#garea)" animationDuration={1300} dot={{ r: 3, fill: '#fff', stroke: '#047857', strokeWidth: 2 }} />
+        <Area type="monotone" dataKey="v" stroke="#10B981" strokeWidth={2.5} fill="url(#garea)" animationDuration={1300} dot={{ r: 3, fill: 'rgb(var(--surface))', stroke: '#10B981', strokeWidth: 2 }} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -37,7 +37,7 @@ export function Lines({ data, keys, h = 220 }: { data: any[]; keys: { k: string;
   return (
     <ResponsiveContainer width="100%" height={h}>
       <LineChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="#EDF2EF" />
+        <CartesianGrid vertical={false} stroke="rgb(var(--line))" />
         <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} />
         <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#7F938A' }} />
         <Tooltip {...tip} />

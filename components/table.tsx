@@ -25,7 +25,7 @@ export function DataTable<T extends { id?: string }>({ cols, rows, selectable, s
   const allOn = view.length > 0 && view.every((r, i) => sel.includes(keyOf(r, i)));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
+    <div className="overflow-hidden rounded-3xl border border-line/80 bg-white shadow-card">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left" style={{ minWidth }}>
           <thead>

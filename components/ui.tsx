@@ -12,12 +12,12 @@ type BtnKind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
 export function Button({ kind = 'primary', size = 'md', icon: Icon, children, className, loading, ...rest }: {
   kind?: BtnKind; size?: 'sm' | 'md'; icon?: any; children?: ReactNode; className?: string; loading?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] transition-all duration-200 active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
+  const base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
   const sz = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-[13px]';
   const k = {
-    primary: 'bg-brand text-white shadow-glow hover:brightness-110 hover:-translate-y-[1px]',
+    primary: 'bg-brand-700 text-white shadow-[0_6px_16px_rgba(4,120,87,.25)] hover:bg-brand-800 hover:-translate-y-[1px]',
     secondary: 'bg-white text-ink border border-line hover:border-brand-300 hover:bg-brand-50',
-    ghost: 'bg-brand-100 text-brand-700 hover:bg-brand-200',
+    ghost: 'bg-brand-50 text-brand-800 hover:bg-brand-100',
     danger: 'bg-red-600 text-white hover:bg-red-700',
     link: 'text-brand-700 hover:underline px-0 h-auto',
   }[kind];
@@ -38,7 +38,7 @@ export function Card({ children, className, title, sub, right, pad = true, delay
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('rounded-2xl border border-line bg-white shadow-card', pad && 'p-5', className)}
+      className={cn('rounded-3xl border border-line/80 bg-white shadow-card', pad && 'p-5 md:p-6', className)}
     >
       {(title || right) && (
         <div className={cn('flex items-start gap-3', pad ? 'mb-4' : 'p-5 pb-0 mb-4')}>
@@ -57,10 +57,10 @@ export function Card({ children, className, title, sub, right, pad = true, delay
 // ---------- Badge ----------
 export type Tone = 'ok' | 'warn' | 'bad' | 'neu' | 'info' | 'vio';
 const TONE: Record<Tone, string> = {
-  ok: 'bg-brand-100 text-brand-700', warn: 'bg-amber-50 text-amber-700', bad: 'bg-red-50 text-red-600',
-  neu: 'bg-line2 text-body', info: 'bg-blue-50 text-blue-700', vio: 'bg-violet-50 text-violet-700',
+  ok: 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200', warn: 'bg-gold-soft text-gold ring-1 ring-inset ring-gold/30', bad: 'bg-red-50 text-red-600 ring-1 ring-inset ring-red-200',
+  neu: 'bg-soft text-body ring-1 ring-inset ring-line', info: 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200', vio: 'bg-gold-soft text-gold ring-1 ring-inset ring-gold/30',
 };
-const DOT: Record<Tone, string> = { ok: 'bg-brand-600', warn: 'bg-amber-600', bad: 'bg-red-600', neu: 'bg-body', info: 'bg-blue-600', vio: 'bg-violet-600' };
+const DOT: Record<Tone, string> = { ok: 'bg-brand-500', warn: 'bg-gold', bad: 'bg-red-500', neu: 'bg-muted', info: 'bg-slate-500', vio: 'bg-gold' };
 export function Badge({ children, tone = 'ok', className }: { children: ReactNode; tone?: Tone; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px] font-semibold whitespace-nowrap', TONE[tone], className)}>
@@ -76,7 +76,7 @@ export const toneOf = (s: string): Tone =>
         : /processing|info|new|upcoming|in stock|open|calculating/i.test(s) ? 'info' : 'neu';
 
 // ---------- Avatar ----------
-const AV = [['bg-brand-100', 'text-brand-700'], ['bg-blue-50', 'text-blue-700'], ['bg-amber-50', 'text-amber-700'], ['bg-violet-50', 'text-violet-700'], ['bg-red-50', 'text-red-600']];
+const AV = [['bg-brand-100', 'text-brand-700'], ['bg-blue-50', 'text-blue-700'], ['bg-amber-50', 'text-amber-700'], ['bg-teal-50', 'text-teal-700'], ['bg-red-50', 'text-red-600']];
 const AV_NAMES = new Set(['nisha-kapoor', 'arjun-mehta', 'riya-sen', 'dev-sharma', 'sara-khan', 'kabir-sethi', 'aman-verma', 'pooja-nair', 'rohan-gupta', 'ishita-rao', 'karan-malhotra', 'meera-iyer', 'vikram-joshi', 'tanya-bose', 'aditi-verma', 'nikhil-rao', 'rahul-arora', 'ananya-singh', 'farhan-ali', 'neha-gupta', 'siddharth-rao', 'kavya-menon', 'ritesh-kumar', 'farah-qureshi', 'manish-tiwari', 'gaurav-saini', 'priya-das']);
 export const avatarSrc = (name: string) => { const s = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return AV_NAMES.has(s) ? `/avatars/${s}.svg` : null; };
 export function Avatar({ name, size = 32, className, ring }: { name: string; size?: number; className?: string; ring?: boolean }) {
@@ -140,7 +140,7 @@ export function Field({ label, req, children, hint, error }: { label: string; re
     </label>
   );
 }
-export const inputCls = 'h-10 w-full rounded-[10px] border border-line bg-white px-3 text-[13px] text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 placeholder:text-muted';
+export const inputCls = 'h-10 w-full rounded-xl border border-line bg-white px-3 text-[13px] text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 placeholder:text-muted';
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputCls, props.className)} />;
 }
@@ -218,18 +218,18 @@ export function CountUp({ value, prefix = '', suffix = '', decimals = 0 }: { val
 }
 
 // ---------- Stat ----------
-const STAT_TONE: Record<Tone, string> = { ok: 'bg-brand-100 text-brand-700', info: 'bg-blue-50 text-blue-700', warn: 'bg-amber-50 text-amber-700', bad: 'bg-red-50 text-red-600', vio: 'bg-violet-50 text-violet-700', neu: 'bg-line2 text-body' };
+const STAT_TONE: Record<Tone, string> = { ok: 'bg-brand-50 text-brand-700', info: 'bg-soft text-body', warn: 'bg-gold-soft text-gold', bad: 'bg-red-50 text-red-600', vio: 'bg-soft text-body', neu: 'bg-soft text-body' };
 export function Stat({ label, value, sub, icon: Icon, tone = 'ok', subTone, i = 0, num, prefix, suffix, decimals }: {
   label: string; value?: ReactNode; sub?: ReactNode; icon: any; tone?: Tone; subTone?: string; i?: number; num?: number; prefix?: string; suffix?: string; decimals?: number;
 }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -3 }} className="group rounded-2xl border border-line bg-white p-[18px] shadow-card transition-shadow hover:shadow-pop">
+      whileHover={{ y: -3 }} className="group rounded-3xl border border-line/80 bg-white p-5 shadow-card transition-shadow hover:shadow-pop">
       <div className="flex items-center gap-2.5">
-        <span className={cn('flex h-9 w-9 items-center justify-center rounded-[10px] transition-transform group-hover:scale-110', STAT_TONE[tone])}><Icon className="h-[18px] w-[18px]" /></span>
+        <span className={cn('flex h-10 w-10 items-center justify-center rounded-2xl transition-transform group-hover:scale-110', STAT_TONE[tone])}><Icon className="h-[18px] w-[18px]" /></span>
         <span className="text-xs font-medium text-body">{label}</span>
       </div>
-      <div className="mt-3 text-2xl font-bold tracking-tight text-ink">{num !== undefined ? <CountUp value={num} prefix={prefix} suffix={suffix} decimals={decimals} /> : value}</div>
+      <div className={cn('mt-3 text-2xl font-bold tracking-tight text-ink', (prefix === '₹' || /pts|points/.test(suffix || '')) && 'text-gold-grad')}>{num !== undefined ? <CountUp value={num} prefix={prefix} suffix={suffix} decimals={decimals} /> : value}</div>
       {sub && <div className={cn('mt-1 text-xs', subTone || 'text-muted')}>{sub}</div>}
     </motion.div>
   );

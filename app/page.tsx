@@ -1,143 +1,125 @@
 'use client';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Users, Clock, CalendarDays, Wallet, Inbox, UserPlus, Zap, CheckCheck, Megaphone, Gift, Download, ArrowRight, Sparkles, TrendingUp, Cake } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, ShieldCheck, ArrowRight, ArrowLeft, Smartphone, Lock, CheckCircle2, Award, Wallet, Users, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { Card, Stat, Button, Avatar, Badge } from '@/components/ui';
-import { Bars, Donut } from '@/components/charts';
-import { useApp, useUI } from '@/lib/store';
-import { inr, payrollRow, LEAVE_REQUESTS, CLAIMS, REGULARIZATIONS, PUNCHES } from '@/lib/data';
-import { usePendingCount } from '@/components/shell';
+import { Captcha, OtpInput, useCountdown, maskEmail } from '@/components/auth';
+import { Button, Field, Input, Check, Avatar } from '@/components/ui';
+import { useSession, ADMIN_ACCOUNTS, workEmailError, makeOtp } from '@/lib/session';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { BrandLogo, BrandMark } from '@/components/brand';
 
-const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
-function Clock2() {
-  const [t, setT] = useState(new Date());
-  useEffect(() => { const i = setInterval(() => setT(new Date()), 1000); return () => clearInterval(i); }, []);
-  return <span className="tabular-nums">{t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>;
-}
-
-export default function Dashboard() {
-  const s = useApp();
-  const { openPayment } = useUI();
-  const pending = usePendingCount();
-  const net = s.people.slice(0, 12).reduce((a, p) => a + payrollRow(p).net, 0);
-  const present = Object.keys(PUNCHES).length;
-  const late = Object.values(PUNCHES).filter((p) => p.late).length;
-
-  const approvals = [
-    ...LEAVE_REQUESTS.filter((l) => s.leaveStatus[l.id] === 'Pending').map((l) => ({ id: l.id, kind: 'leaveStatus' as const, who: l.who, what: `${l.type} · ${l.dates}`, sub: `${l.days} day${l.days > 1 ? 's' : ''} · ${l.reason}`, tag: 'Leave', tone: 'info' as const })),
-    ...CLAIMS.filter((c) => s.claimStatus[c.id] === 'Pending').slice(0, 2).map((c) => ({ id: c.id, kind: 'claimStatus' as const, who: c.who, what: `${c.cat} claim · ${inr(c.amount)}`, sub: c.desc, tag: 'Expense', tone: 'warn' as const })),
-    ...REGULARIZATIONS.filter((r) => s.regStatus[r.id] === 'Pending').slice(0, 1).map((r) => ({ id: r.id, kind: 'regStatus' as const, who: r.who, what: `Regularization · ${r.date}`, sub: r.req, tag: 'Attendance', tone: 'vio' as const })),
-  ].slice(0, 5);
-
-  const sendGift = (n: string, occ: string) => openPayment({
-    title: `Send a gift to ${n}`, subtitle: `${occ} - multi-brand gift card delivered on WhatsApp & email`, amount: 1000, purpose: `Gift card - ${n}`,
-    lines: [{ label: 'Gift', value: 'Budgetree SuperGift card' }, { label: 'Usable at', value: '500+ brands' }, { label: 'Delivery', value: 'Instant' }],
-    onSuccess: () => toast.success(`Gift card sent to ${n} 🎁`),
-  });
-
+function Login() {
+  const router = useRouter(); const qs = useSearchParams();
+  useEffect(() => { if (process.env.NEXT_PUBLIC_APP_ONLY === '1') router.replace('/app'); }, [router]);
+  const login = useSession((s) => s.login);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [email, setEmail] = useState('');
+  const [cap, setCap] = useState(''); const [capIn, setCapIn] = useState(''); const [seed, setSeed] = useState(0);
+  const [otp, setOtp] = useState(''); const [sent, setSent] = useState('');
+  const [trust, setTrust] = useState(true);
+  const [err, setErr] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false); const [tries, setTries] = useState(0);
+  const cd = useCountdown();
+  const sendOtp = (resend = false) => {
+    const e: Record<string, string> = {};
+    const em = email.trim().toLowerCase();
+    const w = workEmailError(em); if (w) e.email = w; else if (!ADMIN_ACCOUNTS[em]) e.email = 'No admin account found for this email. Ask your company admin to invite you.';
+    if (!resend) { if (!capIn.trim()) e.cap = 'Enter the characters shown'; else if (capIn.trim().toUpperCase() !== cap) e.cap = 'Captcha does not match, try again'; }
+    setErr(e); if (Object.keys(e).length) { if (e.cap) { setSeed(seed + 1); setCapIn(''); } return; }
+    setBusy(true);
+    setTimeout(() => {
+      const code = makeOtp(); setSent(code); setOtp(''); setTries(0); setBusy(false); setStep(2); cd.start(30);
+      toast.success(`OTP sent to ${maskEmail(em)}`, { description: `Demo inbox: your code is ${code}`, duration: 12000 });
+    }, 900);
+  };
+  const verify = () => {
+    if (otp.length < 6) return setErr({ otp: 'Enter the 6-digit code' });
+    if (tries >= 4) return setErr({ otp: 'Too many attempts. Request a new OTP.' });
+    if (otp !== sent) { setTries(tries + 1); setOtp(''); return setErr({ otp: `Incorrect code. ${4 - tries} attempt${4 - tries === 1 ? '' : 's'} left` }); }
+    setBusy(true);
+    setTimeout(() => {
+      const em = email.trim().toLowerCase(); login(em);
+      const acc = ADMIN_ACCOUNTS[em]; toast.success(`Welcome back, ${acc.name.split(' ')[0]}`);
+      const next = qs.get('next'); router.replace(next && next.startsWith('/' + acc.portal) ? next : '/' + acc.portal);
+    }, 700);
+  };
   return (
-    <div className="space-y-5">
-      {/* Hero */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-glow md:p-8">
-        <motion.div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10" animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 7 }} />
-        <motion.div className="absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-white/[.06]" animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 6 }} />
-        <div className="grid-bg absolute inset-0 opacity-[.06]" />
-        <div className="relative flex flex-wrap items-end gap-6">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand-100"><Sparkles className="h-4 w-4" />Tue, 1 Dec 2026 · <Clock2 /></div>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{greet()}, Anshul Malik 👋</h1>
-            <p className="mt-2 max-w-xl text-sm text-brand-100">Payday is today. {inr(net)} is ready for 11 staff and {pending} requests are waiting for you.</p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link href="/payroll?tab=Run Payroll" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-[13px] font-bold text-brand-800 transition hover:-translate-y-0.5 hover:shadow-lg"><Zap className="h-4 w-4" />Run payroll</Link>
-              <Link href="/requests" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white/15 px-4 text-[13px] font-bold backdrop-blur transition hover:bg-white/25"><Inbox className="h-4 w-4" />Review {pending} requests</Link>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {[['Payroll ready', '11/12'], ['Wallet', inr(s.wallet).replace('₹', '₹ ')], ['Compliance', 'All clear']].map(([a, b], i) => (
-              <motion.div key={a} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.08 }} className="rounded-2xl bg-white/12 px-4 py-3 backdrop-blur ring-1 ring-white/15">
-                <div className="text-[11px] text-brand-100">{a}</div><div className="mt-1 text-sm font-bold">{b}</div>
-              </motion.div>
-            ))}
-          </div>
+    <div className="grid min-h-screen bg-white lg:grid-cols-[1.1fr_1fr]">
+      {/* Brand side */}
+      <div className="relative hidden overflow-hidden hero-dark p-12 text-white lg:flex lg:flex-col">
+        <div className="absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 50% at 20% 10%, #0DA67866, transparent), radial-gradient(50% 40% at 90% 80%, #34B38544, transparent)' }} />
+        <div className="relative flex items-center gap-3">
+          <BrandMark size={44} className="ring-1 ring-white/15" /><BrandLogo white className="h-6" /><span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">HR</span>
         </div>
-      </motion.div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Stat i={0} label="Total employees" num={s.people.length} sub="+3 joining in December" subTone="text-brand-700 font-medium" icon={Users} />
-        <Stat i={1} label="Present today" value={`${present} / 11`} sub={`${Math.round((present / 11) * 100)}% · ${late} late`} icon={Clock} tone="info" />
-        <Stat i={2} label="On leave" num={1} sub="Dev Sharma" icon={CalendarDays} tone="vio" />
-        <Stat i={3} label="Payroll due" num={net} prefix="₹" sub="Pay date 01 Dec" icon={Wallet} tone="warn" />
-        <Stat i={4} label="Open requests" num={pending} sub="Leave, claims & more" icon={Inbox} tone="bad" />
+        <div className="relative mt-auto max-w-lg">
+          <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-tight">People, payroll and culture.<br /><span className="text-emerald-300">One calm workspace.</span></h1>
+          <p className="mt-4 text-[15px] text-emerald-100/80">Attendance, payroll, rewards, recognition and engagement - for HR teams and leadership.</p>
+        </div>
+        <div className="relative mt-10 h-56">
+          {[
+            { x: 0, y: 0, d: 0, c: <><Wallet className="h-5 w-5 text-emerald-300" /><div><b className="text-sm">Payroll paid</b><div className="text-xs text-emerald-100/70">₹6,13,533 · 11 staff</div></div></> },
+            { x: 240, y: 30, d: 0.6, c: <><Award className="h-5 w-5 text-amber-300" /><div><b className="text-sm">Kabir got Customer hero</b><div className="text-xs text-emerald-100/70">+250 points from Anshul Malik</div></div></> },
+            { x: 40, y: 120, d: 1.2, c: <><Users className="h-5 w-5 text-sky-300" /><div><b className="text-sm">94% present today</b><div className="text-xs text-emerald-100/70">Face + GPS verified</div></div></> },
+            { x: 300, y: 140, d: 1.8, c: <><Sparkles className="h-5 w-5 text-rose-300" /><div><b className="text-sm">eNPS 52</b><div className="text-xs text-emerald-100/70">+6 this quarter</div></div></> },
+          ].map((f, i) => (
+            <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: [0, -8, 0] }} transition={{ opacity: { delay: f.d }, y: { repeat: Infinity, duration: 5, delay: f.d } }} style={{ left: f.x, top: f.y }} className="absolute flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15 backdrop-blur-md">{f.c}</motion.div>
+          ))}
+        </div>
+        <div className="relative mt-6 flex items-center gap-4 text-xs text-emerald-100/70"><span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" />ISO/IEC 27001:2022</span><span>FACE member</span><span>DPIIT recognised</span></div>
       </div>
-
-      <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr]">
-        <Card title="Attendance this week" sub="Staff present each day" right={<Badge tone="ok"><TrendingUp className="h-3 w-3" />+4% vs last week</Badge>}>
-          <Bars data={[{ name: 'Mon', v: 11 }, { name: 'Tue', v: 10 }, { name: 'Wed', v: 12 }, { name: 'Thu', v: 11 }, { name: 'Fri', v: 9 }, { name: 'Sat', v: 3 }, { name: 'Today', v: present }]} />
-        </Card>
-        <Card title="Today's status" sub="11 staff on roster" delay={0.05}>
-          <div className="flex items-center gap-4">
-            <div className="w-40"><Donut center="11" sub="staff" data={[{ name: 'On time', v: present - late, c: '#047857' }, { name: 'Late', v: late, c: '#D97706' }, { name: 'On leave', v: 1, c: '#7C3AED' }, { name: 'Not punched in', v: 3, c: '#DC2626' }]} /></div>
-            <div className="flex-1 space-y-3">
-              {[['On time', present - late, 'bg-brand-700'], ['Late', late, 'bg-amber-600'], ['On leave', 1, 'bg-violet-600'], ['Not punched in', 3, 'bg-red-600']].map(([a, b, c]) => (
-                <div key={a as string} className="flex items-center gap-2 text-[13px]"><span className={`h-2.5 w-2.5 rounded-full ${c}`} /><span className="flex-1 text-body">{a}</span><b>{b}</b></div>
-              ))}
-              <Link href="/attendance" className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-brand-700 hover:gap-2 transition-all">Live attendance <ArrowRight className="h-3 w-3" /></Link>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr]">
-        <Card title="Pending approvals" sub={`${pending} items need your action`} right={<Link href="/requests"><Button kind="secondary" size="sm">View all</Button></Link>}>
-          {approvals.length === 0 ? (
-            <div className="flex flex-col items-center py-10 text-center"><CheckCheck className="h-10 w-10 text-brand-600" /><div className="mt-2 font-bold">All caught up!</div><div className="text-xs text-muted">No approvals pending.</div></div>
-          ) : (
-            <div className="divide-y divide-line2">
-              {approvals.map((a, i) => (
-                <motion.div key={a.id} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ delay: i * 0.04 }} className="flex flex-wrap items-center gap-3 py-3">
-                  <Avatar name={a.who} size={36} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">{a.who} · {a.what}<Badge tone={a.tone}>{a.tag}</Badge></div>
-                    <div className="truncate text-xs text-muted">{a.sub}</div>
+      {/* Form side */}
+      <div className="relative flex items-center justify-center p-6 sm:p-12"><div className="absolute right-6 top-6"><ThemeToggle /></div>
+        <div className="w-full max-w-[420px]">
+          <div className="mb-8 flex items-center gap-2 lg:hidden"><BrandMark size={36} /><BrandLogo className="h-5" /></div>
+          <AnimatePresence mode="wait">
+            {step === 1 ? (
+              <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800"><Lock className="h-3.5 w-3.5" />Admin portal</div>
+                <h2 className="mt-4 text-[28px] font-extrabold tracking-tight">Sign in to your workspace</h2>
+                <p className="mt-1 text-sm text-muted">HR and management accounts open their own portal automatically.</p>
+                <form className="mt-7 space-y-5" onSubmit={(e) => { e.preventDefault(); sendOtp(); }}>
+                  <Field label="Work email" req error={err.email}>
+                    <div className="relative"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input autoFocus type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@budgetree.in" className="pl-9" autoComplete="email" /></div>
+                  </Field>
+                  <Field label="Security check" req error={err.cap} hint="Not case sensitive">
+                    <div className="flex flex-wrap items-center gap-2"><Captcha seed={seed} onChange={setCap} /><Input value={capIn} onChange={(e) => setCapIn(e.target.value.slice(0, 5))} placeholder="Type the code" className="w-[130px] uppercase tracking-[0.3em]" aria-label="Captcha answer" /></div>
+                  </Field>
+                  <Button type="submit" loading={busy} className="h-11 w-full" icon={ArrowRight}>Send OTP to email</Button>
+                </form>
+                <div className="mt-6 rounded-2xl border border-dashed border-line p-4">
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-muted">Demo accounts</div>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {[['hr@budgetree.in', 'Anshul Malik', 'HR Admin'], ['jainat@budgetree.in', 'Jainat', 'Management']].map(([em, n, r]) => (
+                      <button key={em} onClick={() => { setEmail(em); setErr({}); }} className={`flex items-center gap-2 rounded-xl border p-2 text-left transition hover:border-brand-400 ${email === em ? 'border-brand-500 bg-brand-50' : 'border-line'}`}>
+                        <Avatar name={n} size={30} /><div className="min-w-0"><div className="truncate text-xs font-bold">{r}</div><div className="truncate text-[11px] text-muted">{em}</div></div>
+                      </button>
+                    ))}
                   </div>
-                  <Button kind="secondary" size="sm" onClick={() => { s.setStatus(a.kind, a.id, 'Rejected'); toast('Request rejected', { description: a.who }); }}>Reject</Button>
-                  <Button size="sm" onClick={() => { s.setStatus(a.kind, a.id, 'Approved'); toast.success('Approved', { description: `${a.who} · ${a.what}` }); }}>Approve</Button>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </Card>
-        <Card title="Celebrations" sub="This week" delay={0.05}>
-          <div className="space-y-1">
-            {[['Pooja Nair', 'Birthday · Today'], ['Arjun Mehta', '3 year work anniversary · Thu'], ['Ishita Rao', 'Birthday · Sat']].map(([n, w]) => (
-              <div key={n} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-soft">
-                <Avatar name={n} size={36} />
-                <div className="flex-1"><div className="text-[13px] font-semibold">{n}</div><div className="text-xs text-muted">{w}</div></div>
-                <motion.button whileHover={{ scale: 1.1, rotate: -8 }} whileTap={{ scale: 0.9 }} onClick={() => sendGift(n, w)} className="rounded-lg bg-brand-100 p-2 text-brand-700" aria-label={`Send gift to ${n}`}><Gift className="h-4 w-4" /></motion.button>
-              </div>
-            ))}
-          </div>
-          <Link href="/celebrations" className="mt-3 flex items-center gap-2 rounded-xl bg-soft p-3 text-xs font-semibold text-brand-800"><Cake className="h-4 w-4" />Send a gift card from 500+ brands in one click</Link>
-        </Card>
-      </div>
-
-      <Card title="Quick actions">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[[UserPlus, 'Add staff', '/team?add=1'], [Zap, 'Run payroll', '/payroll?tab=Run Payroll'], [CheckCheck, 'Mark attendance', '/attendance?tab=Daily Attendance'], [Megaphone, 'Announcement', '/announcements'], [Gift, 'Send rewards', '/rewards'], [Download, 'Reports', '/reports']].map(([I, l, h], i) => {
-            const Icon = I as any;
-            return (
-              <motion.div key={l as string} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }} whileHover={{ y: -4 }}>
-                <Link href={h as string} className="group flex flex-col items-center gap-2 rounded-2xl border border-line2 bg-soft p-4 transition hover:border-brand-300 hover:bg-white hover:shadow-pop">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700 transition group-hover:bg-brand group-hover:text-white"><Icon className="h-5 w-5" /></span>
-                  <span className="text-xs font-semibold text-body">{l as string}</span>
-                </Link>
+                </div>
+                <a href="/app" className="mt-5 flex items-center justify-between rounded-2xl bg-soft p-4 text-sm font-semibold transition hover:bg-brand-50">
+                  <span className="flex items-center gap-3"><Smartphone className="h-5 w-5 text-brand-700" />I am an employee - open the app</span><ArrowRight className="h-4 w-4" />
+                </a>
               </motion.div>
-            );
-          })}
+            ) : (
+              <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <button onClick={() => { setStep(1); setErr({}); setSeed(seed + 1); setCapIn(''); }} className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" />Change email</button>
+                <h2 className="mt-5 text-[28px] font-extrabold tracking-tight">Check your inbox</h2>
+                <p className="mt-1 text-sm text-muted">We sent a 6-digit code to <b className="text-ink">{maskEmail(email.trim().toLowerCase())}</b>. It expires in 10 minutes.</p>
+                <form className="mt-7 space-y-5" onSubmit={(e) => { e.preventDefault(); verify(); }}>
+                  <div><OtpInput value={otp} onChange={(v) => { setOtp(v); setErr({}); }} error={!!err.otp} />{err.otp && <div className="mt-2 text-xs font-semibold text-red-600">{err.otp}</div>}</div>
+                  <label className="flex cursor-pointer items-center gap-2 text-[13px] text-body"><Check on={trust} onChange={setTrust} />Trust this device for 30 days</label>
+                  <Button type="submit" loading={busy} className="h-11 w-full" icon={CheckCircle2}>Verify and sign in</Button>
+                  <div className="text-center text-[13px] text-muted">Didn&apos;t get it? {cd.left > 0 ? <span>Resend in 0:{String(cd.left).padStart(2, '0')}</span> : <button type="button" onClick={() => sendOtp(true)} className="font-semibold text-brand-700">Resend OTP</button>}</div>
+                </form>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="mt-10 text-center text-[11px] text-muted">Protected by email OTP and captcha · Budgetree Technology Pvt. Ltd.</div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
+export default function Page() { return <Suspense><Login /></Suspense>; }

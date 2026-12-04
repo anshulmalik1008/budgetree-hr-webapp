@@ -4,161 +4,261 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Command } from 'cmdk';
 import {
-  Home, Activity, Bell, Users, BookUser, Network, UserPlus, UserMinus, Briefcase, Clock, CalendarDays, LayoutGrid, CalendarHeart,
+  Home, Bell, Users, BookUser, Network, UserPlus, UserMinus, Briefcase, Clock, CalendarDays, LayoutGrid, CalendarHeart,
   Wallet, FileText, IndianRupee, CreditCard, ShieldCheck, Star, Target, Award, Gift, MessageSquare, Cake, Inbox, BarChart3, LifeBuoy,
-  Settings, Search, HelpCircle, Megaphone, ChevronDown, Menu, X, ChevronRight, Sparkles, RotateCcw, LogOut,
+  Settings, Search, HelpCircle, Megaphone, ChevronDown, Menu, X, ChevronRight, Sparkles, RotateCcw, LogOut, ChevronsLeft, ChevronsRight,
+  PanelRight, Bot, Trophy, Users2, Footprints, HeartHandshake, Coins, ShoppingBag, Building2, PieChart, TrendingUp, CheckSquare, Activity, Smile, Crown, Link2, Gamepad2,
 } from 'lucide-react';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { useApp, useUI } from '@/lib/store';
-import { inr } from '@/lib/data';
+import { useEngage } from '@/lib/engage';
+import { useSession, ADMIN_ACCOUNTS, Portal } from '@/lib/session';
+import { inr, NOTIFICATIONS } from '@/lib/data';
 import { Avatar, cn, Badge } from './ui';
 import { toast } from 'sonner';
+import { EmployeeAppShell } from './app-shell';
+import { blocked } from '@/lib/features';
+import { Lock, ToggleRight, Route, Laptop, GraduationCap, FileSignature, ScrollText } from 'lucide-react';
+import { ThemeToggle } from './theme-toggle';
+import { BrandLogo, BrandMark } from './brand';
 
-export const NAV: { sec: string; items: { name: string; href: string; icon: any; badge?: string }[] }[] = [
-  { sec: 'Overview', items: [{ name: 'Dashboard', href: '/', icon: Home }, { name: 'Activity Feed', href: '/activity', icon: Activity }, { name: 'Notifications', href: '/notifications', icon: Bell, badge: 'notif' }, { name: 'Announcements', href: '/announcements', icon: Megaphone }] },
-  { sec: 'People', items: [{ name: 'My Team', href: '/team', icon: Users }, { name: 'Employee Directory', href: '/directory', icon: BookUser }, { name: 'Org Chart', href: '/org-chart', icon: Network }, { name: 'Onboarding', href: '/onboarding', icon: UserPlus }, { name: 'Offboarding', href: '/offboarding', icon: UserMinus }, { name: 'Assets', href: '/assets', icon: Briefcase }] },
-  { sec: 'Attendance & Leave', items: [{ name: 'Attendance', href: '/attendance', icon: Clock }, { name: 'Leave Management', href: '/leave', icon: CalendarDays }, { name: 'Shifts & Breaks', href: '/shifts', icon: LayoutGrid }, { name: 'Holiday Calendar', href: '/holidays', icon: CalendarHeart }] },
-  { sec: 'Payroll & Finance', items: [{ name: 'Payroll', href: '/payroll', icon: Wallet }, { name: 'Payslips', href: '/payslips', icon: FileText }, { name: 'Loans & Advances', href: '/loans', icon: IndianRupee }, { name: 'Expenses', href: '/expenses', icon: CreditCard }, { name: 'Compliance', href: '/compliance', icon: ShieldCheck }] },
-  { sec: 'Performance & Engagement', items: [{ name: 'Performance', href: '/performance', icon: Star }, { name: 'Goals & KPIs', href: '/goals', icon: Target }, { name: 'Rewards & Recognition', href: '/rewards', icon: Award }, { name: 'Gift Management', href: '/gifts', icon: Gift }, { name: 'Surveys', href: '/surveys', icon: MessageSquare }, { name: 'Celebrations', href: '/celebrations', icon: Cake }] },
-  { sec: 'Administration', items: [{ name: 'Requests', href: '/requests', icon: Inbox, badge: 'req' }, { name: 'Reports & Analytics', href: '/reports', icon: BarChart3 }, { name: 'Helpdesk', href: '/helpdesk', icon: LifeBuoy }, { name: 'Billing & Wallet', href: '/billing', icon: Wallet }, { name: 'Settings', href: '/settings', icon: Settings }] },
+type NavItem = { name: string; href: string; icon: any; badge?: 'req' | 'notif' | 'mgmt' | 'reco' };
+type NavGroup = { sec: string; icon: any; items: NavItem[] };
+
+export const HR_PINNED: NavItem[] = [
+  { name: 'Home', href: '/hr', icon: Home }, { name: 'Inbox & requests', href: '/hr/requests', icon: Inbox, badge: 'req' }, { name: 'Copilot', href: '/hr/copilot', icon: Bot },
+];
+export const HR_NAV: NavGroup[] = [
+  { sec: 'People', icon: Users, items: [{ name: 'My team', href: '/hr/team', icon: Users }, { name: 'Recruitment', href: '/hr/recruitment', icon: Briefcase }, { name: 'Directory', href: '/hr/directory', icon: BookUser }, { name: 'Org chart', href: '/hr/org-chart', icon: Network }, { name: 'Onboarding', href: '/hr/onboarding', icon: UserPlus }, { name: 'Offboarding & exits', href: '/hr/offboarding', icon: UserMinus }, { name: 'Lifecycle & journey', href: '/hr/lifecycle', icon: Route }, { name: 'Assets', href: '/hr/assets', icon: Laptop }] },
+  { sec: 'Time & leave', icon: Clock, items: [{ name: 'Attendance', href: '/hr/attendance', icon: Clock }, { name: 'Leave', href: '/hr/leave', icon: CalendarDays }, { name: 'Shifts & breaks', href: '/hr/shifts', icon: LayoutGrid }, { name: 'Holidays', href: '/hr/holidays', icon: CalendarHeart }] },
+  { sec: 'Payroll & money', icon: Wallet, items: [{ name: 'Payroll', href: '/hr/payroll', icon: Wallet }, { name: 'Payslips', href: '/hr/payslips', icon: FileText }, { name: 'Loans & early wages', href: '/hr/loans', icon: IndianRupee }, { name: 'Expenses', href: '/hr/expenses', icon: CreditCard }, { name: 'Incentives', href: '/hr/incentives', icon: TrendingUp }, { name: 'Compliance', href: '/hr/compliance', icon: ShieldCheck }] },
+  { sec: 'Engagement', icon: HeartHandshake, items: [{ name: 'Recognition', href: '/hr/recognition', icon: Award, badge: 'reco' }, { name: 'Rewards & budgets', href: '/hr/rewards', icon: Coins }, { name: 'Shop & gifts', href: '/hr/gifts', icon: Gift }, { name: 'Celebrations', href: '/hr/celebrations', icon: Cake }, { name: 'Leaderboards', href: '/hr/leaderboard', icon: Trophy }, { name: 'Groups & social', href: '/hr/groups', icon: Users2 }, { name: 'Challenges & games', href: '/hr/challenges', icon: Footprints }, { name: 'Benefits', href: '/hr/benefits', icon: HeartHandshake }, { name: 'Surveys & mood', href: '/hr/surveys', icon: Smile }, { name: 'Announcements', href: '/hr/announcements', icon: Megaphone }] },
+  { sec: 'Performance & growth', icon: Star, items: [{ name: 'Reviews', href: '/hr/performance', icon: Star }, { name: 'Goals & KPIs', href: '/hr/goals', icon: Target }, { name: 'Training', href: '/hr/training', icon: GraduationCap }] },
+  { sec: 'Admin', icon: Settings, items: [{ name: 'Admin hub', href: '/hr/admin', icon: LayoutGrid }, { name: 'Letters & documents', href: '/hr/letters', icon: FileSignature }, { name: 'Policies', href: '/hr/policies', icon: ScrollText }, { name: 'Reports', href: '/hr/reports', icon: BarChart3 }, { name: 'Helpdesk', href: '/hr/helpdesk', icon: LifeBuoy }, { name: 'Billing & wallet', href: '/hr/billing', icon: Wallet }, { name: 'Settings', href: '/hr/settings', icon: Settings }, { name: 'Activity log', href: '/hr/activity', icon: Activity }] },
+];
+export const MG_PINNED: NavItem[] = [
+  { name: 'Overview', href: '/mgmt', icon: Home }, { name: 'Approvals', href: '/mgmt/approvals', icon: CheckSquare, badge: 'mgmt' }, { name: 'Copilot', href: '/mgmt/copilot', icon: Bot },
+];
+export const MG_NAV: NavGroup[] = [
+  { sec: 'Insights', icon: PieChart, items: [{ name: 'Workforce', href: '/mgmt/workforce', icon: Users }, { name: 'Cost & payroll', href: '/mgmt/cost', icon: IndianRupee }, { name: 'Engagement', href: '/mgmt/engagement', icon: Smile }, { name: 'Goals & OKRs', href: '/mgmt/goals', icon: Target }] },
+  { sec: 'Culture', icon: Crown, items: [{ name: 'Recognition', href: '/mgmt/recognition', icon: Award }, { name: 'Budgets', href: '/mgmt/budgets', icon: Coins }, { name: 'Leaderboard', href: '/mgmt/leaderboard', icon: Trophy }, { name: 'Announcements', href: '/mgmt/announcements', icon: Megaphone }, { name: 'Org chart', href: '/mgmt/org-chart', icon: Network }] },
+  { sec: 'Control', icon: Building2, items: [{ name: 'Access & features', href: '/mgmt/access', icon: ToggleRight }, { name: 'Admin hub', href: '/mgmt/admin', icon: LayoutGrid }, { name: 'Reports', href: '/mgmt/reports', icon: BarChart3 }, { name: 'Billing', href: '/mgmt/billing', icon: Wallet }] },
 ];
 
+export function useBase() { const p = usePathname(); return p.startsWith('/mgmt') ? '/mgmt' : '/hr'; }
+
 export function usePendingCount() {
-  const s = useApp();
+  const s = useApp(); const reqs = useEngage((e) => e.empReqs);
   const c = (o: Record<string, string>) => Object.values(o).filter((v) => v === 'Pending').length;
-  return c(s.leaveStatus) + c(s.claimStatus) + c(s.regStatus) + c(s.advStatus);
+  return c(s.leaveStatus) + c(s.claimStatus) + c(s.regStatus) + c(s.advStatus) + reqs.filter((r) => r.status === 'Pending' && r.kind !== 'ticket').length;
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function NavLink({ it, on, collapsed, badge, onNavigate }: { it: NavItem; on: boolean; collapsed: boolean; badge: number; onNavigate?: () => void }) {
+  return (
+    <Link href={it.href} onClick={onNavigate} title={collapsed ? it.name : undefined}
+      className={cn('group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors', collapsed && 'justify-center px-0', on ? 'text-brand-800' : 'text-body hover:bg-soft hover:text-ink')}>
+      {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-xl bg-brand-50 ring-1 ring-brand-200" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+      {on && <motion.span layoutId="nav-bar" className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-600" />}
+      <it.icon className={cn('relative h-[18px] w-[18px] shrink-0', on ? 'text-brand-700' : 'text-muted group-hover:text-ink')} />
+      {!collapsed && <span className="relative flex-1 truncate">{it.name}</span>}
+      {badge > 0 && (collapsed ? <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-red-500" /> : <span className="relative rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{badge}</span>)}
+    </Link>
+  );
+}
+
+function Sidebar({ portal, collapsed, setCollapsed, onNavigate }: { portal: Portal; collapsed: boolean; setCollapsed?: (v: boolean) => void; onNavigate?: () => void }) {
   const path = usePathname();
-  const wallet = useApp((s) => s.wallet);
-  const readAll = useApp((s) => s.readAll);
   const pending = usePendingCount();
-  const { openAddFunds } = useUI();
-  const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+  const readAll = useApp((s) => s.readAll);
+  const mg = useEngage((e) => e.mgmtApprovals.filter((a) => a.status === 'Pending').length + e.budgetReqs.filter((b) => b.status === 'Pending').length);
+  const reco = useEngage((e) => e.feed.filter((f) => f.status === 'Pending').length);
+  const featHR = useEngage((e) => e.featHR);
+  const keep = (i: NavItem) => portal !== 'hr' || i.href === '/hr' || featHR[i.href] !== false;
+  const pinned = (portal === 'hr' ? HR_PINNED : MG_PINNED).filter(keep);
+  const groups = (portal === 'hr' ? HR_NAV : MG_NAV).map((g) => ({ ...g, items: g.items.filter(keep) })).filter((g) => g.items.length);
+  const root = portal === 'hr' ? '/hr' : '/mgmt';
+  const active = (h: string) => (h === root ? path === root : path === h || path.startsWith(h + '/'));
+  const current = groups.find((g) => g.items.some((i) => active(i.href)))?.sec;
+  const [open, setOpen] = useState<string | undefined>(current);
+  useEffect(() => { if (current) setOpen(current); }, [current]);
+  const b = (x?: string) => (x === 'req' ? pending : x === 'notif' ? (readAll ? 0 : 6) : x === 'mgmt' ? mg : x === 'reco' ? reco : 0);
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
-        <motion.div whileHover={{ rotate: -8, scale: 1.05 }} className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-brand shadow-glow"><Users className="h-5 w-5 text-white" /></motion.div>
-        <div>
-          <div className="flex items-center gap-2"><span className="text-[15px] font-bold">Budgetree HR</span><span className="rounded-full bg-amber-50 px-2 py-px text-[9px] font-bold text-amber-700">ADMIN</span></div>
-          <div className="text-[11px] text-muted">Human Resource Management</div>
-        </div>
+      <div className={cn('flex items-center gap-3 px-4 pb-3 pt-4', collapsed && 'justify-center px-0')}>
+        <BrandMark size={40} />
+        {!collapsed && <div className="min-w-0"><div className="flex items-center gap-1.5"><BrandLogo className="h-[18px]" /><span className="rounded-md bg-brand-50 px-1.5 py-px text-[10px] font-bold text-brand-700">HR</span></div><div className="mt-0.5 text-[11px] font-medium text-muted">{portal === 'hr' ? 'HR Admin portal' : 'Management portal'}</div></div>}
       </div>
-      <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-3">
-        {NAV.map((g) => (
-          <div key={g.sec} className="mb-2">
-            <div className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted">{g.sec}</div>
-            {g.items.map((it) => {
-              const on = active(it.href);
-              const badge = it.badge === 'req' ? pending : it.badge === 'notif' ? (readAll ? 0 : 6) : 0;
-              return (
-                <Link key={it.href} href={it.href} onClick={onNavigate} className={cn('group relative flex items-center gap-2.5 rounded-[9px] px-3 py-[7px] text-[13px] font-semibold transition-colors', on ? 'text-white' : 'text-body hover:bg-soft hover:text-ink')}>
-                  {on && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-[9px] bg-brand shadow-glow" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-                  <it.icon className="relative h-4 w-4 transition-transform group-hover:scale-110" />
-                  <span className="relative flex-1 truncate">{it.name}</span>
-                  {badge > 0 && <span className={cn('relative rounded-full px-1.5 text-[10px] font-bold', on ? 'bg-white text-red-600' : 'bg-red-50 text-red-600')}>{badge}</span>}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+      <nav className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-3 pb-3 pt-1">
+        {pinned.map((it) => <NavLink key={it.href} it={it} on={active(it.href)} collapsed={collapsed} badge={b(it.badge)} onNavigate={onNavigate} />)}
+        <div className="my-3 h-px bg-line2" />
+        {groups.map((g) => {
+          const isOpen = open === g.sec || collapsed;
+          const has = g.items.some((i) => active(i.href));
+          return (
+            <div key={g.sec}>
+              {!collapsed && (
+                <button onClick={() => setOpen(open === g.sec ? undefined : g.sec)} className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-semibold transition hover:bg-soft', has ? 'text-ink' : 'text-body')}>
+                  <g.icon className="h-[18px] w-[18px] text-muted" /><span className="flex-1 text-left">{g.sec}</span>
+                  {!isOpen && g.items.some((i) => b(i.badge) > 0) && <span className="h-1.5 w-1.5 rounded-full bg-red-500" />}
+                  <ChevronDown className={cn('h-4 w-4 text-muted transition-transform', isOpen && 'rotate-180')} />
+                </button>
+              )}
+              {collapsed && <div className="mx-auto my-2 h-px w-6 bg-line2" />}
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className={cn('overflow-hidden', !collapsed && 'ml-[21px] border-l border-line2 pl-2')}>
+                    {g.items.map((it) => <NavLink key={it.href} it={it} on={active(it.href)} collapsed={collapsed} badge={b(it.badge)} onNavigate={onNavigate} />)}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
       </nav>
-      <button onClick={() => openAddFunds()} className="group mx-3 mb-4 flex items-center gap-3 rounded-xl border border-line bg-brand-100 p-3 text-left transition hover:shadow-glow">
-        <Wallet className="h-4 w-4 text-brand-700" />
-        <div className="flex-1">
-          <div className="text-[11px] font-medium text-body">Budgetree Payouts wallet</div>
-          <motion.div key={wallet} initial={{ scale: 1.08, color: '#0DA678' }} animate={{ scale: 1, color: '#065F46' }} className="text-[15px] font-bold">{inr(wallet, true)}</motion.div>
-        </div>
-        <ChevronRight className="h-4 w-4 text-brand-700 transition-transform group-hover:translate-x-1" />
-      </button>
+      {setCollapsed && (
+        <button onClick={() => setCollapsed(!collapsed)} className="mx-3 mb-3 flex items-center justify-center gap-2 rounded-xl border border-line2 py-2 text-xs font-semibold text-muted transition hover:bg-soft hover:text-ink" aria-label="Collapse sidebar">
+          {collapsed ? <ChevronsRight className="h-4 w-4" /> : <><ChevronsLeft className="h-4 w-4" />Collapse</>}
+        </button>
+      )}
     </div>
   );
 }
 
-function Topbar({ onMenu }: { onMenu: () => void }) {
+/* ---------------- Right rail: shortcuts, budget, celebrations, notifications ---------------- */
+export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () => void }) {
+  const s = useApp(); const e = useEngage(); const { openAddFunds } = useUI(); const router = useRouter();
+  const [wished, setWished] = useState<string[]>([]);
+  const shortcuts = portal === 'hr'
+    ? [[Wallet, 'Run payroll', '/hr/payroll'], [UserPlus, 'Add staff', '/hr/team?add=1'], [Award, 'Recognize', '/hr/recognition?give=1'], [Megaphone, 'Announce', '/hr/announcements'], [Gift, 'Send gift', '/hr/gifts'], [BarChart3, 'Reports', '/hr/reports']]
+    : [[CheckSquare, 'Approvals', '/mgmt/approvals'], [Coins, 'Fund budget', '/mgmt/budgets'], [Award, 'Recognize', '/mgmt/recognition?give=1'], [Megaphone, 'Message all', '/mgmt/announcements'], [BarChart3, 'Reports', '/mgmt/reports'], [Bot, 'Ask Copilot', '/mgmt/copilot']];
+  const go = (h: string) => { router.push(h); onClose?.(); };
+  const notes = NOTIFICATIONS.slice(0, 4);
+  const pendingMg = e.mgmtApprovals.filter((a) => a.status === 'Pending');
+  return (
+    <div className="space-y-4">
+      <div className="rounded-3xl border border-line bg-white p-4">
+        <div className="mb-3 flex items-center justify-between"><span className="text-[13px] font-bold">Shortcuts</span>{onClose && <button onClick={onClose} aria-label="Close" className="rounded-lg p-1 hover:bg-soft"><X className="h-4 w-4" /></button>}</div>
+        <div className="grid grid-cols-3 gap-2">
+          {shortcuts.map(([I, t, h]: any) => (
+            <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }} key={t} onClick={() => go(h)} className="flex flex-col items-center gap-1.5 rounded-2xl bg-soft px-1 py-3 text-[11px] font-semibold text-body transition hover:bg-brand-50 hover:text-brand-800">
+              <I className="h-[18px] w-[18px] text-brand-700" />{t}
+            </motion.button>
+          ))}
+        </div>
+      </div>
+      {portal === 'hr' ? (
+        <button onClick={() => openAddFunds()} className="group relative w-full overflow-hidden rounded-3xl hero-dark p-4 text-left text-white">
+          <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
+          <div className="text-[11px] font-medium text-white/60">Payouts wallet</div>
+          <motion.div key={s.wallet} initial={{ scale: 1.06 }} animate={{ scale: 1 }} className="mt-1 text-xl font-extrabold text-gold-grad">{inr(s.wallet, true)}</motion.div>
+          <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-gold">Add funds <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></div>
+        </button>
+      ) : (
+        <div className="rounded-3xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between"><span className="text-[13px] font-bold">Needs your decision</span><Badge tone="warn">{pendingMg.length}</Badge></div>
+          {pendingMg.slice(0, 3).map((a) => <button key={a.id} onClick={() => go('/mgmt/approvals')} className="mt-2 block w-full rounded-xl bg-soft p-2.5 text-left text-xs hover:bg-brand-50"><b className="block truncate text-ink">{a.title}</b><span className="text-muted">{a.type}{a.amount ? ` · ${inr(a.amount)}` : ''}</span></button>)}
+          {!pendingMg.length && <div className="mt-2 text-xs text-muted">All caught up</div>}
+        </div>
+      )}
+      <div className="rounded-3xl border border-line bg-white p-4">
+        <div className="mb-2 flex items-center gap-2 text-[13px] font-bold"><Cake className="h-4 w-4 text-rose-500" />Celebrations today</div>
+        {[['Riya Sen', 'Birthday'], ['Arjun Mehta', '3 yrs work anniversary']].map(([n, k]) => (
+          <div key={n} className="flex items-center gap-2.5 py-1.5">
+            <Avatar name={n} size={32} /><div className="min-w-0 flex-1"><div className="truncate text-[13px] font-semibold">{n}</div><div className="text-[11px] text-muted">{k}</div></div>
+            <button disabled={wished.includes(n)} onClick={() => { setWished([...wished, n]); e.post({ kind: 'celebration', by: portal === 'hr' ? 'Anshul Malik' : 'Jainat', text: `Wishing ${n} a very happy ${k.includes('Birthday') ? 'birthday' : 'work anniversary'}!` }); toast.success(`Wish posted for ${n}`); }} className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 disabled:bg-soft disabled:text-muted">{wished.includes(n) ? 'Sent' : 'Wish'}</button>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-3xl border border-line bg-white p-4">
+        <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-2 text-[13px] font-bold"><Bell className="h-4 w-4 text-brand-700" />Notifications</span><button onClick={() => go(portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals')} className="text-[11px] font-semibold text-brand-700">See all</button></div>
+        {notes.map((n, i) => (
+          <div key={i} className="flex gap-2.5 border-b border-line2 py-2 last:border-0">
+            <Avatar name={n.who} size={28} /><div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{n.text}</div><div className="truncate text-[11px] text-muted">{n.when}</div></div>
+            {n.unread && !s.readAll && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
+          </div>
+        ))}
+      </div>
+      <div className="rounded-3xl bg-gradient-to-br from-amber-50 to-amber-50 p-4 ring-1 ring-amber-100">
+        <div className="text-[11px] font-bold uppercase tracking-wide text-amber-700">Next holiday</div>
+        <div className="mt-1 text-[15px] font-bold text-ink">Christmas · Fri, 25 Dec</div>
+        <div className="text-xs text-body">21 days to go · long weekend</div>
+      </div>
+    </div>
+  );
+}
+
+function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void; onRail: () => void }) {
   const { setPalette } = useUI();
-  const pending = usePendingCount();
   const readAll = useApp((s) => s.readAll);
-  const reset = useApp((s) => s.reset);
+  const resetApp = useApp((s) => s.reset); const resetEng = useEngage((s) => s.reset);
+  const { email, logout } = useSession();
+  const acc = ADMIN_ACCOUNTS[email] || (portal === 'hr' ? ADMIN_ACCOUNTS['hr@budgetree.in'] : ADMIN_ACCOUNTS['jainat@budgetree.in']);
   const [menu, setMenu] = useState(false);
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-5 bg-canvas/80 px-4 pb-3 pt-4 backdrop-blur-md md:-mx-7 md:px-7">
-      <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-white p-2.5 shadow-card">
-        <button onClick={onMenu} className="rounded-lg p-2 hover:bg-soft lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-        <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-line2 bg-soft px-3 text-[13px] text-muted transition hover:border-brand-300 md:max-w-[340px]">
-          <Search className="h-4 w-4 shrink-0" /><span className="truncate">Search employees, payroll, requests…</span>
-          <kbd className="ml-auto hidden rounded-md border border-line bg-white px-1.5 text-[11px] font-semibold sm:block">⌘K</kbd>
+    <header className="sticky top-0 z-30 mb-5 flex items-center gap-2.5 bg-canvas/80 py-3 backdrop-blur-xl">
+      <button onClick={onMenu} className="rounded-xl border border-line bg-white p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+      <button onClick={() => setPalette(true)} className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-[13px] text-muted transition hover:border-brand-300 md:max-w-[420px]">
+        <Search className="h-4 w-4 shrink-0" /><span className="truncate">Search people, pages or actions</span>
+        <kbd className="ml-auto hidden rounded-md border border-line bg-soft px-1.5 text-[11px] font-semibold sm:block">Ctrl K</kbd>
+      </button>
+      <div className="flex-1" />
+      <span className={cn('hidden rounded-full px-3 py-1.5 text-[11px] font-bold md:block', portal === 'hr' ? 'bg-brand-50 text-brand-800' : 'bg-slate-50 text-slate-700')}>{portal === 'hr' ? 'HR Admin' : 'Management'}</span>
+      <ThemeToggle />
+      <Link href={portal === 'hr' ? '/hr/help' : '/mgmt/copilot'} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft sm:block" aria-label="Help"><HelpCircle className="h-[18px] w-[18px] text-body" /></Link>
+      <Link href={portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals'} className="relative rounded-xl border border-line bg-white p-2 transition hover:bg-soft" aria-label="Notifications">
+        <Bell className="h-[18px] w-[18px] text-body" />{!readAll && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulsering rounded-full bg-red-500" />}
+      </Link>
+      <button onClick={onRail} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft lg:block min-[1660px]:hidden" aria-label="Toggle side panel"><PanelRight className="h-[18px] w-[18px] text-body" /></button>
+      <div className="relative">
+        <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-2xl border border-line bg-white py-1 pl-1 pr-2.5 transition hover:bg-soft">
+          <Avatar name={acc.name} size={32} />
+          <div className="hidden text-left sm:block"><div className="text-[12px] font-bold leading-tight">{acc.name}</div><div className="text-[10px] text-muted">{acc.title}</div></div>
+          <ChevronDown className="h-4 w-4 text-muted" />
         </button>
-        <div className="flex-1" />
-        <Link href="/requests" className="hidden items-center gap-2 rounded-[10px] border border-line px-3 py-2 text-xs font-semibold transition hover:border-brand-300 md:flex">
-          <Inbox className="h-4 w-4 text-brand-700" />Pending requests
-          <motion.span key={pending} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{pending}</motion.span>
-        </Link>
-        <div className="hidden items-center gap-2 rounded-[10px] border border-line2 bg-soft px-3 py-2 text-xs font-semibold text-body xl:flex"><CalendarDays className="h-4 w-4 text-brand-700" />Tue, 1 Dec 2026</div>
-        <Link href="/help" className="rounded-[10px] border border-line p-2 transition hover:bg-soft" aria-label="Help"><HelpCircle className="h-[18px] w-[18px] text-body" /></Link>
-        <Link href="/notifications" className="relative rounded-[10px] border border-line p-2 transition hover:bg-soft" aria-label="Notifications">
-          <Bell className="h-[18px] w-[18px] text-body" />{!readAll && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulsering rounded-full bg-red-600" />}
-        </Link>
-        <div className="relative">
-          <button onClick={() => setMenu(!menu)} className="flex items-center gap-2.5 rounded-[10px] py-1 pl-1 pr-2 transition hover:bg-soft">
-            <Avatar name="Anshul Malik" size={34} />
-            <div className="hidden text-left sm:block"><div className="text-[13px] font-bold leading-tight">Anshul Malik</div><div className="text-[11px] text-muted">HR Admin</div></div>
-            <ChevronDown className="h-4 w-4 text-muted" />
-          </button>
-          <AnimatePresence>
-            {menu && (
-              <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} className="absolute right-0 top-12 w-60 rounded-xl border border-line bg-white p-1.5 shadow-pop">
-                <div className="px-3 py-2"><div className="text-[13px] font-bold">Budgetree Technology Pvt. Ltd.</div><div className="text-[11px] text-muted">Company code BT-2019 · Growth plan</div></div>
-                <button onClick={() => { setMenu(false); router.push('/settings'); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] hover:bg-soft"><Settings className="h-4 w-4" />Settings</button>
-                <button onClick={() => { reset(); setMenu(false); toast.success('Demo data reset'); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] hover:bg-soft"><RotateCcw className="h-4 w-4" />Reset demo data</button>
-                <button onClick={() => { setMenu(false); toast('Logged out (demo)'); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Log out</button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <AnimatePresence>
+          {menu && (
+            <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} className="absolute right-0 top-12 w-64 rounded-2xl border border-line bg-white p-1.5 shadow-pop">
+              <div className="px-3 py-2"><div className="text-[13px] font-bold">{acc.name}</div><div className="text-[11px] text-muted">{email || 'Signed in'} · Budgetree Technology</div></div>
+              {portal === 'hr' && <button onClick={() => { setMenu(false); router.push('/hr/settings'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><Settings className="h-4 w-4" />Settings</button>}
+              <button onClick={() => { setMenu(false); window.open('/app', '_blank'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><Sparkles className="h-4 w-4" />Open employee app</button>
+              <button onClick={() => { resetApp(); resetEng(); setMenu(false); toast.success('Demo data reset'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><RotateCcw className="h-4 w-4" />Reset demo data</button>
+              <button onClick={() => { logout(); router.replace('/'); toast('Signed out'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Sign out</button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
 }
 
-function Palette() {
+function Palette({ portal }: { portal: Portal }) {
   const { palette, setPalette } = useUI();
   const people = useApp((s) => s.people);
   const router = useRouter();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(!palette); } };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [palette, setPalette]);
   const go = (h: string) => { setPalette(false); router.push(h); };
+  const items = (portal === 'hr' ? [...HR_PINNED, ...HR_NAV.flatMap((g) => g.items)] : [...MG_PINNED, ...MG_NAV.flatMap((g) => g.items)]);
+  const actions = portal === 'hr' ? [['Run payroll', '/hr/payroll'], ['Add staff', '/hr/team?add=1'], ['Recognize someone', '/hr/recognition?give=1'], ['Approve requests', '/hr/requests'], ['Download reports', '/hr/reports']] : [['Review approvals', '/mgmt/approvals'], ['Allocate budget', '/mgmt/budgets'], ['Recognize someone', '/mgmt/recognition?give=1'], ['Download reports', '/mgmt/reports']];
+  const head = '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-muted';
+  const row = 'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] data-[selected=true]:bg-brand-50 data-[selected=true]:text-brand-800';
   return (
     <AnimatePresence>
       {palette && (
         <motion.div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setPalette(false)} />
-          <motion.div initial={{ scale: 0.96, y: -10 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-pop">
+          <motion.div initial={{ scale: 0.96, y: -10 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-pop">
             <Command label="Search">
-              <div className="flex items-center gap-2 border-b border-line px-4"><Search className="h-4 w-4 text-muted" /><Command.Input autoFocus placeholder="Search pages, employees, actions…" className="h-14 flex-1 bg-transparent text-[14px] outline-none" /><kbd className="rounded border border-line px-1.5 text-[11px] text-muted">ESC</kbd></div>
+              <div className="flex items-center gap-2 border-b border-line px-4"><Search className="h-4 w-4 text-muted" /><Command.Input autoFocus placeholder="Search pages, people, actions" className="h-14 flex-1 bg-transparent text-[14px] outline-none" /><kbd className="rounded border border-line px-1.5 text-[11px] text-muted">ESC</kbd></div>
               <Command.List className="max-h-[60vh] overflow-y-auto p-2">
                 <Command.Empty className="p-6 text-center text-sm text-muted">No results</Command.Empty>
-                <Command.Group heading="Quick actions" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-muted">
-                  {[['Run payroll', '/payroll?tab=Run Payroll'], ['Add staff', '/team?add=1'], ['Add funds to wallet', '/billing?funds=1'], ['Approve requests', '/requests'], ['Download reports', '/reports']].map(([n, h]) => (
-                    <Command.Item key={n} onSelect={() => go(h)} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-[13px] data-[selected=true]:bg-brand-100 data-[selected=true]:text-brand-800"><Sparkles className="h-4 w-4" />{n}</Command.Item>
-                  ))}
-                </Command.Group>
-                <Command.Group heading="Pages" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-muted">
-                  {NAV.flatMap((g) => g.items).map((it) => (
-                    <Command.Item key={it.href} onSelect={() => go(it.href)} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-[13px] data-[selected=true]:bg-brand-100 data-[selected=true]:text-brand-800"><it.icon className="h-4 w-4" />{it.name}</Command.Item>
-                  ))}
-                </Command.Group>
-                <Command.Group heading="Employees" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-muted">
-                  {people.map((p) => (
-                    <Command.Item key={p.id} value={p.name + ' ' + p.role + ' ' + p.id} onSelect={() => go('/team/profile?id=' + p.id)} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] data-[selected=true]:bg-brand-100">
-                      <Avatar name={p.name} size={26} /><span className="font-semibold">{p.name}</span><span className="text-muted">{p.role} · {p.id}</span>
-                    </Command.Item>
-                  ))}
+                <Command.Group heading="Quick actions" className={head}>{actions.map(([n, h]) => <Command.Item key={n} onSelect={() => go(h)} className={row}><Sparkles className="h-4 w-4" />{n}</Command.Item>)}</Command.Group>
+                <Command.Group heading="Pages" className={head}>{items.map((it) => <Command.Item key={it.href} onSelect={() => go(it.href)} className={row}><it.icon className="h-4 w-4" />{it.name}</Command.Item>)}</Command.Group>
+                <Command.Group heading="People" className={head}>
+                  {people.map((p) => <Command.Item key={p.id} value={p.name + ' ' + p.role + ' ' + p.id} onSelect={() => go(portal === 'hr' ? '/hr/team/profile?id=' + p.id : '/mgmt/workforce?q=' + encodeURIComponent(p.name))} className={row}><Avatar name={p.name} size={26} /><span className="font-semibold">{p.name}</span><span className="text-muted">{p.role}</span></Command.Item>)}
                 </Command.Group>
               </Command.List>
             </Command>
@@ -169,50 +269,117 @@ function Palette() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  const [open, setOpen] = useState(false);
-  const path = usePathname();
-  useEffect(() => setMounted(true), []);
-  useEffect(() => setOpen(false), [path]);
-  if (!mounted) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-canvas">
-        <div className="flex items-center gap-3"><div className="h-10 w-10 animate-pulse rounded-xl bg-brand" /><span className="text-sm font-semibold text-body">Loading Budgetree HR…</span></div>
-      </div>
-    );
-  }
+function Tour({ portal }: { portal: Portal }) {
+  const key = 'budgetree-tour-' + portal;
+  const [step, setStep] = useState(-1);
+  useEffect(() => { try { if (!localStorage.getItem(key)) setStep(0); } catch {} }, [key]);
+  const S = portal === 'hr'
+    ? [['Welcome to Budgetree HR', 'Everything for people, payroll and culture lives here. Here is a 20-second tour.', Sparkles], ['Left: your modules', 'Grouped by area. Only the section you are in stays open, so the menu never gets crowded.', Menu], ['Centre: your work', 'Home shows what needs you today, sorted by urgency. Click any item to act on it.', Home], ['Right: shortcuts & people', 'Quick actions, your payouts wallet, today’s celebrations and notifications.', PanelRight], ['Find anything fast', 'Press Ctrl K to search pages, people and actions. Switch light or dark mode from the top bar.', Search]]
+    : [['Welcome, leadership', 'A calm view of people, cost and culture - and the decisions that need you.', Sparkles], ['Approvals first', 'Payroll release, salary revisions, new hires and budgets wait in Approvals.', CheckSquare], ['Control what others see', 'Access & features lets you turn HR modules and employee app features on or off with one tick.', ToggleRight], ['Find anything fast', 'Press Ctrl K to search. Switch light or dark mode from the top bar.', Search]];
+  const close = () => { try { localStorage.setItem(key, '1'); } catch {} setStep(-1); };
+  if (step < 0) return null;
+  const [t, d, I] = S[step] as [string, string, any];
   return (
-    <div className="min-h-screen bg-canvas bg-mesh">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[256px] border-r border-line bg-white lg:block"><Sidebar /></aside>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
+      <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative w-full max-w-md overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-pop">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-soft text-gold"><I className="h-6 w-6" /></span>
+        <div className="mt-4 text-lg font-extrabold text-ink">{t}</div><p className="mt-1 text-sm text-body">{d}</p>
+        <div className="mt-6 flex items-center gap-3"><div className="flex flex-1 gap-1.5">{S.map((_, i) => <span key={i} className={cn('h-1.5 rounded-full transition-all', i === step ? 'w-6 bg-brand-600' : 'w-1.5 bg-line')} />)}</div>
+          <button onClick={close} className="text-xs font-semibold text-muted hover:text-ink">Skip</button>
+          <button onClick={() => (step === S.length - 1 ? close() : setStep(step + 1))} className="rounded-xl bg-brand-700 px-4 py-2 text-[13px] font-semibold text-white">{step === S.length - 1 ? 'Get started' : 'Next'}</button></div>
+      </motion.div>
+    </div>
+  );
+}
+
+function Loading() {
+  return <div className="flex h-screen items-center justify-center bg-canvas"><div className="flex flex-col items-center gap-4"><BrandMark size={52} className="animate-pulse" /><BrandLogo className="h-5 opacity-70" /></div></div>;
+}
+
+function PortalShell({ portal, children }: { portal: Portal; children: ReactNode }) {
+  const featHR = useEngage((e) => e.featHR);
+  const [open, setOpen] = useState(false);
+  const [rail, setRail] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const path = usePathname();
+  useEffect(() => { setOpen(false); setRail(false); }, [path]);
+  const w = collapsed ? 84 : 256;
+  return (
+    <div className="min-h-screen bg-canvas">
+      <aside style={{ width: w }} className="fixed inset-y-0 left-0 z-40 hidden p-3 pr-0 transition-[width] duration-300 lg:block">
+        <div className="h-full rounded-[26px] border border-line bg-white shadow-card"><Sidebar portal={portal} collapsed={collapsed} setCollapsed={setCollapsed} /></div>
+      </aside>
       <AnimatePresence>
         {open && (
           <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
-            <motion.aside initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 left-0 w-[264px] bg-white">
-              <button onClick={() => setOpen(false)} className="absolute right-3 top-5 rounded-lg p-1.5 hover:bg-soft" aria-label="Close menu"><X className="h-4 w-4" /></button>
-              <Sidebar onNavigate={() => setOpen(false)} />
+            <motion.aside initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 left-0 w-[272px] bg-white">
+              <button onClick={() => setOpen(false)} className="absolute right-3 top-5 z-10 rounded-lg p-1.5 hover:bg-soft" aria-label="Close menu"><X className="h-4 w-4" /></button>
+              <Sidebar portal={portal} collapsed={false} onNavigate={() => setOpen(false)} />
+            </motion.aside>
+          </motion.div>
+        )}
+        {rail && (
+          <motion.div className="fixed inset-0 z-50 min-[1660px]:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-ink/30" onClick={() => setRail(false)} />
+            <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 right-0 w-[330px] overflow-y-auto bg-canvas p-4">
+              <RightRail portal={portal} onClose={() => setRail(false)} />
             </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="px-4 pb-10 md:px-7 lg:ml-[256px]">
-        <Topbar onMenu={() => setOpen(true)} />
-        <main>{children}</main>
+      <div className="pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)] min-[1660px]:pr-[336px]" style={{ ['--sb' as any]: `${w + 16}px` }}>
+        <div className="mx-auto max-w-[1400px] px-4 md:px-6">
+          <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={() => setRail(true)} />
+          <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : children}</main>
+        </div>
       </div>
-      <Palette />
+      <aside className="fixed inset-y-0 right-0 hidden w-[336px] overflow-y-auto p-3 pl-1 min-[1660px]:block no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>
+      <Palette portal={portal} />
+      <Tour portal={portal} />
     </div>
   );
+}
+
+export function ModuleOff({ app }: { app?: boolean }) {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
+      <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gold-soft text-gold"><Lock className="h-7 w-7" /></motion.div>
+      <div className="mt-4 text-lg font-extrabold text-ink">This feature is turned off</div>
+      <div className="mt-1 max-w-sm text-sm text-muted">Your management team has switched this module off for {app ? 'employees' : 'the HR portal'}. Contact them if you need access.</div>
+      <Link href={app ? '/app' : '/hr'} className="mt-5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Go home</Link>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  const path = usePathname();
+  const router = useRouter();
+  const portal = useSession((s) => s.portal);
+  useEffect(() => setMounted(true), []);
+  const want: Portal | null = path.startsWith('/hr') ? 'hr' : path.startsWith('/mgmt') ? 'mgmt' : null;
+  useEffect(() => {
+    if (!mounted || !want) return;
+    if (!portal) router.replace('/?next=' + encodeURIComponent(path));
+    else if (portal !== want) router.replace('/' + portal);
+  }, [mounted, want, portal, path, router]);
+  if (!mounted) return <Loading />;
+  if (path.startsWith('/app')) return <EmployeeAppShell>{children}</EmployeeAppShell>;
+  if (!want) return <>{children}</>;
+  if (portal !== want) return <Loading />;
+  return <PortalShell portal={want}>{children}</PortalShell>;
 }
 
 export function PageHeader({ title, sub, actions, back, tag, person }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; back?: string; tag?: ReactNode; person?: string }) {
   const router = useRouter();
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3">
-      {back && <button onClick={() => router.push(back)} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-line bg-white transition hover:-translate-x-0.5 hover:bg-soft"><ChevronRight className="h-4 w-4 rotate-180" /></button>}
-      {person && <Avatar name={person} size={44} />}
+    <div className="mb-6 flex flex-wrap items-center gap-3">
+      {back && <button onClick={() => router.push(back)} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-white transition hover:-translate-x-0.5 hover:bg-soft"><ChevronRight className="h-4 w-4 rotate-180" /></button>}
+      {person && <Avatar name={person} size={46} />}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-2xl font-bold tracking-tight">{title}</h1>{tag}</div>
+        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-[26px] font-extrabold tracking-tight text-ink">{title}</h1>{tag}</div>
         {sub && <p className="mt-0.5 text-[13px] text-muted">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
