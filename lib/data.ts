@@ -1,4 +1,4 @@
-// Seed data for Budgetree HR. All people and numbers are dummy data.
+// Seed data for Engage. All people and numbers are dummy data.
 
 export type Person = {
   id: string; name: string; role: string; dept: string; type: string; doj: string; phone: string; email: string;

@@ -63,7 +63,7 @@ export function SubscriptionPage({ canBuy }: { canBuy: boolean }) {
   const save = (next: Sub, label: string) => { e.set({ sub: next }); audit('Changed subscription', label); };
   const charge = (title: string, amount: number, lines: { label: string; value: string }[], next: Sub, label: string) => {
     if (amount <= 0) { save(next, label); return toast.success(label); }
-    openPayment({ title, subtitle: 'Budgetree HR subscription', amount: Math.round(amount), purpose: label, source: 'gateway', otp: amount > 50000, lines: [...lines, { label: 'GST 18%', value: 'Included' }], onSuccess: (txn) => { save(next, label); e.set({ invoices: [{ id: `INV-${txn.slice(-4).toUpperCase()}`, date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), desc: label, amount: Math.round(amount), status: 'Paid' }, ...useEngage.getState().invoices] }); toast.success(label, { description: 'Invoice added below' }); } });
+    openPayment({ title, subtitle: 'Engage subscription', amount: Math.round(amount), purpose: label, source: 'gateway', otp: amount > 50000, lines: [...lines, { label: 'GST 18%', value: 'Included' }], onSuccess: (txn) => { save(next, label); e.set({ invoices: [{ id: `INV-${txn.slice(-4).toUpperCase()}`, date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), desc: label, amount: Math.round(amount), status: 'Paid' }, ...useEngage.getState().invoices] }); toast.success(label, { description: 'Invoice added below' }); } });
   };
   const pickPlan = (id: PlanId) => {
     const p = PLANS.find((x) => x.id === id)!; const next = { ...sub, plan: id }; const diff = monthly(next).total - m.total;

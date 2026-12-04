@@ -37,7 +37,7 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
       const l = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
       const n = nearest(l, sites); setLoc({ ...l, dist: n ? n.dist : 0, site: n ? n.site.name : 'No office set', radius: n ? n.site.radius : 0 });
     } catch (e: any) {
-      setLocErr(e?.code === 1 ? 'Location permission is off. Allow location for Budgetree HR in your phone settings, then try again.' : e?.code === 3 ? 'Could not get a GPS fix in time. Move near a window and try again.' : e?.message === 'unsupported' ? 'This device does not support location.' : 'Location is unavailable. Turn on GPS and try again.');
+      setLocErr(e?.code === 1 ? 'Location permission is off. Allow location for Engage in your phone settings, then try again.' : e?.code === 3 ? 'Could not get a GPS fix in time. Move near a window and try again.' : e?.message === 'unsupported' ? 'This device does not support location.' : 'Location is unavailable. Turn on GPS and try again.');
     } finally { setBusy(false); }
   }, [allSites, person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { locate(); }, [locate]);
@@ -49,7 +49,7 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
       stream.current = s; if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); }
     } catch (e: any) {
-      setCamErr(e?.name === 'NotAllowedError' ? 'Camera permission is off. Allow camera for Budgetree HR, then try again.' : e?.name === 'NotFoundError' ? 'No camera found on this device.' : 'Camera is not available right now.');
+      setCamErr(e?.name === 'NotAllowedError' ? 'Camera permission is off. Allow camera for Engage, then try again.' : e?.name === 'NotFoundError' ? 'No camera found on this device.' : 'Camera is not available right now.');
     }
   }, []);
   useEffect(() => { if (step === 1) startCam(); else stopCam(); return () => { if (step === 1) stopCam(); }; }, [step, startCam]);

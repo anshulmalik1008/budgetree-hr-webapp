@@ -35,7 +35,7 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3"><BrandMark size={34} /><BrandLogo className="h-6" /><span className="ml-1 hidden rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700 sm:inline">HR</span><div className="flex-1" /><Link href="/" className="whitespace-nowrap text-sm font-semibold text-body">Sign in</Link><a href="#demo"><Button size="sm">Book a demo</Button></a></div>
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3"><BrandMark size={34} /><BrandLogo className="h-6" /><span className="ml-1 hidden rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700 sm:inline">Engage</span><div className="flex-1" /><Link href="/" className="whitespace-nowrap text-sm font-semibold text-body">Sign in</Link><a href="#demo"><Button size="sm">Book a demo</Button></a></div>
       </header>
       <section className="hero-dark px-5 pb-24 pt-14 text-center text-white">
         <div className="mx-auto max-w-3xl"><div className="text-xs font-semibold uppercase tracking-[.2em] text-gold">Pricing</div><h1 className="mt-3 text-[34px] font-bold leading-tight tracking-tight sm:text-[46px]">One platform for HR, payroll and culture</h1><p className="mx-auto mt-3 max-w-xl text-white/70">Pick a plan by team size and add premium features only when you need them.</p>
@@ -63,7 +63,7 @@ export default function Pricing() {
             <div className="flex flex-wrap gap-1.5">{ADDONS.filter((a) => a.unit !== 'payout').map((a) => <button key={a.id} onClick={() => setAdds(adds.includes(a.id) ? adds.filter((x) => x !== a.id) : [...adds, a.id])} className={cn('rounded-xl border px-3 py-1.5 text-xs font-semibold', adds.includes(a.id) ? 'border-gold bg-gold-soft text-gold' : 'border-line text-body')}>{a.name}</button>)}</div>
             <div className="rounded-2xl hero-dark p-5 text-white"><div className="text-xs text-white/60">Estimated per month, plus GST</div><div className="mt-1 text-[32px] font-bold text-gold">₹{Math.round(total).toLocaleString('en-IN')}</div><div className="text-xs text-white/60">Plan ₹{(price * emp).toLocaleString('en-IN')} + add-ons ₹{addCost.toLocaleString('en-IN')}</div></div>
           </div></div>
-        <div id="demo" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6"><div className="text-[17px] font-bold text-ink">Book a demo</div><p className="text-sm text-muted">See your own team on Budgetree HR in 30 minutes.</p>
+        <div id="demo" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6"><div className="text-[17px] font-bold text-ink">Book a demo</div><p className="text-sm text-muted">See your own team on Engage in 30 minutes.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <Field label="Your name" error={err.name}><Input value={f.name} onChange={(ev) => setF({ ...f, name: ev.target.value })} /></Field>
             <Field label="Company" error={err.company}><Input value={f.company} onChange={(ev) => setF({ ...f, company: ev.target.value })} /></Field>

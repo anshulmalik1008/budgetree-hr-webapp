@@ -42,12 +42,12 @@ export default function Settings() {
       { i: Percent, t: 'Incentive types', d: 'Sales target, Referral bonus', href: '/hr/payroll?tab=Incentives' }, { i: IndianRupee, t: 'Round off total salary', d: 'To nearest rupee', key: 'roundOff' }, { i: Zap, t: 'Auto-calculate TDS', d: 'From declared investments', key: 'autoTds' },
       { i: Wallet, t: 'Earned wage access', d: 'Up to 50% of earned salary', key: 'ewa', isNew: true }]],
     ['Alerts, security & integrations', [{ i: Bell, t: 'App notifications', d: 'Punches, requests and payroll alerts', key: 'notifications' }, { i: Lock, t: 'Two-factor login for admins', d: 'OTP on every new device', key: 'twoFactor' },
-      { i: Key, t: 'API keys', d: 'Connect Budgetree HR with other tools', act: 'api' }, { i: Link2, t: 'Integrations', d: 'Tally, Google Workspace, Slack', act: 'integrations' }, { i: Eye, t: 'Support ticket visibility', d: 'Staff can see all company tickets', key: 'ticketVisibility' },
+      { i: Key, t: 'API keys', d: 'Connect Engage with other tools', act: 'api' }, { i: Link2, t: 'Integrations', d: 'Tally, Google Workspace, Slack', act: 'integrations' }, { i: Eye, t: 'Support ticket visibility', d: 'Staff can see all company tickets', key: 'ticketVisibility' },
       { i: MessageSquare, t: 'Request a feature', d: 'Tell us what to build next', act: 'feature' }, { i: LogOut, t: 'Log out from all devices', d: 'Ends every active session', act: 'logout' }]],
   ];
   const onAct = (r: Row) => {
     if (r.href) return router.push(r.href);
-    if (r.act === 'api') { if (premium('API keys', 'Create keys to connect Budgetree HR with your ERP, Tally or custom tools.')) setApi(true); return; }
+    if (r.act === 'api') { if (premium('API keys', 'Create keys to connect Engage with your ERP, Tally or custom tools.')) setApi(true); return; }
     if (r.act === 'feature') return setFeat(true);
     if (r.act === 'logout') return window.confirm('Log out from all devices?') && toast.success('Logged out from 3 other devices');
     if (r.act === 'month') { const n = salaryMonth === '30 day month' ? 'Calendar month' : salaryMonth === 'Calendar month' ? '26 day month' : '30 day month'; setSalaryMonth(n); return toast.success(`Salary month: ${n}`); }

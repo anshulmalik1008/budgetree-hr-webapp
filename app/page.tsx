@@ -51,7 +51,7 @@ function Login() {
       <div className="relative hidden overflow-hidden hero-dark p-12 text-white lg:flex lg:flex-col">
         <div className="absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 50% at 20% 10%, #0DA67866, transparent), radial-gradient(50% 40% at 90% 80%, #34B38544, transparent)' }} />
         <div className="relative flex items-center gap-3">
-          <BrandMark size={44} className="ring-1 ring-white/15" /><BrandLogo white className="h-6" /><span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">HR</span>
+          <BrandMark size={44} className="ring-1 ring-white/15" /><BrandLogo white className="h-6" /><span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">Engage</span>
         </div>
         <div className="relative mt-auto max-w-lg">
           <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-tight">People, payroll and culture.<br /><span className="text-emerald-300">One calm workspace.</span></h1>

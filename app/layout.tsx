@@ -5,8 +5,8 @@ import { Providers } from '@/components/providers';
 import { NO_FLASH } from '@/lib/theme';
 
 export const metadata: Metadata = {
-  title: 'Budgetree HR - People, Attendance & Payroll',
-  description: 'Budgetree HR admin: staff, attendance, payroll, payouts, rewards and compliance in one place.',
+  title: 'Engage by Budgetree - People, Attendance & Payroll',
+  description: 'Engage admin: staff, attendance, payroll, payouts, rewards and compliance in one place.',
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
 };
 

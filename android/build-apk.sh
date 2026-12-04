@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Budgetree HR employee APK with plain Android SDK tools (no Gradle needed).
+# Builds the Engage employee APK with plain Android SDK tools (no Gradle needed).
 # Requires: aapt, dalvik-exchange (dx), zipalign, apksigner, JDK, android.jar (API 23+).
 set -euo pipefail
 cd "$(dirname "$0")"

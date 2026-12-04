@@ -298,7 +298,7 @@ const initial = () => ({
   lastSpin: '',
   quizDone: false,
   settings: {
-    brandColor: '#047857', companyName: 'Budgetree Technology Pvt. Ltd.', logoText: 'Budgetree HR',
+    brandColor: '#047857', companyName: 'Budgetree Technology Pvt. Ltd.', logoText: 'Engage',
     feed: { comments: true, reactions: true, media: true, polls: true, classifieds: true, birthdaysOnFeed: true, profileDob: false },
     home: ['Recognize', 'Mood check-in', 'Budget & points', 'Challenge', 'Celebrations', 'Quick links'],
     homeOn: { Recognize: true, 'Mood check-in': true, 'Budget & points': true, Challenge: true, Celebrations: true, 'Quick links': true } as Record<string, boolean>,

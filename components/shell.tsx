@@ -92,7 +92,7 @@ function Sidebar({ portal, collapsed, setCollapsed, onNavigate }: { portal: Port
     <div className="flex h-full flex-col">
       <div className={cn('flex items-center gap-3 px-4 pb-3 pt-4', collapsed && 'justify-center px-0')}>
         <BrandMark size={40} />
-        {!collapsed && <div className="min-w-0"><div className="flex items-center gap-1.5"><BrandLogo className="h-[18px]" /><span className="rounded-md bg-brand-50 px-1.5 py-px text-[10px] font-bold text-brand-700">HR</span></div><div className="mt-0.5 text-[11px] font-medium text-muted">{portal === 'hr' ? 'HR Admin portal' : 'Management portal'}</div></div>}
+        {!collapsed && <div className="min-w-0"><div className="flex items-center gap-1.5"><BrandLogo className="h-[18px]" /><span className="rounded-md bg-brand-50 px-1.5 py-px text-[10px] font-bold text-brand-700">Engage</span></div><div className="mt-0.5 text-[11px] font-medium text-muted">{portal === 'hr' ? 'HR Admin portal' : 'Management portal'}</div></div>}
       </div>
       <nav className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-3 pb-3 pt-1">
         {pinned.map((it) => <NavLink key={it.href} it={it} on={active(it.href)} collapsed={collapsed} badge={b(it.badge)} onNavigate={onNavigate} />)}
@@ -302,7 +302,7 @@ function Tour({ portal }: { portal: Portal }) {
   const [step, setStep] = useState(-1);
   useEffect(() => { try { if (!localStorage.getItem(key)) setStep(0); } catch {} }, [key]);
   const S = portal === 'hr'
-    ? [['Welcome to Budgetree HR', 'Everything for people, payroll and culture lives here. Here is a 20-second tour.', Sparkles], ['Left: your modules', 'Grouped by area. Only the section you are in stays open, so the menu never gets crowded.', Menu], ['Centre: your work', 'Home shows what needs you today, sorted by urgency. Click any item to act on it.', Home], ['Right: shortcuts & people', 'Quick actions, your payouts wallet, today’s celebrations and notifications.', PanelRight], ['Find anything fast', 'Press Ctrl K to search pages, people and actions. Switch light or dark mode from the top bar.', Search]]
+    ? [['Welcome to Engage', 'Everything for people, payroll and culture lives here. Here is a 20-second tour.', Sparkles], ['Left: your modules', 'Grouped by area. Only the section you are in stays open, so the menu never gets crowded.', Menu], ['Centre: your work', 'Home shows what needs you today, sorted by urgency. Click any item to act on it.', Home], ['Right: shortcuts & people', 'Quick actions, your payouts wallet, today’s celebrations and notifications.', PanelRight], ['Find anything fast', 'Press Ctrl K to search pages, people and actions. Switch light or dark mode from the top bar.', Search]]
     : [['Welcome, leadership', 'A calm view of people, cost and culture - and the decisions that need you.', Sparkles], ['Approvals first', 'Payroll release, salary revisions, new hires and budgets wait in Approvals.', CheckSquare], ['Control what others see', 'Access & features lets you turn HR modules and employee app features on or off with one tick.', ToggleRight], ['Find anything fast', 'Press Ctrl K to search. Switch light or dark mode from the top bar.', Search]];
   const close = () => { try { localStorage.setItem(key, '1'); } catch {} setStep(-1); };
   if (step < 0) return null;

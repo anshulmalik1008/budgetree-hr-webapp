@@ -35,7 +35,7 @@ export default function Help() {
     <div>
       <PageHeader title="Help & Support" sub="Guides, FAQs and a real person when you need one" />
       <div className="mb-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[[Phone, 'Call us', '+91 91939 11100', () => (window.location.href = 'tel:+919193911100')], [Mail, 'Email', 'sales@budgetree.in', () => (window.location.href = 'mailto:sales@budgetree.in?subject=Budgetree HR support')], [MessageCircle, 'WhatsApp', 'Chat with support', () => window.open('https://wa.me/919193911100', '_blank')], [CalendarCheck, 'Book a demo', '30 min walkthrough', () => setDemo(true)]].map(([I, t, d, fn]: any, i) => (
+        {[[Phone, 'Call us', '+91 91939 11100', () => (window.location.href = 'tel:+919193911100')], [Mail, 'Email', 'sales@budgetree.in', () => (window.location.href = 'mailto:sales@budgetree.in?subject=Engage support')], [MessageCircle, 'WhatsApp', 'Chat with support', () => window.open('https://wa.me/919193911100', '_blank')], [CalendarCheck, 'Book a demo', '30 min walkthrough', () => setDemo(true)]].map(([I, t, d, fn]: any, i) => (
           <motion.button key={t} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -3 }} onClick={fn} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left shadow-card">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><I className="h-5 w-5" /></span><div><b className="text-[14px]">{t}</b><div className="text-xs text-muted">{d}</div></div>
           </motion.button>))}
@@ -51,7 +51,7 @@ export default function Help() {
         </Card>
         <Card title="Guides">{[['Getting started in 10 minutes', BookOpen], ['Running your first payroll', PlayCircle], ['Setting up attendance rules', PlayCircle], ['Statutory compliance basics', BookOpen]].map(([t, I]: any) => <button key={t} onClick={() => toast('Guide opens in a new tab in the live product')} className="flex w-full items-center gap-3 border-b border-line2 py-3 text-left text-[13px] font-semibold last:border-0 hover:text-brand-700"><I className="h-4 w-4 text-brand-700" />{t}</button>)}</Card>
       </div>
-      <Modal open={demo} onClose={() => setDemo(false)} width={500} title="Book a demo" sub="A product specialist will walk you through Budgetree HR">
+      <Modal open={demo} onClose={() => setDemo(false)} width={500} title="Book a demo" sub="A product specialist will walk you through Engage">
         <div className="grid gap-4 p-6 sm:grid-cols-2">
           <Field label="Full name" req error={err.name}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value.slice(0, 50) })} /></Field>
           <Field label="Mobile" req error={err.phone}><Input value={f.phone} inputMode="numeric" onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile" /></Field>

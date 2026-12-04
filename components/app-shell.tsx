@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { PaymentGate, AddFunds } from './payments';
 import { Captcha, OtpInput, useCountdown } from './auth';
 import { ABtn, AField, aInput, Sheet } from './app-ui';
-import { BrandLogo, BrandMark } from './brand';
+import { BrandMark } from './brand';
 import { PunchFlow } from './punch';
 import { useSession, makeOtp } from '@/lib/session';
 import { useApp } from '@/lib/store';
@@ -79,7 +79,7 @@ function EmpLogin() {
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-canvas">
       <div className="hero-dark relative px-6 pb-14 pt-10 text-white">
-        <div className="flex items-center gap-2.5"><BrandMark size={40} className="ring-1 ring-white/15" /><BrandLogo white className="h-6" /></div>
+        <div className="flex items-center gap-2.5"><BrandMark size={40} className="ring-1 ring-white/15" /><div className="leading-tight"><div className="text-[20px] font-bold tracking-tight">Engage</div><div className="text-[10.5px] text-white/55">by Budgetree</div></div></div>
         <div className="mt-8 text-[28px] font-bold leading-tight tracking-tight">{step === 1 ? 'Sign in to your workplace' : 'Enter the code'}</div>
         <div className="mt-1 text-sm text-white/65">{step === 1 ? 'Use the mobile number registered with HR' : `Sent by SMS to +91 ******${id.replace(/\D/g, '').slice(-4)}`}</div>
       </div>
@@ -138,7 +138,7 @@ function Gate({ me, onPunch }: { me: any; onPunch: () => void }) {
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-canvas">
       <div className="hero-dark px-6 pb-16 pt-8 text-white">
-        <div className="flex items-center justify-between"><div className="flex items-center gap-2"><BrandMark size={34} className="ring-1 ring-white/15" /><BrandLogo white className="h-5" /></div><button onClick={() => { out(); toast('Signed out'); }} aria-label="Sign out" className="rounded-xl bg-white/10 p-2"><LogOut className="h-4 w-4" /></button></div>
+        <div className="flex items-center justify-between"><div className="flex items-center gap-2"><BrandMark size={34} className="ring-1 ring-white/15" /><span className="text-[17px] font-bold tracking-tight">Engage</span></div><button onClick={() => { out(); toast('Signed out'); }} aria-label="Sign out" className="rounded-xl bg-white/10 p-2"><LogOut className="h-4 w-4" /></button></div>
         <div className="mt-7 flex items-center gap-3"><Avatar name={me.name} size={48} className="ring-2 ring-white/20" /><div><div className="text-sm text-white/65">Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}</div><div className="text-[22px] font-bold">{me.name}</div></div></div>
       </div>
       <div className="-mt-10 flex-1 px-5">
@@ -220,7 +220,7 @@ export function EmployeeAppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--outer)] md:flex md:items-center md:justify-center md:gap-16 md:p-6">
       <div className={cn('hidden max-w-sm', process.env.NEXT_PUBLIC_APP_ONLY !== '1' && 'lg:block')}>
-        <div className="flex items-center gap-2"><BrandMark size={36} /><BrandLogo className="h-6" /></div>
+        <div className="flex items-center gap-2"><BrandMark size={36} /><span className="text-[22px] font-bold tracking-tight text-ink">Engage</span><span className="text-xs text-muted">by Budgetree</span></div>
         <h1 className="mt-5 text-[40px] font-bold leading-[1.05] tracking-tight text-ink">Your HR,<br />in your pocket.</h1>
         <p className="mt-4 text-[15px] text-body">Selfie + GPS attendance, payslips, leave, claims, rewards and your team. This is a live preview of the Android app.</p>
         <div className="mt-6 space-y-2 text-[13px] text-body">{['Punch in with camera and office geofence', 'Locked until attendance in working hours', 'Same data as the HR portal, live'].map((t) => <div key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-brand-600" />{t}</div>)}</div>

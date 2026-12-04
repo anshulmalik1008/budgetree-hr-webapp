@@ -26,7 +26,7 @@ export const workEmailError = (v: string) => {
   if (!e) return 'Work email is required';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return 'Enter a valid email address';
   if (PUBLIC_DOMAINS.includes(e.split('@')[1])) return 'Use your work email, personal email is not allowed';
-  if (!e.endsWith('@budgetree.in')) return 'This domain is not registered with Budgetree HR';
+  if (!e.endsWith('@budgetree.in')) return 'This domain is not registered with Engage';
   return null;
 };
 export const makeOtp = () => String(Math.floor(100000 + Math.random() * 900000));

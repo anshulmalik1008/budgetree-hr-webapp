@@ -27,7 +27,7 @@ export default function ActivityFeed() {
   const items = [...live, ...BASE].filter((x) => f === 'All' || x[0] === f);
   return (
     <div>
-      <PageHeader title="Activity Feed" sub="Everything happening across Budgetree HR" actions={<Button kind="secondary" icon={Download} onClick={() => downloadCSV('activity', items.map((i) => [i[0], i[3], i[4], i[5]]))}>Export</Button>} />
+      <PageHeader title="Activity Feed" sub="Everything happening across Engage" actions={<Button kind="secondary" icon={Download} onClick={() => downloadCSV('activity', items.map((i) => [i[0], i[3], i[4], i[5]]))}>Export</Button>} />
       <div className="mb-5 flex flex-wrap items-center gap-3"><Chips items={['All', 'Attendance', 'Leave', 'Payroll', 'People', 'Rewards']} value={f} onChange={setF} /><div className="flex-1" /><Select value="Today" options={['Today', 'Last 7 days', 'This month']} className="w-40" label="Period" /></div>
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <Card>

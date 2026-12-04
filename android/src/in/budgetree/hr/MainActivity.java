@@ -29,7 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Budgetree HR employee app.
+ * Engage employee app.
  * Serves the bundled web app from assets/www under https://app.budgetree.in so it runs fully offline,
  * with storage, file uploads, downloads (via share sheet) and native back navigation.
  */

@@ -31,7 +31,7 @@ function BillingInner() {
   const renew = () => {
     const base = price * s.plan.seats * 12;
     openPayment({
-      title: 'Renew Budgetree HRMS', subtitle: `${s.plan.name} plan · 12 months · ${s.plan.seats} seats`, amount: Math.round(base * 1.18), purpose: `Plan renewal - ${s.plan.name}`, source: 'either',
+      title: 'Renew Engage', subtitle: `${s.plan.name} plan · 12 months · ${s.plan.seats} seats`, amount: Math.round(base * 1.18), purpose: `Plan renewal - ${s.plan.name}`, source: 'either',
       lines: [{ label: 'Price', value: `₹${price} × ${s.plan.seats} seats × 12 months` }, { label: 'Subtotal', value: inr(base) }, { label: 'GST 18%', value: inr(Math.round(base * 0.18)) }, { label: 'New expiry', value: '25 Feb 2030' }],
       onSuccess: () => { s.set({ plan: { ...s.plan, renews: '25 Feb 2030' } }); toast.success('Plan renewed till 25 Feb 2030'); },
     });
@@ -82,7 +82,7 @@ function BillingInner() {
           </div>
         </motion.div>
         <Card title="Current plan" right={<Badge>{sub.status}</Badge>}>
-          <div className="flex items-center gap-2 text-xl font-bold"><Crown className="h-5 w-5 text-gold" />Budgetree HR - {PLANS.find((x) => x.id === sub.plan)!.name}</div>
+          <div className="flex items-center gap-2 text-xl font-bold"><Crown className="h-5 w-5 text-gold" />Engage - {PLANS.find((x) => x.id === sub.plan)!.name}</div>
           <div className="mt-1 text-xs text-body">{sub.seats} employees · {sub.cycle === 'yearly' ? 'Billed yearly' : 'Billed monthly'} · Renews {sub.renews}</div>
           <Progress className="mt-4" value={(s.people.filter((p) => p.status !== 'Inactive').length / sub.seats) * 100} tone="brand" />
           <div className="mt-2 text-xs font-medium text-body">{s.people.filter((p) => p.status !== 'Inactive').length} of {sub.seats} employee seats used · {sub.addons.length} add-ons · ₹{monthly(sub).total.toLocaleString('en-IN')} / month</div>

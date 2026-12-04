@@ -1,4 +1,4 @@
-/** Catalog of third-party apps that Budgetree HR can connect to. */
+/** Catalog of third-party apps that Engage can connect to. */
 export type Auth = 'oauth' | 'apikey' | 'saml' | 'sftp';
 export type Integ = { id: string; name: string; cat: string; desc: string; auth: Auth; color: string; objects: string[]; perms: string[]; personal?: boolean; finance?: boolean };
 export const CATS = ['HRMS & payroll', 'Attendance devices', 'Collaboration', 'Identity & SSO', 'Accounting', 'Payments & banking', 'Calendar & email', 'Fitness & wellness', 'Rewards & gifting', 'Recruitment', 'Storage & e-sign'];

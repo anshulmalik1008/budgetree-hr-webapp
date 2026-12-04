@@ -282,14 +282,14 @@ function InviteStaff({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [nerr, setNerr] = useState('');
   const link = 'https://hr.budgetree.in/join/BT-2019-NOIDA';
   return (
-    <Modal open={open} onClose={onClose} width={580} title="Invite staff to Budgetree HR" sub="Share a joining link - staff fill their own details for HR approval">
+    <Modal open={open} onClose={onClose} width={580} title="Invite staff to Engage" sub="Share a joining link - staff fill their own details for HR approval">
       <div className="space-y-5 p-6">
         <div className="flex items-center gap-2 rounded-xl border border-line bg-soft p-3">
           <span className="flex-1 truncate text-[13px] font-medium">{link}</span>
           <Button size="sm" kind="ghost" icon={Copy} onClick={() => { navigator.clipboard?.writeText(link); toast.success('Invite link copied'); }}>Copy link</Button>
         </div>
         <div className="grid grid-cols-4 gap-3">
-          {[[MessageCircle, 'WhatsApp', `https://wa.me/?text=${encodeURIComponent('Join Budgetree HR: ' + link)}`], [Send, 'SMS', `sms:?body=${encodeURIComponent('Join Budgetree HR: ' + link)}`], [Mail, 'Email', `mailto:?subject=Join Budgetree HR&body=${encodeURIComponent(link)}`], [QrCode, 'QR code', '']].map(([I, l, h]) => {
+          {[[MessageCircle, 'WhatsApp', `https://wa.me/?text=${encodeURIComponent('Join Engage: ' + link)}`], [Send, 'SMS', `sms:?body=${encodeURIComponent('Join Engage: ' + link)}`], [Mail, 'Email', `mailto:?subject=Join Engage&body=${encodeURIComponent(link)}`], [QrCode, 'QR code', '']].map(([I, l, h]) => {
             const Icon = I as any;
             return (
               <motion.a whileHover={{ y: -3 }} key={l as string} href={(h as string) || undefined} target="_blank" rel="noreferrer" onClick={() => !h && toast.success('QR code ready - show it at the reception')} className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-line p-4 text-xs font-semibold text-body transition hover:border-brand-300 hover:bg-brand-50">
