@@ -11,6 +11,7 @@ import { useEngage, uid } from '@/lib/engage';
 import { useApp } from '@/lib/store';
 import { downloadCSV } from '@/lib/download';
 import { Composer, Feed, RecognizeModal } from './feed';
+import { DashboardFeed } from './hr-hub';
 
 function Inner({ me, admin }: { me: string; admin: boolean }) {
   const qs = useSearchParams(); const e = useEngage(); const people = useApp((s) => s.people);
@@ -56,7 +57,7 @@ function Inner({ me, admin }: { me: string; admin: boolean }) {
       </div>
       <LineTabs id="rec" tabs={tabs} value={tab} onChange={setTab} counts={{ Approvals: pending.length }} />
       <div className="mt-5">
-        {tab === 'Feed' && <div className="mx-auto max-w-2xl space-y-4"><Composer me={me} onRecognize={() => setGive(true)} /><Chips items={['All', 'Recognitions', 'Posts', 'Polls', 'Celebrations']} value={filter} onChange={setFilter} /><Feed me={me} admin={admin} filter={filter} /></div>}
+        {tab === 'Feed' && <DashboardFeed me={me} compact />}
         {tab === 'Approvals' && <div>
           <div className="mb-3 flex flex-wrap items-center gap-2"><span className="text-[13px] text-muted">{sel.length} selected</span><Button size="sm" icon={Check} onClick={() => bulk(true)}>Approve selected</Button><Button size="sm" kind="secondary" icon={X} onClick={() => bulk(false)}>Decline selected</Button>
             <div className="ml-auto flex items-center gap-2 text-xs font-semibold">Scheduled award reveal<Toggle on={e.awardReveal.on} onChange={(v) => { e.set({ awardReveal: { ...e.awardReveal, on: v } }); toast.success(v ? `Approved awards will be revealed on ${e.awardReveal.at}` : 'Awards go live as soon as approved'); }} /></div></div>

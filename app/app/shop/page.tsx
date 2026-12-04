@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { celebrate } from '@/lib/celebrate';
-import { ShoppingBag, Search, Plus, Minus, Trash2 } from 'lucide-react';
+import { Wallet, ShoppingBag, Search, Plus, Minus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/components/ui';
 import { AppHeader, ABtn, Sheet, useMe, Empty2 } from '@/components/app-ui';
@@ -31,8 +31,21 @@ export default function Shop() {
   const grouped = Array.from(new Set(e.cart)).map((id) => ({ it: e.catalog.find((c) => c.id === id)!, n: e.cart.filter((x) => x === id).length })).filter((x) => x.it);
   return (
     <div>
-      <AppHeader title="Rewards shop" sub={`${bal.toLocaleString('en-IN')} points available`} back="/app/wallet" right={<button onClick={() => setOpen(true)} aria-label="Cart" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-white"><ShoppingBag className="h-5 w-5" /><AnimatePresence>{e.cart.length > 0 && <motion.span key={e.cart.length} initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[10px] font-bold text-white">{e.cart.length}</motion.span>}</AnimatePresence></button>} />
+      <AppHeader title="Rewards shop" sub={`Wallet ₹${(bal * e.pointValue).toLocaleString('en-IN')}`} back="/app/wallet" right={<button onClick={() => setOpen(true)} aria-label="Cart" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-white"><ShoppingBag className="h-5 w-5" /><AnimatePresence>{e.cart.length > 0 && <motion.span key={e.cart.length} initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[10px] font-bold text-white">{e.cart.length}</motion.span>}</AnimatePresence></button>} />
       <div className="px-4">
+        <div className="hero-dark relative mb-3 overflow-hidden rounded-3xl p-4 text-white">
+          <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/[.05]" />
+          <div className="relative flex items-start justify-between gap-3">
+            <div className="min-w-0"><div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60"><Wallet className="h-3.5 w-3.5" />Available wallet balance</div>
+              <div className="mt-1 text-[30px] font-bold leading-none tracking-tight text-gold">₹{(bal * e.pointValue).toLocaleString('en-IN')}</div>
+              <div className="mt-1.5 text-xs text-white/65">{bal.toLocaleString('en-IN')} points · 1 point = ₹{e.pointValue}</div></div>
+            <a href="/app/wallet?tab=Points%20%26%20shop" className="shrink-0 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold">History</a>
+          </div>
+          {cart.length > 0 && <div className="relative mt-3 grid grid-cols-2 gap-2 text-xs">
+            <div className="rounded-xl bg-white/[.07] px-3 py-2"><div className="text-white/55">In cart</div><b>₹{(total * e.pointValue).toLocaleString('en-IN')}</b></div>
+            <div className="rounded-xl bg-white/[.07] px-3 py-2"><div className="text-white/55">{short ? 'Pay by card/UPI' : 'Left after order'}</div><b className={short ? 'text-gold' : ''}>₹{((short || bal - total) * e.pointValue).toLocaleString('en-IN')}</b></div>
+          </div>}
+        </div>
         <div className="relative"><Search className="absolute left-4 top-3.5 h-5 w-5 text-muted" /><input value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Search Amazon, Myntra, gold…" className="h-12 w-full rounded-full bg-white pl-11 pr-4 text-[14px] outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold" /></div>
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">{cats.map((c) => <button key={c} onClick={() => setCat(c)} className={cn('shrink-0 rounded-full px-4 py-2 text-xs font-bold', cat === c ? 'bg-brand-700 text-white' : 'bg-white text-body ring-1 ring-black/5')}>{c}</button>)}</div>
         <div className="mt-4 grid grid-cols-2 gap-3">{list.map((c, i) => (

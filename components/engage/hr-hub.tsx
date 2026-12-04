@@ -116,7 +116,7 @@ export function LivePunches() {
   );
 }
 
-export function DashboardFeed({ me }: { me: string }) {
+export function DashboardFeed({ me, compact }: { me: string; compact?: boolean }) {
   const e = useEngage(); const people = useApp((s) => s.people);
   const [give, setGive] = useState(false); const [f, setF] = useState('All');
   const top = useMemo(() => { const m: Record<string, number> = {}; e.feed.filter((x) => x.kind === 'recognition' && x.status !== 'Rejected').forEach((x) => (x.to || []).forEach((n) => (m[n] = (m[n] || 0) + (x.points || 0)))); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5); }, [e.feed]);
@@ -125,12 +125,12 @@ export function DashboardFeed({ me }: { me: string }) {
   return (
     <section id="feed" className="scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-[18px] font-bold text-ink">Recognition feed</h2><p className="text-xs text-muted">Keep scrolling, older posts load on their own</p></div>
-        <div className="flex gap-1 rounded-xl bg-soft p-1">{['All', 'Recognitions', 'Posts', 'Polls'].map((t) => <button key={t} onClick={() => setF(t)} className={cn('rounded-lg px-3 py-1.5 text-xs font-semibold transition', f === t ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}>{t}</button>)}</div>
+        {compact ? <div /> : <div><h2 className="text-[18px] font-bold text-ink">Recognition feed</h2><p className="text-xs text-muted">Keep scrolling, older posts load on their own</p></div>}
+        <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl bg-soft p-1">{['All', 'Recognitions', 'Posts', 'Polls', 'Celebrations'].map((t) => <button key={t} onClick={() => setF(t)} className={cn('rounded-lg px-3 py-1.5 text-xs font-semibold transition', f === t ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}>{t}</button>)}</div>
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-6 min-[1760px]:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4"><Composer me={me} onRecognize={() => setGive(true)} /><InfiniteFeed me={me} admin filter={f} /></div>
-        <aside className="hidden space-y-4 xl:block"><div className="sticky top-20 space-y-4">
+        <aside className="hidden space-y-4 min-[1760px]:block"><div className="sticky top-20 space-y-4">
           <Card title="Most appreciated" sub="Points received"><div className="space-y-2">{top.map(([n, pts], i) => <div key={n} className="flex items-center gap-2.5"><span className={cn('w-5 text-center text-xs font-bold', i === 0 ? 'text-gold' : 'text-muted')}>{i === 0 ? <Trophy className="mx-auto h-4 w-4" /> : i + 1}</span><Avatar name={n} size={28} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{n}</span><span className="text-xs font-bold text-gold">{pts.toLocaleString('en-IN')}</span></div>)}</div><Link href="/hr/leaderboard" className="mt-3 flex items-center gap-1 text-xs font-bold text-brand-700">Leaderboard <ArrowRight className="h-3.5 w-3.5" /></Link></Card>
           {!!bdays.length && <Card title="Birthdays this month"><div className="space-y-2">{bdays.map((p) => <div key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} size={28} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{p.name}</span><span className="flex items-center gap-1 text-xs text-muted"><Cake className="h-3.5 w-3.5 text-rose-500" />{p.dob.slice(0, 5)}</span></div>)}</div></Card>}
         </div></aside>

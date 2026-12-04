@@ -204,7 +204,7 @@ export function InfiniteFeed({ me, admin, filter = 'All', step = 5 }: { me: stri
   const e = useEngage();
   const [n, setN] = useState(step); const [loading, setLoading] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  const list = e.feed.filter((f) => f.status !== 'Rejected' && f.status !== 'Revoked' && (filter === 'All' || (filter === 'Recognitions' ? f.kind === 'recognition' : filter === 'Posts' ? ['post', 'media'].includes(f.kind) : filter === 'Polls' ? f.kind === 'poll' : true)));
+  const list = e.feed.filter((f) => f.status !== 'Rejected' && f.status !== 'Revoked' && (filter === 'All' || (filter === 'Recognitions' ? f.kind === 'recognition' : filter === 'Posts' ? ['post', 'media'].includes(f.kind) : filter === 'Polls' ? f.kind === 'poll' : filter === 'Celebrations' ? f.kind === 'celebration' : true)));
   const more = n < list.length || e.feedArchive.length > 0;
   useEffect(() => {
     const el = end.current; if (!el) return;

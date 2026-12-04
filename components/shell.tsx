@@ -214,7 +214,7 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
       <Link href={portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals'} className="relative rounded-xl border border-line bg-white p-2 transition hover:bg-soft" aria-label="Notifications">
         <Bell className="h-[18px] w-[18px] text-body" />{portal === 'hr' && hrUnread > 0 ? <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white">{hrUnread}</span> : !readAll && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulsering rounded-full bg-red-500" />}
       </Link>
-      <button onClick={onRail} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft lg:block min-[1660px]:hidden" aria-label="Toggle side panel"><PanelRight className="h-[18px] w-[18px] text-body" /></button>
+      <button onClick={onRail} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft lg:block" aria-label="Show or hide the shortcuts panel" title="Shortcuts panel"><PanelRight className="h-[18px] w-[18px] text-body" /></button>
       <div className="relative">
         <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-1 transition hover:bg-soft sm:pr-2.5">
           <Avatar name={acc.name} size={32} />
@@ -324,6 +324,9 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
   const featHR = useEngage((e) => e.featHR);
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useState(false);
+  const [dock, setDock] = useState(true);
+  useEffect(() => { try { setDock(localStorage.getItem('bt-rail') !== '0'); } catch {} }, []);
+  const toggleRail = () => { if (typeof window !== 'undefined' && window.innerWidth >= 1280) { const v = !dock; setDock(v); try { localStorage.setItem('bt-rail', v ? '1' : '0'); } catch {} } else setRail(true); };
   const [collapsed, setCollapsed] = useState(false);
   const path = usePathname();
   useEffect(() => { setOpen(false); setRail(false); }, [path]);
@@ -344,7 +347,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
           </motion.div>
         )}
         {rail && (
-          <motion.div className="fixed inset-0 z-50 min-[1660px]:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-ink/30" onClick={() => setRail(false)} />
             <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 right-0 w-[330px] overflow-y-auto bg-canvas p-4">
               <RightRail portal={portal} onClose={() => setRail(false)} />
@@ -352,13 +355,13 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)] min-[1660px]:pr-[336px]" style={{ ['--sb' as any]: `${w + 16}px` }}>
+      <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'xl:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
         <div className="mx-auto max-w-[1400px] px-3 sm:px-4 md:px-6 [overflow-x:clip]">
-          <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={() => setRail(true)} />
+          <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
           <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : children}</main>
         </div>
       </div>
-      <aside className="fixed inset-y-0 right-0 hidden w-[336px] overflow-y-auto p-3 pl-1 min-[1660px]:block no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>
+      {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 xl:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>}
       <Palette portal={portal} />
       <Tour portal={portal} />
       {portal === 'hr' && <LiveNotifier />}
