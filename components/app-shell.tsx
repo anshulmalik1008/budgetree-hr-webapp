@@ -16,6 +16,8 @@ import { useApp } from '@/lib/store';
 import { cn, Avatar } from './ui';
 import { useEngage } from '@/lib/engage';
 import { blocked } from '@/lib/features';
+import { missing } from '@/lib/plans';
+import { UpgradeWall } from './engage/subscription';
 import { todayKey, shiftWindow, fmtDist, sitesFor } from '@/lib/geo';
 import { HOLIDAYS } from '@/lib/data';
 import { celebrate } from '@/lib/celebrate';
@@ -191,6 +193,7 @@ function Inner({ children }: { children: ReactNode }) {
   const feat = useEngage((e) => e.featEmp);
   const [punching, setPunching] = useState(false);
   const off = path !== '/app' && blocked(feat, path);
+  const sub = useEngage((e) => e.sub); const lock = missing(sub, path);
   if (st.locked) return (
     <>
       <Gate me={me} onPunch={() => setPunching(true)} />
@@ -200,7 +203,7 @@ function Inner({ children }: { children: ReactNode }) {
   return (
     <>
       <div id="app-scroll" className="no-scrollbar relative flex-1 overflow-y-auto pb-24">
-        <div>{off ? <AppOff /> : children}</div>
+        <div>{off ? <AppOff /> : lock ? <UpgradeWall need={lock} app /> : children}</div>
       </div>
       <BottomNav />
     </>

@@ -18,6 +18,8 @@ import { Avatar, cn, Badge } from './ui';
 import { toast } from 'sonner';
 import { EmployeeAppShell } from './app-shell';
 import { blocked } from '@/lib/features';
+import { missing } from '@/lib/plans';
+import { UpgradeWall } from './engage/subscription';
 import { Lock, MapPinned, Plug, ToggleRight, Route, Laptop, GraduationCap, FileSignature, ScrollText, Eye, UserCheck, Inbox as InboxI, CalendarCheck as CalChk, Menu as MenuI, LayoutDashboard as LDash, Bell as BellI, ShieldCheck as ShieldI } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
 import { BrandLogo, BrandMark } from './brand';
@@ -34,7 +36,7 @@ export const HR_NAV: NavGroup[] = [
   { sec: 'Payroll & money', icon: Wallet, items: [{ name: 'Payroll', href: '/hr/payroll', icon: Wallet }, { name: 'Payslips', href: '/hr/payslips', icon: FileText }, { name: 'Loans & early wages', href: '/hr/loans', icon: IndianRupee }, { name: 'Expenses', href: '/hr/expenses', icon: CreditCard }, { name: 'Incentives', href: '/hr/incentives', icon: TrendingUp }, { name: 'Compliance', href: '/hr/compliance', icon: ShieldCheck }] },
   { sec: 'Engagement', icon: HeartHandshake, items: [{ name: 'Recognition', href: '/hr/recognition', icon: Award, badge: 'reco' }, { name: 'Rewards & budgets', href: '/hr/rewards', icon: Coins }, { name: 'Shop & gifts', href: '/hr/gifts', icon: Gift }, { name: 'Celebrations', href: '/hr/celebrations', icon: Cake }, { name: 'Leaderboards', href: '/hr/leaderboard', icon: Trophy }, { name: 'Groups & social', href: '/hr/groups', icon: Users2 }, { name: 'Challenges & games', href: '/hr/challenges', icon: Footprints }, { name: 'Benefits', href: '/hr/benefits', icon: HeartHandshake }, { name: 'Surveys & mood', href: '/hr/surveys', icon: Smile }, { name: 'Announcements', href: '/hr/announcements', icon: Megaphone }] },
   { sec: 'Performance & growth', icon: Star, items: [{ name: 'Reviews', href: '/hr/performance', icon: Star }, { name: 'Goals & KPIs', href: '/hr/goals', icon: Target }, { name: 'Training', href: '/hr/training', icon: GraduationCap }] },
-  { sec: 'Admin', icon: Settings, items: [{ name: 'Admin hub', href: '/hr/admin', icon: LayoutGrid }, { name: 'Integrations', href: '/hr/integrations', icon: Plug }, { name: 'Letters & documents', href: '/hr/letters', icon: FileSignature }, { name: 'Policies', href: '/hr/policies', icon: ScrollText }, { name: 'Reports', href: '/hr/reports', icon: BarChart3 }, { name: 'Helpdesk', href: '/hr/helpdesk', icon: LifeBuoy }, { name: 'Billing & wallet', href: '/hr/billing', icon: Wallet }, { name: 'Settings', href: '/hr/settings', icon: Settings }, { name: 'Activity log', href: '/hr/activity', icon: Activity }] },
+  { sec: 'Admin', icon: Settings, items: [{ name: 'Admin hub', href: '/hr/admin', icon: LayoutGrid }, { name: 'Integrations', href: '/hr/integrations', icon: Plug }, { name: 'Subscription', href: '/hr/subscription', icon: Crown }, { name: 'Letters & documents', href: '/hr/letters', icon: FileSignature }, { name: 'Policies', href: '/hr/policies', icon: ScrollText }, { name: 'Reports', href: '/hr/reports', icon: BarChart3 }, { name: 'Helpdesk', href: '/hr/helpdesk', icon: LifeBuoy }, { name: 'Billing & wallet', href: '/hr/billing', icon: Wallet }, { name: 'Settings', href: '/hr/settings', icon: Settings }, { name: 'Activity log', href: '/hr/activity', icon: Activity }] },
 ];
 export const MG_PINNED: NavItem[] = [
   { name: 'Overview', href: '/mgmt', icon: Home }, { name: 'Approvals', href: '/mgmt/approvals', icon: CheckSquare, badge: 'mgmt' }, { name: 'Copilot', href: '/mgmt/copilot', icon: Bot },
@@ -43,7 +45,7 @@ export const MG_NAV: NavGroup[] = [
   { sec: 'Insights', icon: PieChart, items: [{ name: 'Workforce', href: '/mgmt/workforce', icon: Users }, { name: 'Cost & payroll', href: '/mgmt/cost', icon: IndianRupee }, { name: 'Engagement', href: '/mgmt/engagement', icon: Smile }, { name: 'Goals & OKRs', href: '/mgmt/goals', icon: Target }] },
   { sec: 'Culture', icon: Crown, items: [{ name: 'Recognition', href: '/mgmt/recognition', icon: Award }, { name: 'Budgets', href: '/mgmt/budgets', icon: Coins }, { name: 'Leaderboard', href: '/mgmt/leaderboard', icon: Trophy }, { name: 'Announcements', href: '/mgmt/announcements', icon: Megaphone }, { name: 'Org chart', href: '/mgmt/org-chart', icon: Network }] },
   { sec: 'HR monitor', icon: Eye, items: [{ name: 'HR monitor', href: '/mgmt/hr-monitor', icon: Activity }, { name: 'HR team', href: '/mgmt/hr-team', icon: UserCheck }, { name: 'Geofence', href: '/mgmt/geofence', icon: MapPinned }, { name: 'Attendance', href: '/hr/attendance', icon: Clock }, { name: 'Leave', href: '/hr/leave', icon: CalendarDays }, { name: 'Requests', href: '/hr/requests', icon: Inbox }, { name: 'Payroll', href: '/hr/payroll', icon: Wallet }, { name: 'Employees', href: '/hr/team', icon: Users }, { name: 'Recruitment', href: '/hr/recruitment', icon: Briefcase }, { name: 'Expenses', href: '/hr/expenses', icon: CreditCard }, { name: 'Compliance', href: '/hr/compliance', icon: ShieldCheck }] },
-  { sec: 'Control', icon: Building2, items: [{ name: 'Access & features', href: '/mgmt/access', icon: ToggleRight }, { name: 'Integrations', href: '/mgmt/integrations', icon: Plug }, { name: 'Admin hub', href: '/mgmt/admin', icon: LayoutGrid }, { name: 'Reports', href: '/mgmt/reports', icon: BarChart3 }, { name: 'Billing', href: '/mgmt/billing', icon: Wallet }] },
+  { sec: 'Control', icon: Building2, items: [{ name: 'Access & features', href: '/mgmt/access', icon: ToggleRight }, { name: 'Subscription', href: '/mgmt/subscription', icon: Crown }, { name: 'Integrations', href: '/mgmt/integrations', icon: Plug }, { name: 'Admin hub', href: '/mgmt/admin', icon: LayoutGrid }, { name: 'Reports', href: '/mgmt/reports', icon: BarChart3 }, { name: 'Billing', href: '/mgmt/billing', icon: Wallet }] },
 ];
 
 export function useBase() { const p = usePathname(); return p.startsWith('/mgmt') ? '/mgmt' : '/hr'; }
@@ -55,13 +57,16 @@ export function usePendingCount() {
 }
 
 function NavLink({ it, on, collapsed, badge, onNavigate }: { it: NavItem; on: boolean; collapsed: boolean; badge: number; onNavigate?: () => void }) {
+  const locked = useEngage((e) => !!missing(e.sub, it.href));
   return (
     <Link href={it.href} onClick={onNavigate} title={collapsed ? it.name : undefined}
       className={cn('group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors', collapsed && 'justify-center px-0', on ? 'text-brand-800' : 'text-body hover:bg-soft hover:text-ink')}>
       {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-xl bg-brand-50 ring-1 ring-brand-200" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
       {on && <motion.span layoutId="nav-bar" className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-600" />}
       <it.icon className={cn('relative h-[18px] w-[18px] shrink-0', on ? 'text-brand-700' : 'text-muted group-hover:text-ink')} />
+      {locked && collapsed && <Crown className="absolute right-1 top-1 h-3 w-3 text-gold" />}
       {!collapsed && <span className="relative flex-1 truncate">{it.name}</span>}
+      {locked && !collapsed && <Crown className="relative h-3.5 w-3.5 shrink-0 text-gold" aria-label="Premium" />}
       {badge > 0 && (collapsed ? <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-red-500" /> : <span className="relative rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{badge}</span>)}
     </Link>
   );
@@ -321,7 +326,7 @@ function Loading() {
 }
 
 function PortalShell({ portal, children }: { portal: Portal; children: ReactNode }) {
-  const featHR = useEngage((e) => e.featHR);
+  const featHR = useEngage((e) => e.featHR); const sub = useEngage((e) => e.sub);
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useState(false);
   const [dock, setDock] = useState(true);
@@ -331,6 +336,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
   const path = usePathname();
   useEffect(() => { setOpen(false); setRail(false); }, [path]);
   const w = collapsed ? 84 : 256;
+  const lock = missing(sub, path);
   return (
     <div className="min-h-screen bg-canvas">
       <aside style={{ width: w }} className="fixed inset-y-0 left-0 z-40 hidden p-3 pr-0 transition-[width] duration-300 lg:block">
@@ -358,7 +364,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'xl:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
         <div className="mx-auto max-w-[1400px] px-3 sm:px-4 md:px-6 [overflow-x:clip]">
           <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
-          <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : children}</main>
+          <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : lock ? <UpgradeWall need={lock} /> : children}</main>
         </div>
       </div>
       {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 xl:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>}

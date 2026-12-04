@@ -77,7 +77,7 @@ export const toneOf = (s: string): Tone =>
 
 // ---------- Avatar ----------
 const AV = [['bg-brand-100', 'text-brand-700'], ['bg-blue-50', 'text-blue-700'], ['bg-amber-50', 'text-amber-700'], ['bg-teal-50', 'text-teal-700'], ['bg-red-50', 'text-red-600']];
-const AV_NAMES = new Set(['nisha-kapoor', 'arjun-mehta', 'riya-sen', 'dev-sharma', 'sara-khan', 'kabir-sethi', 'aman-verma', 'pooja-nair', 'rohan-gupta', 'ishita-rao', 'karan-malhotra', 'meera-iyer', 'vikram-joshi', 'tanya-bose', 'aditi-verma', 'nikhil-rao', 'rahul-arora', 'ananya-singh', 'farhan-ali', 'neha-gupta', 'siddharth-rao', 'kavya-menon', 'ritesh-kumar', 'farah-qureshi', 'manish-tiwari', 'gaurav-saini', 'priya-das']);
+const AV_NAMES = new Set(['aditi-verma', 'aman-verma', 'ananya-singh', 'arjun-mehta', 'dev-sharma', 'farah-qureshi', 'farhan-ali', 'gaurav-saini', 'ishita-rao', 'kabir-sethi', 'karan-malhotra', 'kavya-menon', 'manish-tiwari', 'meera-iyer', 'neha-gupta', 'nikhil-rao', 'nisha-kapoor', 'pooja-nair', 'priya-das', 'rahul-arora', 'ritesh-kumar', 'riya-sen', 'rohan-gupta', 'sara-khan', 'siddharth-rao', 'tanya-bose', 'vikram-joshi']);
 export const avatarSrc = (name: string) => { const s = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return AV_NAMES.has(s) ? `/avatars/${s}.svg` : null; };
 export function Avatar({ name, size = 32, className, ring }: { name: string; size?: number; className?: string; ring?: boolean }) {
   const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 5;

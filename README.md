@@ -72,3 +72,14 @@ Every action that needs money opens the Budgetree payment screen (review > proce
 ## Android app
 
 `android/` holds the native Android project (no Gradle needed). Build the web app with `npm run build:mobile`, then run `android/build-apk.sh`. Keep the signing keystore out of this repository.
+
+## New in version 1.3 - subscription and premium add-ons
+
+- **Plans** (per employee per month, yearly price in brackets): Starter ₹49 (₹39), Growth ₹99 (₹79), Enterprise ₹149 (₹119). Plan contents and add-on prices live in `lib/plans.ts`, so pricing can be changed in one place.
+- **Premium add-ons**: Selfie + GPS attendance, AI Copilot, Integrations and API, Recruitment (ATS), Wellness and fitness, Bank payouts, White-label app. Some are free on Enterprise.
+- **Feature gating**: any page the plan does not include shows an upgrade screen. In the HR portal HR can ask management to enable it; in the management portal it links to the Subscription page; in the app the employee is told to ask HR. Locked items show a gold crown in the menus.
+- **Management > Subscription**: switch plan, monthly or yearly billing, change employee seats, add or remove add-ons (each opens the payment popup), and GST invoices. HR sees the same page read-only.
+- **Public pricing page** at `/pricing` with plans, add-ons, a cost calculator and a validated "Book a demo" form.
+- **More demo data**: 40 employees, more leave, claims, advances, regularisations, app requests and live punches; 21 recent feed posts plus 72 older ones that load as you scroll.
+- **App attendance calendar**: opens on the current month, moves back month by month to the joining month, shows real selfie punches (gold dot) and a tap-for-details card with in/out time and location.
+- Shortcuts panel on the right now shows from 1280 px screens and can be hidden with the panel button. The recognition page feed uses the full width.

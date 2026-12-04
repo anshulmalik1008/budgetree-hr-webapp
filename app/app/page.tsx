@@ -131,7 +131,7 @@ export default function AppHome() {
           </motion.button>
         )}
 
-        <div className="space-y-3">{e.settings.home.filter((w) => w !== 'Recognize' && e.settings.homeOn[w] && e.featEmp[({ Challenge: '/app/challenges', Celebrations: '/app/celebrations', 'Quick links': '/app/links', 'Budget & points': '/app/shop' } as Record<string, string>)[w] || ''] !== false).map((w, i) => <motion.div key={w} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.04 }}>{W[w]}</motion.div>)}</div>
+        <div className="space-y-3">{e.settings.home.filter((w) => ['Mood check-in', 'Celebrations'].includes(w) && e.settings.homeOn[w] && e.featEmp[({ Challenge: '/app/challenges', Celebrations: '/app/celebrations', 'Quick links': '/app/links', 'Budget & points': '/app/shop' } as Record<string, string>)[w] || ''] !== false).map((w, i) => <motion.div key={w} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.04 }}>{W[w]}</motion.div>)}</div>
 
         {e.featEmp['/app/feed'] !== false && (
           <section className="pb-4 pt-2">

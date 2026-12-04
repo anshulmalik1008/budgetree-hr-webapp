@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { audit } from './audit';
 import { SEED_SITES } from './geo';
+import { SEED_SUB } from './plans';
 import { hrSelfApproval, HR_SELF_MSG } from './hrteam';
 import { toast } from 'sonner';
 import { useApp } from './store';
@@ -39,7 +40,7 @@ const AWARDS: Award[] = [
   { id: 'aw6', name: 'Long service - 5 years', emoji: '🏅', points: 2500, approval: true, active: true },
 ];
 
-const ARCH_PEOPLE = ['Kabir Sethi', 'Nisha Kapoor', 'Arjun Mehta', 'Riya Sen', 'Aman Verma', 'Meera Iyer', 'Sara Khan', 'Dev Sharma', 'Pooja Nair', 'Ishita Rao', 'Rohan Gupta', 'Anshul Malik'];
+const ARCH_PEOPLE = ['Kabir Sethi', 'Nisha Kapoor', 'Arjun Mehta', 'Riya Sen', 'Aman Verma', 'Meera Iyer', 'Farhan Ali', 'Kavya Menon', 'Pooja Nair', 'Ishita Rao', 'Gaurav Saini', 'Anshul Malik', 'Ananya Singh', 'Manish Tiwari', 'Neha Gupta', 'Siddharth Rao', 'Yash Agarwal', 'Sneha Kulkarni', 'Ritesh Kumar', 'Harsh Vardhan', 'Simran Kaur'];
 const ARCH_TEXT: [string, string, string][] = [
   ['Thank you', 'Be transparent', 'Stayed back to fix the client report before the board call. Thank you!'],
   ['Team player', 'Win together', 'Covered three support shifts this week without being asked.'],
@@ -52,13 +53,49 @@ const ARCH_TEXT: [string, string, string][] = [
   ['Thank you', 'Be transparent', 'Clear, honest update on the delayed vendor payment. Made it easy for everyone.'],
   ['Team player', 'Own it', 'Jumped in on the Cyient order packing on a Sunday.'],
 ];
-const MONTHS = ['Oct', 'Sep', 'Aug', 'Jul'];
-const FEED_ARCHIVE: FeedItem[] = Array.from({ length: 36 }, (_, i) => {
+const MONTHS = ['Nov', 'Oct', 'Sep', 'Aug', 'Jul', 'Jun', 'May', 'Apr'];
+const ARCH_POSTS: [FeedItem['kind'], string, string?][] = [
+  ['post', 'Quarterly numbers are out: 34% growth in gifting revenue. Thank you all for an amazing quarter.'],
+  ['celebration', 'Work anniversaries this week: three teammates cross the 2-year mark. Drop them a wish!'],
+  ['media', 'Team cricket match on Sunday. Sales beat Engineering by 4 runs in the last over.', 'win'],
+  ['post', 'Our Redemption Portal now has 500+ gift card brands. Try the new search on the Rewards shop.'],
+  ['media', 'Navratri dandiya night at the office. Best dressed award went to the Finance team!', 'diwali'],
+  ['celebration', 'Welcome aboard to our new joiners in Sales and Support. Say hello on the People page.'],
+  ['post', 'Reminder: the office will close at 4 pm on Friday for the annual maintenance shutdown.'],
+  ['media', 'Volunteering day at the government school in Kasna. 120 kits distributed.', 'team'],
+];
+const FEED_ARCHIVE: FeedItem[] = Array.from({ length: 72 }, (_, i) => {
+  if (i % 4 === 3) { const [kind, text, media] = ARCH_POSTS[Math.floor(i / 4) % ARCH_POSTS.length]; const by = kind === 'celebration' ? 'Budgetree HR' : ARCH_PEOPLE[(i * 3) % ARCH_PEOPLE.length]; return { id: `FA-${i + 1}`, kind, by, text, media, time: `${String(27 - (i % 9) * 3).padStart(2, '0')} ${MONTHS[Math.floor(i / 9)]}, 11:${String((i * 7) % 60).padStart(2, '0')} am`, likes: ARCH_PEOPLE.filter((_, k) => (k + i) % 3 === 0), comments: i % 8 === 3 ? [{ by: ARCH_PEOPLE[(i + 5) % ARCH_PEOPLE.length], text: 'Love this!', time: 'Earlier' }] : [] }; }
   const [award, value, text] = ARCH_TEXT[i % ARCH_TEXT.length];
   const by = ARCH_PEOPLE[i % ARCH_PEOPLE.length]; const to = ARCH_PEOPLE[(i * 5 + 3) % ARCH_PEOPLE.length] === by ? ARCH_PEOPLE[(i + 1) % ARCH_PEOPLE.length] : ARCH_PEOPLE[(i * 5 + 3) % ARCH_PEOPLE.length];
   const pts = AWARDS.find((a) => a.name === award)!.points;
   return { id: `FA-${i + 1}`, kind: 'recognition', by, to: [to], award, value, points: pts, text, time: `${String(28 - (i % 9) * 3).padStart(2, '0')} ${MONTHS[Math.floor(i / 9)]}, 0${(i % 8) + 1}:30 pm`, likes: ARCH_PEOPLE.filter((_, k) => (k + i) % 4 === 0 && ARCH_PEOPLE[k] !== by), comments: [], status: 'Live' };
 });
+/** Demo punches for today so the live attendance views are never empty. */
+function seedPunches() {
+  const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const rows: [string, string, string, string, number][] = [
+    ['BT-115', 'ananya-singh', '07:55 am', 'Noida HQ, Sector 62', 25], ['BT-101', 'nisha-kapoor', '09:10 am', 'Noida HQ, Sector 62', 42],
+    ['BT-119', 'manish-tiwari', '09:12 am', 'Greater Noida warehouse', 61], ['BT-122', 'ritesh-kumar', '09:05 am', 'Greater Noida warehouse', 37],
+    ['BT-117', 'gaurav-saini', '09:31 am', 'Noida HQ, Sector 62', 54], ['BT-120', 'neha-gupta', '09:26 am', 'Noida HQ, Sector 62', 33],
+    ['BT-118', 'kavya-menon', '09:40 am', 'Noida HQ, Sector 62', 71], ['BT-123', 'siddharth-rao', '09:58 am', 'Noida HQ, Sector 62', 88],
+  ];
+  const out: Record<string, Record<string, { in?: Punch; out?: Punch }>> = {};
+  rows.forEach(([id, av, t, place, dist], i) => { out[id] = { [day]: { in: { t, photo: `/avatars/${av}.svg`, lat: 28.6273 + i * 0.0001, lng: 77.3725 + i * 0.0001, dist, acc: 8 + i, place } } }; });
+  return out;
+}
+
+/** Keeps the user's own posts and reactions while adding newly seeded demo posts. */
+function mergeFeed(cur: any, pers: any) {
+  if (!pers?.feed) return {};
+  const pf: FeedItem[] = pers.feed; const byId = new Map(pf.map((f) => [f.id, f]));
+  const seedIds = new Set<string>(cur.feed.map((f: FeedItem) => f.id));
+  const mine = pf.filter((f) => !seedIds.has(f.id) && !f.id.startsWith('FA-'));
+  const loaded = pf.filter((f) => f.id.startsWith('FA-'));
+  const feed = [...mine, ...cur.feed.map((f: FeedItem) => byId.get(f.id) || f), ...loaded];
+  const have = new Set(feed.map((f) => f.id));
+  return { feed, feedArchive: cur.feedArchive.filter((f: FeedItem) => !have.has(f.id)) };
+}
 const CATALOG: Item[] = [
   { id: 'c1', name: 'Amazon Pay gift card ₹500', cat: 'Gift cards', pts: 500, emoji: '🛍️', grad: 'from-amber-400 to-amber-500', enabled: true },
   { id: 'c2', name: 'Flipkart gift card ₹1,000', cat: 'Gift cards', pts: 1000, emoji: '📦', grad: 'from-sky-500 to-slate-600', enabled: true },
@@ -93,6 +130,20 @@ const initial = () => ({
     { id: 'F-5', kind: 'recognition', by: 'Nisha Kapoor', to: ['Riya Sen'], award: 'Team player', value: 'Win together', points: 100, text: 'Onboarded 4 new joiners in one week and made everyone feel at home.', time: '05 Nov, 04:00 pm', likes: ['Anshul Malik'], comments: [], status: 'Live' },
     { id: 'F-6', kind: 'recognition', by: 'Arjun Mehta', to: ['Aman Verma'], award: 'Star of the month', value: 'Own it', points: 1000, text: 'Rebuilt the payout retry engine over a weekend. Failure rate down from 2% to 0.1%.', time: '01 Dec, 10:00 am', likes: [], comments: [], status: 'Pending' },
     { id: 'F-7', kind: 'post', by: 'Rohan Gupta', text: 'Selling my old cycle, barely used. DM if interested · Classifieds', time: '28 Nov, 01:00 pm', likes: [], comments: [], flagged: true },
+    { id: 'F-8', kind: 'recognition', by: 'Kabir Sethi', to: ['Manish Tiwari', 'Divya Chauhan'], award: 'Team player', value: 'Win together', points: 100, text: 'Packed and shipped 2,400 Diwali hampers for Cyient in 3 days. Not one wrong address.', time: '04 Dec, 10:40 am', likes: ['Anshul Malik', 'Ritesh Kumar', 'Neha Gupta', 'Farhan Ali', 'Kavya Menon'], comments: [{ by: 'Anshul Malik', text: 'Incredible effort, team!', time: '04 Dec, 10:52 am' }, { by: 'Ritesh Kumar', text: 'Warehouse crew was on fire', time: '04 Dec, 11:05 am' }], status: 'Live' },
+    { id: 'F-9', kind: 'celebration', by: 'Budgetree HR', text: 'Happy birthday Riya Sen! And a warm welcome to Kunal Bajaj who joins Inside Sales today.', time: '04 Dec, 09:00 am', likes: ['Nisha Kapoor', 'Arjun Mehta', 'Simran Kaur', 'Farah Qureshi', 'Anshul Malik', 'Yash Agarwal'], comments: [{ by: 'Farah Qureshi', text: 'Happy birthday Riya!', time: '04 Dec, 09:12 am' }] },
+    { id: 'F-10', kind: 'recognition', by: 'Farhan Ali', to: ['Yash Agarwal'], award: 'Customer hero', value: 'Customer first', points: 250, text: 'Closed the AB InBev gifting deal after 4 rounds of revisions. Patience and great follow-up.', time: '03 Dec, 06:20 pm', likes: ['Kavya Menon', 'Mohit Yadav', 'Kunal Bajaj'], comments: [], status: 'Live' },
+    { id: 'F-11', kind: 'post', by: 'Varun Khanna', text: 'New payout engine is live for all clients. Average transfer time is now under 6 seconds. Thanks to the backend team for the late nights this week.', time: '03 Dec, 04:05 pm', likes: ['Arjun Mehta', 'Aman Verma', 'Aditya Rawat', 'Gaurav Saini'], comments: [{ by: 'Arjun Mehta', text: 'Huge milestone', time: '03 Dec, 04:20 pm' }] },
+    { id: 'F-12', kind: 'media', by: 'Kavya Menon', media: 'offsite', text: 'IITF stall at Bharat Mandapam, day 9. Over 600 visitors at our booth so far!', time: '03 Dec, 01:30 pm', likes: ['Zoya Sheikh', 'Priya Das', 'Farhan Ali', 'Anshul Malik', 'Nisha Kapoor'], comments: [{ by: 'Zoya Sheikh', text: 'The reels are doing great too', time: '03 Dec, 02:00 pm' }] },
+    { id: 'F-13', kind: 'recognition', by: 'Ananya Singh', to: ['Simran Kaur', 'Ayesha Siddiqui'], award: 'Thank you', value: 'Customer first', points: 50, text: 'Handled 180 tickets during the gift card outage with a smile. CSAT stayed at 4.7.', time: '02 Dec, 07:45 pm', likes: ['Kabir Sethi', 'Anshul Malik'], comments: [], status: 'Live' },
+    { id: 'F-14', kind: 'poll', by: 'Anshul Malik', text: 'Which day works best for the December town hall?', time: '02 Dec, 11:00 am', likes: ['Riya Sen'], comments: [], poll: [{ t: 'Friday 13 Dec', votes: ['Nisha Kapoor', 'Kavya Menon', 'Harsh Vardhan', 'Sneha Kulkarni'] }, { t: 'Saturday 14 Dec', votes: ['Ritesh Kumar', 'Manish Tiwari'] }, { t: 'Monday 16 Dec', votes: ['Farhan Ali', 'Yash Agarwal', 'Mohit Yadav'] }] },
+    { id: 'F-15', kind: 'recognition', by: 'Arjun Mehta', to: ['Siddharth Rao'], award: 'Innovator', value: 'Move fast', points: 300, text: 'Shipped selfie + GPS punch in the Android app two days early. Clean code and great tests.', time: '01 Dec, 05:10 pm', likes: ['Varun Khanna', 'Aditya Rawat', 'Gaurav Saini', 'Riya Sen'], comments: [{ by: 'Riya Sen', text: 'HR loves it already', time: '01 Dec, 05:30 pm' }], status: 'Live' },
+    { id: 'F-16', kind: 'announcement', by: 'Budgetree HR', text: 'Reminder: submit investment proofs for tax saving by 20 December on the app under Salary and claims.', time: '01 Dec, 10:00 am', likes: ['Neha Gupta', 'Lakshmi Pillai'], comments: [] },
+    { id: 'F-17', kind: 'recognition', by: 'Neha Gupta', to: ['Lakshmi Pillai'], award: 'Thank you', value: 'Own it', points: 50, text: 'Reconciled 1,100 November reimbursements before payroll cut-off. Zero mismatches.', time: '30 Nov, 03:15 pm', likes: ['Sara Khan', 'Anshul Malik'], comments: [], status: 'Live' },
+    { id: 'F-18', kind: 'media', by: 'Gaurav Saini', media: 'team', text: 'Friday lunch with the engineering team. Biryani won the vote again.', time: '29 Nov, 02:10 pm', likes: ['Aman Verma', 'Siddharth Rao', 'Aditya Rawat', 'Arnav Bhatia'], comments: [{ by: 'Aman Verma', text: 'Next time momos', time: '29 Nov, 02:30 pm' }] },
+    { id: 'F-19', kind: 'recognition', by: 'Nisha Kapoor', to: ['Sneha Kulkarni', 'Harsh Vardhan'], award: 'Innovator', value: 'Be transparent', points: 300, text: 'The new rewards shop design lifted redemptions by 22% in its first week. Data and design working together.', time: '28 Nov, 06:40 pm', likes: ['Pooja Nair', 'Kavya Menon', 'Varun Khanna'], comments: [], status: 'Live' },
+    { id: 'F-20', kind: 'post', by: 'Farah Qureshi', text: 'We are hiring! 3 openings in Sales, 2 in Customer Success and 1 Flutter developer. Refer a friend and earn ₹15,000 on joining.', time: '27 Nov, 11:30 am', likes: ['Anshul Malik', 'Farhan Ali', 'Ananya Singh'], comments: [{ by: 'Mohit Yadav', text: 'Shared with two friends', time: '27 Nov, 12:00 pm' }] },
+    { id: 'F-21', kind: 'celebration', by: 'Budgetree HR', text: 'Ritesh Kumar completes 3 years with Budgetree. From one shelf to a 12,000 sq ft warehouse!', time: '26 Nov, 09:00 am', likes: ['Kabir Sethi', 'Manish Tiwari', 'Rajat Mishra', 'Divya Chauhan', 'Anshul Malik'], comments: [] },
   ] as FeedItem[],
   catalog: CATALOG,
   orders: [
@@ -142,7 +193,14 @@ const initial = () => ({
     { id: 'Q-1', title: 'Leave policy', url: 'https://budgetree.in' }, { id: 'Q-2', title: 'IT helpdesk', url: 'https://budgetree.in' },
     { id: 'Q-3', title: 'Employee handbook', url: 'https://budgetree.in' }, { id: 'Q-4', title: 'SiriPay redemption portal', url: 'https://budgetree.in' },
   ],
-  empReqs: [] as EmpReq[],
+  empReqs: [
+    { id: 'AQ-501', kind: 'leave', who: 'Harsh Vardhan', title: 'Casual leave', detail: '11 Dec 2026 · 1 day · Passport appointment', days: 1, date: '04 Dec 2026', status: 'Pending' },
+    { id: 'AQ-502', kind: 'claim', who: 'Mohit Yadav', title: 'Travel claim', detail: 'Bike fuel for 6 dealer visits', amount: 940, date: '04 Dec 2026', status: 'Pending' },
+    { id: 'AQ-503', kind: 'advance', who: 'Rajat Mishra', title: 'Salary advance', detail: 'Rent deposit for new flat · recover over 2 months', amount: 12000, date: '03 Dec 2026', status: 'Pending' },
+    { id: 'AQ-504', kind: 'ticket', who: 'Ayesha Siddiqui', title: 'Payslip query', detail: 'November payslip shows 29 paid days, I had no leave', date: '03 Dec 2026', status: 'Pending' },
+    { id: 'AQ-505', kind: 'regularize', who: 'Sneha Kulkarni', title: 'Missed punch in', detail: '02 Dec 2026 · In at 09:40 AM · GPS did not load', date: '02 Dec 2026', status: 'Pending' },
+    { id: 'AQ-506', kind: 'ticket', who: 'Arnav Bhatia', title: 'Laptop request', detail: 'Need a second monitor for test automation', date: '01 Dec 2026', status: 'Pending' },
+  ] as EmpReq[],
   actionPlans: [
     { id: 'AP-1', title: 'Mental wellness session for Sales', desc: 'Pulse survey shows high stress in Sales. Book a counsellor session.', owner: 'Anshul Malik', due: '15 Dec 2026', status: 'To do', tag: 'Wellbeing' },
     { id: 'AP-2', title: 'Quarterly townhall', desc: 'Leadership to address career growth questions raised in the eNPS survey.', owner: 'CEO', due: '10 Jan 2027', status: 'In progress', tag: 'Communication' },
@@ -191,6 +249,11 @@ const initial = () => ({
     { at: '03 Dec, 11:30 am', by: 'Anshul Malik', role: 'HR', action: 'Rejected claim', detail: 'RC-2288 · duplicate bill' },
     { at: '02 Dec, 05:12 pm', by: 'Anshul Malik', role: 'HR', action: 'Finalized payroll', detail: 'November 2026 · 11 employees' },
   ] as { at: string; by: string; role: string; action: string; detail: string }[],
+  sub: SEED_SUB,
+  invoices: [
+    { id: 'INV-2611', date: '01 Nov 2026', desc: 'Growth plan, 25 employees + add-ons', amount: 46848, status: 'Paid' },
+    { id: 'INV-2610', date: '01 Oct 2026', desc: 'Growth plan, 25 employees + add-ons', amount: 46848, status: 'Paid' },
+  ] as { id: string; date: string; desc: string; amount: number; status: string }[],
   geoSites: SEED_SITES,
   integ: {
     slack: { by: 'HR', at: '12 Nov 2026', dir: 'Export', freq: 'Real time', objects: ['Recognitions', 'Celebrations'], lastSync: 'Today, 09:42 am', calls: 214 },
@@ -209,9 +272,14 @@ const initial = () => ({
   ] as { t: string; app: string; msg: string; ok: boolean }[],
   geoRights: { hrCanEdit: true, hrCanAdd: true, hrCanTesting: true },
   geo: { name: 'Noida HQ, Sector 62', lat: 28.6273, lng: 77.3725, radius: 200, anywhere: false },
-  punches: {} as Record<string, Record<string, { in?: Punch; out?: Punch }>>,
+  punches: seedPunches() as Record<string, Record<string, { in?: Punch; out?: Punch }>>,
   hrReviews: { 'Anshul Malik': { rating: 4, note: 'Strong hiring quarter; payroll closed on time.', goal: 'Cut leave approval time to under 24 hours' }, 'Riya Sen': { rating: 3, note: 'Good onboarding support. Needs to close tickets faster.', goal: 'Resolve 90% helpdesk tickets within 48 hours' } } as Record<string, { rating: number; note: string; goal: string }>,
-  hrNotes: [] as { id: string; at: string; who: string; text: string; sub: string; photo?: string; kind: 'punch' | 'request'; read: boolean }[],
+  hrNotes: [
+    { id: 'HN-1', at: '09:10', who: 'Nisha Kapoor', text: 'Nisha Kapoor has punched in', sub: 'Noida HQ, Sector 62 · 42 m', kind: 'punch', read: false },
+    { id: 'HN-2', at: '09:05', who: 'Harsh Vardhan', text: 'Harsh Vardhan requested casual leave', sub: '11 Dec 2026 · Passport appointment', kind: 'request', read: false },
+    { id: 'HN-3', at: '08:04', who: 'Simran Kaur', text: 'Simran Kaur has punched in', sub: 'Noida HQ, Sector 62 · 18 m', kind: 'punch', read: true },
+    { id: 'HN-4', at: '07:55', who: 'Ananya Singh', text: 'Ananya Singh has punched in', sub: 'Noida HQ, Sector 62 · 25 m', kind: 'punch', read: true },
+  ] as { id: string; at: string; who: string; text: string; sub: string; photo?: string; kind: 'punch' | 'request'; read: boolean }[],
   featHR: {} as Record<string, boolean>,
   featEmp: {} as Record<string, boolean>,
   featLog: [] as { at: string; text: string }[],
@@ -322,4 +390,4 @@ export const useEngage = create<State>()(persist((set, get) => ({
     set({ orders: [...orders, ...s.orders], points: { ...s.points, [who]: Math.max(0, (s.points[who] || 0) - fromPts) }, cart: [] });
     return orders;
   },
-}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), feedArchive: (pers || {}).feedArchive ?? cur.feedArchive, geoSites: (pers || {}).geoSites ?? cur.geoSites, geoRights: { ...cur.geoRights, ...((pers || {}).geoRights || {}) }, integ: (pers || {}).integ ?? cur.integ, myInteg: (pers || {}).myInteg ?? cur.myInteg, webhooks: (pers || {}).webhooks ?? cur.webhooks, apiKeys: (pers || {}).apiKeys ?? cur.apiKeys, integRights: { ...cur.integRights, ...((pers || {}).integRights || {}) }, integLog: (pers || {}).integLog ?? cur.integLog, hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));
+}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), ...mergeFeed(cur, pers), punches: { ...cur.punches, ...((pers || {}).punches || {}) }, empReqs: [...((pers || {}).empReqs || []), ...cur.empReqs.filter((r: EmpReq) => !((pers || {}).empReqs || []).some((x: EmpReq) => x.id === r.id))], hrNotes: (pers || {}).hrNotes?.length ? pers.hrNotes : cur.hrNotes, geoSites: (pers || {}).geoSites ?? cur.geoSites, geoRights: { ...cur.geoRights, ...((pers || {}).geoRights || {}) }, integ: (pers || {}).integ ?? cur.integ, myInteg: (pers || {}).myInteg ?? cur.myInteg, webhooks: (pers || {}).webhooks ?? cur.webhooks, apiKeys: (pers || {}).apiKeys ?? cur.apiKeys, integRights: { ...cur.integRights, ...((pers || {}).integRights || {}) }, integLog: (pers || {}).integLog ?? cur.integLog, sub: (pers || {}).sub ?? cur.sub, invoices: (pers || {}).invoices ?? cur.invoices, hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));

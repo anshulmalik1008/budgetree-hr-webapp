@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { LogOut, Search, ChevronRight, Moon, Sun } from 'lucide-react';
+import { LogOut, Search, ChevronRight, Moon, Sun, Crown } from 'lucide-react';
 import { toast } from 'sonner';
 import { Avatar, cn } from '@/components/ui';
 import { useMe } from '@/components/app-ui';
@@ -10,11 +10,12 @@ import { useSession } from '@/lib/session';
 import { useEngage } from '@/lib/engage';
 import { useTheme } from '@/lib/theme';
 import { APP_FEATURES } from '@/lib/features';
+import { missing } from '@/lib/plans';
 
 const TONE: Record<string, string> = { Work: 'bg-brand-50 text-brand-700', Social: 'bg-sky-50 text-sky-700', Rewards: 'bg-gold-soft text-gold', 'Wellbeing & growth': 'bg-rose-50 text-rose-600', Account: 'bg-slate-100 text-slate-700' };
 
 export default function Menu() {
-  const me = useMe(); const out = useSession((s) => s.empLogout); const feat = useEngage((e) => e.featEmp); const pts = useEngage((e) => e.points[me.name] || 0);
+  const me = useMe(); const out = useSession((s) => s.empLogout); const feat = useEngage((e) => e.featEmp); const pts = useEngage((e) => e.points[me.name] || 0); const sub = useEngage((e) => e.sub);
   const th = useTheme(); const dark = th.app === 'dark';
   const [q, setQ] = useState(''); const [bye, setBye] = useState(false);
   const G = APP_FEATURES.map((g) => ({ ...g, items: g.items.filter((i) => feat[i.href] !== false && i.name.toLowerCase().includes(q.toLowerCase())) })).filter((g) => g.items.length);
@@ -39,14 +40,14 @@ export default function Menu() {
             <div className="mb-2 px-1 text-[12px] font-semibold text-muted">{sec}</div>
             <div className="grid grid-cols-4 gap-y-4 rounded-3xl border border-line bg-white px-2 py-4">{items.map(({ icon: I, name, href }, i) => (
               <Link key={name} href={href}><motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gi * 0.04 + i * 0.015 }} whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-1.5">
-                <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl', TONE[sec] || 'bg-soft text-ink')}><I className="h-[22px] w-[22px]" /></span>
+                <span className={cn('relative flex h-12 w-12 items-center justify-center rounded-2xl', TONE[sec] || 'bg-soft text-ink')}><I className="h-[22px] w-[22px]" />{missing(sub, href) && <Crown className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white p-0.5 text-gold shadow-sm" />}</span>
                 <span className="px-0.5 text-center text-[11px] font-semibold leading-tight text-ink">{name}</span>
               </motion.div></Link>))}</div>
           </section>))}
         {!G.length && <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">Nothing matches &ldquo;{q}&rdquo;</div>}
         {bye ? <div className="grid grid-cols-2 gap-2"><button onClick={() => setBye(false)} className="h-12 rounded-2xl border border-line bg-white text-sm font-semibold text-ink">Stay</button><button onClick={() => { out(); toast('Signed out'); }} className="h-12 rounded-2xl bg-red-600 text-sm font-semibold text-white">Sign out</button></div>
           : <button onClick={() => setBye(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white text-sm font-semibold text-red-600"><LogOut className="h-4 w-4" />Sign out</button>}
-        <div className="text-center text-[11px] text-muted">Budgetree HR · version 1.2.0</div>
+        <div className="text-center text-[11px] text-muted">Budgetree HR · version 1.3.0</div>
       </div>
     </div>
   );

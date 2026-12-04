@@ -8,6 +8,7 @@ import { AppHeader, ACard, Seg, Sheet, AField, aInput, ABtn, SectionTitle, useMe
 import { useEngage } from '@/lib/engage';
 import { HOLIDAYS } from '@/lib/data';
 import { PunchFlow } from '@/components/punch';
+import { AttendanceCalendar } from '@/components/attendance-calendar';
 import { useAttendanceState } from '@/components/app-shell';
 import { fmtDist, sitesFor } from '@/lib/geo';
 import { LogIn, LogOut, ShieldCheck } from 'lucide-react';
@@ -69,10 +70,8 @@ export default function Time() {
               <div className="mt-2 text-center text-[11px] text-muted">Camera selfie and live location are checked on every punch</div>
             </div>
           </div>
-          <SectionTitle action={<button onClick={() => { setRErr({}); setReg(true); }} className="text-xs font-bold text-brand-600">Regularise</button>}>November 2026</SectionTitle>
-          <ACard><div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-muted">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i}>{d}</div>)}{Array.from({ length: new Date(2026, 10, 1).getDay() }).map((_, i) => <div key={'b' + i} />)}{month.map((m) => <motion.div key={m.d} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: m.d * 0.01 }} className={cn('flex aspect-square items-center justify-center rounded-xl text-[11px]', C[m.s])}>{m.d}</motion.div>)}</div>
-            <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold text-muted">{[['Present', 'ok'], ['Late', 'late'], ['Absent', 'abs'], ['Leave', 'leave'], ['Holiday', 'hol']].map(([a, b]) => <span key={a} className="flex items-center gap-1"><span className={cn('h-2.5 w-2.5 rounded', C[b])} />{a}</span>)}</div></ACard>
-          <div className="mt-3 grid grid-cols-3 gap-2">{[['22', 'Present'], ['3', 'Late'], ['2', 'Absent']].map(([a, b]) => <ACard key={b} className="text-center"><div className="text-xl font-semibold">{a}</div><div className="text-[11px] text-muted">{b}</div></ACard>)}</div>
+          <SectionTitle action={<button onClick={() => { setRErr({}); setReg(true); }} className="text-xs font-bold text-brand-600">Regularise</button>}>Attendance calendar</SectionTitle>
+          <AttendanceCalendar me={me} />
         </>}
         {tab === 'Leave' && <>
           <div className="mt-4 grid grid-cols-2 gap-3">{BAL.map(([n, l, t, c], i) => <ACard key={n} delay={i * 0.04}><div className="flex items-center justify-between text-xs font-bold text-muted">{n}<span className={cn('h-2.5 w-2.5 rounded-full', c)} /></div><div className="mt-2 text-[26px] font-semibold">{l}</div><div className="text-[11px] text-muted">of {t} days left</div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/5"><motion.div initial={{ width: 0 }} animate={{ width: `${(l / t) * 100}%` }} className={cn('h-full rounded-full', c)} /></div></ACard>)}</div>

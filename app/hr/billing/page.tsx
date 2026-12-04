@@ -1,4 +1,7 @@
 'use client';
+import Link from 'next/link';
+import { PLANS, monthly } from '@/lib/plans';
+import { useEngage } from '@/lib/engage';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -13,7 +16,7 @@ import { downloadCSV, downloadText } from '@/lib/download';
 
 function BillingInner() {
   const qs = useSearchParams();
-  const s = useApp();
+  const s = useApp(); const sub = useEngage((x) => x.sub);
   const { openAddFunds, openPayment, openUpgrade } = useUI();
   const [details, setDetails] = useState(false);
   const [device, setDevice] = useState(false);
@@ -78,16 +81,12 @@ function BillingInner() {
             <button onClick={() => document.getElementById('txns')?.scrollIntoView({ behavior: 'smooth' })} className="flex h-10 items-center gap-2 rounded-[10px] bg-white/15 px-4 text-[13px] font-bold transition hover:bg-white/25"><History className="h-4 w-4" />View history</button>
           </div>
         </motion.div>
-        <Card title="Current plan" right={<Badge>Active</Badge>}>
-          <div className="flex items-center gap-2 text-xl font-bold">{s.plan.name === 'Growth Plus' && <Crown className="h-5 w-5 text-amber-500" />}Budgetree HRMS - {s.plan.name}</div>
-          <div className="mt-1 text-xs text-body">₹{price} per employee / month · Billed yearly · Renews {s.plan.renews}</div>
-          <Progress className="mt-4" value={(s.people.length / s.plan.seats) * 100} tone={s.people.length / s.plan.seats > 0.9 ? 'amber' : 'brand'} />
-          <div className="mt-2 text-xs font-medium text-body">{s.people.length} of {s.plan.seats} employee seats used</div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {s.plan.name === 'Growth' && <Button size="sm" icon={Crown} onClick={() => openUpgrade('Growth Plus', 'AI face recognition, liveness detection, QR & kiosk attendance, custom roles and API keys.')}>Upgrade plan</Button>}
-            <Button size="sm" kind="secondary" icon={Plus} onClick={() => setSeatsOpen(true)}>Add seats</Button>
-            <Button size="sm" kind="secondary" icon={RefreshCw} onClick={renew}>Renew</Button>
-          </div>
+        <Card title="Current plan" right={<Badge>{sub.status}</Badge>}>
+          <div className="flex items-center gap-2 text-xl font-bold"><Crown className="h-5 w-5 text-gold" />Budgetree HR - {PLANS.find((x) => x.id === sub.plan)!.name}</div>
+          <div className="mt-1 text-xs text-body">{sub.seats} employees · {sub.cycle === 'yearly' ? 'Billed yearly' : 'Billed monthly'} · Renews {sub.renews}</div>
+          <Progress className="mt-4" value={(s.people.filter((p) => p.status !== 'Inactive').length / sub.seats) * 100} tone="brand" />
+          <div className="mt-2 text-xs font-medium text-body">{s.people.filter((p) => p.status !== 'Inactive').length} of {sub.seats} employee seats used · {sub.addons.length} add-ons · ₹{monthly(sub).total.toLocaleString('en-IN')} / month</div>
+          <div className="mt-4"><Link href={location.pathname.startsWith('/mgmt') ? '/mgmt/subscription' : '/hr/subscription'}><Button size="sm" icon={Crown}>{location.pathname.startsWith('/mgmt') ? 'Manage plan and add-ons' : 'See plan and add-ons'}</Button></Link></div>
         </Card>
       </div>
 
