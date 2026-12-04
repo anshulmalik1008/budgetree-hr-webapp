@@ -1,7 +1,7 @@
 'use client';
 import { Glyph, Tile, MoodIcon, IconPick } from '@/components/glyph';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { celebrate } from '@/lib/celebrate';
 import { Bell, Award, Coins, Gift, Footprints, Link2, ChevronRight, Heart, MessageCircle, Sparkles, Clock, PartyPopper } from 'lucide-react';
@@ -10,11 +10,11 @@ import { Avatar, cn } from '@/components/ui';
 import { ACard, SectionTitle, useMe } from '@/components/app-ui';
 import { useEngage } from '@/lib/engage';
 import { useApp } from '@/lib/store';
-import { MiniFeed } from '@/components/app-feed';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { PunchFlow } from '@/components/punch';
 import { useAttendanceState } from '@/components/app-shell';
-import { LogIn, LogOut, MapPin, CalendarDays, Wallet, Receipt, FileText } from 'lucide-react';
+import { LogIn, LogOut, MapPin, CalendarDays, Wallet, Receipt, LifeBuoy, Plug } from 'lucide-react';
+import { InfiniteFeed } from '@/components/engage/feed';
+import { shiftWindow } from '@/lib/geo';
 
 const MOODS = ['😣', '😕', '😐', '😊', '😍'];
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -58,39 +58,92 @@ export default function AppHome() {
       </ACard>
     ),
   };
-  const feed = e.feed.filter((f) => !f.status || f.status === 'Live').slice(0, 6);
+  const { start, end } = shiftWindow(me.shift);
+  const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+  const inM = st.today?.in ? toMin(st.today.in.t) : 0; const outM = st.today?.out ? toMin(st.today.out.t) : nowM;
+  const worked = st.today?.in ? Math.max(0, outM - inM) : 0; const pct = Math.min(100, Math.round((worked / (end - start)) * 100));
+  const hh = (m: number) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+  const ACT = [
+    { l: 'Apply leave', h: '/app/time?tab=Leave', i: CalendarDays, c: 'bg-brand-50 text-brand-700', f: '/app/time' },
+    { l: 'Payslip', h: '/app/wallet', i: Wallet, c: 'bg-gold-soft text-gold', f: '/app/wallet' },
+    { l: 'Claim', h: '/app/wallet?claim=1', i: Receipt, c: 'bg-sky-50 text-sky-700', f: '/app/wallet' },
+    { l: 'Recognize', h: '/app/recognize', i: Award, c: 'bg-brand-50 text-brand-700', f: '/app/recognize' },
+    { l: 'Rewards', h: '/app/shop', i: Gift, c: 'bg-rose-50 text-rose-600', f: '/app/shop' },
+    { l: 'Holidays', h: '/app/time?tab=Holidays', i: PartyPopper, c: 'bg-gold-soft text-gold', f: '/app/time' },
+    { l: 'Help desk', h: '/app/helpdesk', i: LifeBuoy, c: 'bg-slate-100 text-slate-700', f: '/app/helpdesk' },
+    { l: 'My apps', h: '/app/integrations', i: Plug, c: 'bg-sky-50 text-sky-700', f: '/app/integrations' },
+  ].filter((a) => e.featEmp[a.f] !== false);
+  const unread = !readAll;
   return (
-    <div className="px-4 pt-3">
-      <div className="mb-4 flex items-center gap-3 px-1">
-        <Link href="/app/profile"><Avatar name={me.name} size={46} className="ring-2 ring-brand-100" /></Link>
-        <div className="flex-1"><div className="text-xs font-semibold text-muted">{greet()}</div><div className="text-[22px] font-semibold leading-tight tracking-tight text-ink">{first}</div></div>
-        <ThemeToggle className="!h-11 !w-11 !rounded-xl" />
-        <Link href="/app/copilot" aria-label="Copilot" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white"><Sparkles className="h-5 w-5 text-brand-700" /></Link>
-        <Link href="/app/notifications" aria-label="Notifications" className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white"><Bell className="h-5 w-5" />{!readAll && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-coral" />}</Link>
+    <div>
+      <div className="hero-dark relative overflow-hidden px-5 pb-24 pt-4 text-white">
+        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/[.04]" /><div className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-brand-500/10" />
+        <div className="relative flex items-center gap-3">
+          <Link href="/app/profile" aria-label="Profile"><Avatar name={me.name} size={44} className="ring-2 ring-white/25" /></Link>
+          <div className="min-w-0 flex-1"><div className="text-xs text-white/60">{greet()}</div><div className="truncate text-[20px] font-bold leading-tight tracking-tight">{first}</div></div>
+          <Link href="/app/copilot" aria-label="Copilot" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 transition active:scale-95"><Sparkles className="h-[18px] w-[18px]" /></Link>
+          <Link href="/app/notifications" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 transition active:scale-95"><Bell className="h-[18px] w-[18px]" />{unread && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gold ring-2 ring-[#0d3b2e]" />}</Link>
+        </div>
+        <div className="relative mt-5 flex items-end justify-between">
+          <div><div className="text-[11px] font-semibold uppercase tracking-wider text-white/50">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</div><div className="mt-0.5 font-mono text-[30px] font-bold leading-none tracking-tight"><Clock2 /></div></div>
+          <div className="text-right text-[11px] text-white/60"><div>Shift</div><div className="text-[13px] font-semibold text-white">{me.shift.replace(/^[A-Za-z]+\s*/, '')}</div></div>
+        </div>
       </div>
-      {bday && (
-        <motion.button onClick={() => celebrate()} initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative mb-4 w-full overflow-hidden rounded-2xl hero-dark p-5 text-left text-white">
-          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute right-4 top-4 text-gold"><Glyph e="🎂" className="h-10 w-10" /></motion.span>
-          <div className="text-xs font-bold uppercase tracking-widest text-white/80">Today is your day</div><div className="mt-1 text-[22px] font-semibold">Happy birthday, {first}!</div><div className="text-xs text-white/85">The team sent you 1,000 points. Tap to celebrate</div>
-        </motion.button>
-      )}
-      {e.featEmp['/app/time'] !== false && <ACard className="mb-4 !p-0 overflow-hidden">
-        <div className="flex items-center gap-3 p-4">
-          {st.today?.in?.photo ? <img src={st.today.in.photo} alt="Punch-in selfie" className="h-12 w-12 rounded-xl object-cover ring-2 ring-brand-100" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-soft text-brand-700"><Clock className="h-5 w-5" /></span>}
-          <div className="min-w-0 flex-1"><div className="text-[15px] font-semibold text-ink">{st.today?.out ? 'Day complete' : st.today?.in ? `Working since ${st.today.in.t}` : st.onLeave ? 'You are on leave today' : st.holiday ? `Holiday · ${st.holiday[2]}` : 'Not punched in yet'}</div>
-            <div className="flex items-center gap-1 truncate text-xs text-muted"><MapPin className="h-3 w-3 shrink-0" />{st.today?.in ? `${st.today.in.place} · ${st.today.in.dist} m from office` : `${me.shift}`}</div></div>
+
+      <div className="relative -mt-16 space-y-4 px-4">
+        {e.featEmp['/app/time'] !== false && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="overflow-hidden rounded-3xl border border-line bg-white shadow-pop">
+            <div className="flex items-center gap-3.5 p-4">
+              <div className="relative h-14 w-14 shrink-0">
+                <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90"><circle cx="28" cy="28" r="25" fill="none" strokeWidth="4" className="stroke-soft" /><motion.circle cx="28" cy="28" r="25" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-brand-600" strokeDasharray={157} initial={{ strokeDashoffset: 157 }} animate={{ strokeDashoffset: 157 - (157 * pct) / 100 }} transition={{ duration: 0.9 }} /></svg>
+                {st.today?.in?.photo ? <img src={st.today.in.photo} alt="Your punch-in selfie" className="absolute inset-[6px] h-11 w-11 rounded-full object-cover" /> : <span className="absolute inset-[6px] flex items-center justify-center rounded-full bg-soft text-brand-700"><Clock className="h-5 w-5" /></span>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[15px] font-semibold text-ink">{st.today?.out ? 'Day complete' : st.today?.in ? `Working · ${hh(worked)}` : st.onLeave ? 'On leave today' : st.holiday ? `Holiday · ${st.holiday[2]}` : 'Not punched in yet'}</div>
+                <div className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted"><MapPin className="h-3 w-3 shrink-0" />{st.today?.in ? st.today.in.place : 'Selfie + GPS at the office'}</div>
+              </div>
+              {st.today?.in && <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-semibold', st.today.out ? 'bg-soft text-body' : 'bg-brand-50 text-brand-700')}>{st.today.out ? 'Done' : 'In office'}</span>}
+            </div>
+            <div className="grid grid-cols-3 divide-x divide-line border-t border-line text-center">
+              {[['In', st.today?.in?.t || '--:--'], ['Out', st.today?.out?.t || '--:--'], ['Hours', st.today?.in ? hh(worked) : '--']].map(([l, v]) => <div key={l} className="py-2.5"><div className="text-[11px] text-muted">{l}</div><div className="text-[13px] font-semibold text-ink">{v}</div></div>)}
+            </div>
+            {!st.today?.out && !st.onLeave && <div className="p-3 pt-0"><button onClick={() => setPf(st.today?.in ? 'out' : 'in')} className={cn('flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold transition active:scale-[.98]', st.today?.in ? 'border border-line bg-white text-ink' : 'bg-brand-700 text-white shadow-[0_8px_20px_-8px_rgba(15,90,68,.6)]')}>{st.today?.in ? <><LogOut className="h-[18px] w-[18px]" />Punch out</> : <><LogIn className="h-[18px] w-[18px]" />Punch in</>}</button></div>}
+          </motion.div>
+        )}
+
+        <div className="grid grid-cols-3 gap-2.5">
+          {[[CalendarDays, 'Leave left', '21.5 days', '/app/time?tab=Leave'], [Coins, 'My points', (e.points[me.name] || 0).toLocaleString('en-IN'), '/app/shop'], [Wallet, 'Next payday', 'In 27 days', '/app/wallet']].map(([I, l, v, h]: any, i) => (
+            <Link key={l} href={h}><motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04 }} className="h-full rounded-2xl border border-line bg-white p-3"><I className={cn('h-4 w-4', i === 1 ? 'text-gold' : 'text-brand-700')} /><div className={cn('mt-2 truncate text-[15px] font-bold', i === 1 ? 'text-gold-grad' : 'text-ink')}>{v}</div><div className="text-[11px] text-muted">{l}</div></motion.div></Link>))}
         </div>
-        <div className="grid grid-cols-2 border-t border-line text-center text-xs">
-          <div className="border-r border-line p-2.5"><div className="text-muted">In</div><b className="text-ink">{st.today?.in?.t || '--:--'}</b></div>
-          <div className="p-2.5"><div className="text-muted">Out</div><b className="text-ink">{st.today?.out?.t || '--:--'}</b></div>
+
+        <div className="rounded-3xl border border-line bg-white p-3">
+          <div className="grid grid-cols-4 gap-y-3">{ACT.map((a, i) => (
+            <Link key={a.l} href={a.h}><motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.08 + i * 0.025 }} whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-1.5">
+              <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl', a.c)}><a.i className="h-[22px] w-[22px]" /></span>
+              <span className="text-center text-[11px] font-semibold leading-tight text-ink">{a.l}</span>
+            </motion.div></Link>))}</div>
         </div>
-        {!st.today?.out && !st.onLeave && <button onClick={() => setPf(st.today?.in ? 'out' : 'in')} className={cn('flex w-full items-center justify-center gap-2 py-3 text-[14px] font-semibold', st.today?.in ? 'bg-soft text-ink' : 'bg-brand-700 text-white')}>{st.today?.in ? <><LogOut className="h-4 w-4" />Punch out</> : <><LogIn className="h-4 w-4" />Punch in</>}</button>}
-      </ACard>}
-      <div className="mb-4 grid grid-cols-4 gap-2">{[[CalendarDays, 'Leave', '/app/time?tab=Leave'], [Wallet, 'Payslip', '/app/wallet'], [Receipt, 'Claims', '/app/helpdesk'], [FileText, 'Policies', '/app/policies']].map(([I, l, h]: any) => <Link key={l} href={h} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-white py-3 text-[11.5px] font-semibold text-ink"><I className="h-5 w-5 text-brand-700" />{l}</Link>)}</div>
-      <div className="space-y-3">{e.settings.home.filter((w) => e.settings.homeOn[w] && e.featEmp[({ Recognize: '/app/recognize', Challenge: '/app/challenges', Celebrations: '/app/celebrations', 'Quick links': '/app/links', 'Budget & points': '/app/shop' } as Record<string, string>)[w] || ''] !== false).map((w, i) => <motion.div key={w} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>{W[w]}</motion.div>)}</div>
-      {e.featEmp['/app/feed'] !== false && <><SectionTitle action={<Link href="/app/feed" className="text-xs font-bold text-brand-600">See all</Link>}>Company feed</SectionTitle>
-      <div className="space-y-3">{feed.map((f) => <MiniFeed key={f.id} id={f.id} me={me.name} />)}</div></>}
+
+        {bday && (
+          <motion.button onClick={() => celebrate()} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex w-full items-center gap-3 rounded-2xl border border-gold/30 bg-gold-soft p-4 text-left">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-gold"><Glyph e="🎂" className="h-6 w-6" /></span>
+            <div className="flex-1"><div className="text-[14px] font-semibold text-ink">Happy birthday, {first}!</div><div className="text-xs text-body">The team sent you 1,000 points. Tap to celebrate</div></div>
+          </motion.button>
+        )}
+
+        <div className="space-y-3">{e.settings.home.filter((w) => w !== 'Recognize' && e.settings.homeOn[w] && e.featEmp[({ Challenge: '/app/challenges', Celebrations: '/app/celebrations', 'Quick links': '/app/links', 'Budget & points': '/app/shop' } as Record<string, string>)[w] || ''] !== false).map((w, i) => <motion.div key={w} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.04 }}>{W[w]}</motion.div>)}</div>
+
+        {e.featEmp['/app/feed'] !== false && (
+          <section className="pb-4 pt-2">
+            <div className="mb-3 flex items-end justify-between"><div><div className="text-[17px] font-bold text-ink">Recognition feed</div><div className="text-xs text-muted">Wins from across the company</div></div>{e.featEmp['/app/recognize'] !== false && <Link href="/app/recognize" className="flex items-center gap-1.5 rounded-xl bg-brand-700 px-3 py-2 text-xs font-semibold text-white"><Award className="h-3.5 w-3.5" />Recognize</Link>}</div>
+            <InfiniteFeed me={me.name} step={4} />
+          </section>
+        )}
+      </div>
       {pf && <PunchFlow empId={me.id} name={me.name} mode={pf} onClose={() => setPf(null)} onDone={(p) => { setPf(null); toast.success(`Punched ${pf} at ${p.t}`); }} />}
     </div>
   );
 }
+
+function toMin(t: string) { const m = t.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i); if (!m) return 0; let h = +m[1] % 12; if ((m[3] || '').toLowerCase() === 'pm') h += 12; if (!m[3] && +m[1] === 12) h = 12; return h * 60 + +m[2]; }
+function Clock2() { const [t, setT] = useState(''); useEffect(() => { const f = () => setT(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })); f(); const i = setInterval(f, 15000); return () => clearInterval(i); }, []); return <>{t}</>; }

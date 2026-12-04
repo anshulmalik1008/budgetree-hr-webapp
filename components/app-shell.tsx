@@ -16,7 +16,7 @@ import { useApp } from '@/lib/store';
 import { cn, Avatar } from './ui';
 import { useEngage } from '@/lib/engage';
 import { blocked } from '@/lib/features';
-import { todayKey, shiftWindow, fmtDist } from '@/lib/geo';
+import { todayKey, shiftWindow, fmtDist, sitesFor } from '@/lib/geo';
 import { HOLIDAYS } from '@/lib/data';
 import { celebrate } from '@/lib/celebrate';
 
@@ -146,11 +146,11 @@ function Gate({ me, onPunch }: { me: any; onPunch: () => void }) {
           <div className="mt-1 text-[13px] text-body">The app opens after you punch in with a selfie from inside the office.</div>
           <div className="mt-4 grid grid-cols-2 gap-2 text-left text-xs">
             <div className="rounded-xl bg-soft p-3"><div className="flex items-center gap-1 text-muted"><Clock className="h-3.5 w-3.5" />Shift</div><b className="text-ink">{hh(st.start)} - {hh(st.end)}</b></div>
-            <div className="rounded-xl bg-soft p-3"><div className="flex items-center gap-1 text-muted"><MapPin className="h-3.5 w-3.5" />Office</div><b className="block truncate text-ink">{e.geo.name}</b></div>
+            <div className="rounded-xl bg-soft p-3"><div className="flex items-center gap-1 text-muted"><MapPin className="h-3.5 w-3.5" />Office</div><b className="block truncate text-ink">{sitesFor(me, e.geoSites)[0]?.name || 'Not set'}</b></div>
           </div>
           {late && <div className="mt-3 rounded-xl bg-gold-soft px-3 py-2 text-xs font-semibold text-gold">You are past the 15-minute grace time. This punch will be marked late.</div>}
           <ABtn className="mt-5 w-full" icon={ScanFace} onClick={onPunch}>Punch in now</ABtn>
-          <div className="mt-2 text-[11px] text-muted">Needs camera and location · within {fmtDist(e.geo.radius)} of the office</div>
+          <div className="mt-2 text-[11px] text-muted">Needs camera and location · within {fmtDist(sitesFor(me, e.geoSites)[0]?.radius || 0)} of the office</div>
         </motion.div>
         <button onClick={() => { setErr(''); setLeave(true); }} disabled={st.pendingLeave} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left disabled:opacity-70">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-soft text-body"><CalendarX2 className="h-5 w-5" /></span>

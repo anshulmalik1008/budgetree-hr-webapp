@@ -1,6 +1,6 @@
 'use client';
 import { Glyph, Tile, MoodIcon, IconPick } from '@/components/glyph';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { celebrate } from '@/lib/celebrate';
 import { Award, Heart, MessageCircle, Send, Image as ImageIcon, BarChart2, PenLine, Sparkles, Wand2, Flag, Trash2, Plus, X, Lightbulb } from 'lucide-react';
@@ -198,3 +198,31 @@ export function MoodCheck({ me }: { me: string }) {
 }
 
 export function NewPollButton() { return <Plus />; }
+
+/** Feed that keeps loading older recognitions as you scroll (used on the HR dashboard and in the app). */
+export function InfiniteFeed({ me, admin, filter = 'All', step = 5 }: { me: string; admin?: boolean; filter?: string; step?: number }) {
+  const e = useEngage();
+  const [n, setN] = useState(step); const [loading, setLoading] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const list = e.feed.filter((f) => f.status !== 'Rejected' && f.status !== 'Revoked' && (filter === 'All' || (filter === 'Recognitions' ? f.kind === 'recognition' : filter === 'Posts' ? ['post', 'media'].includes(f.kind) : filter === 'Polls' ? f.kind === 'poll' : true)));
+  const more = n < list.length || e.feedArchive.length > 0;
+  useEffect(() => {
+    const el = end.current; if (!el) return;
+    const io = new IntersectionObserver((ents) => {
+      if (!ents[0].isIntersecting || loading) return;
+      if (n < list.length) { setN((x) => x + step); return; }
+      if (!e.feedArchive.length) return;
+      setLoading(true);
+      setTimeout(() => { const st = useEngage.getState(); st.set({ feed: [...st.feed, ...st.feedArchive.slice(0, step)], feedArchive: st.feedArchive.slice(step) }); setN((x) => x + step); setLoading(false); }, 500);
+    }, { rootMargin: '300px' });
+    io.observe(el); return () => io.disconnect();
+  }, [n, list.length, e.feedArchive.length, loading, step]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="space-y-4">
+      {list.slice(0, n).map((f) => <FeedCard key={f.id} f={f} me={me} admin={admin} />)}
+      <div ref={end} />
+      {more ? <div className="space-y-3">{[0, 1].map((k) => <div key={k} className="animate-pulse rounded-3xl border border-line/80 bg-white p-5"><div className="flex gap-3"><div className="h-10 w-10 rounded-full bg-soft" /><div className="flex-1 space-y-2"><div className="h-3 w-1/2 rounded bg-soft" /><div className="h-3 w-1/4 rounded bg-soft" /></div></div><div className="mt-4 h-20 rounded-2xl bg-soft" /></div>)}</div>
+        : <div className="py-6 text-center text-xs text-muted">You have reached the beginning of the feed</div>}
+    </div>
+  );
+}

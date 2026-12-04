@@ -57,3 +57,18 @@ Every action that needs money opens the Budgetree payment screen (review > proce
 - Reset everything from the profile menu (top right) > Reset demo data.
 - Press Ctrl/Cmd + K to search pages, employees and quick actions.
 - Downloads (reports, payslips, statements, invoices) export as CSV / text files.
+
+## New in version 1.2
+
+- **HR dashboard is the one-stop page.** Quick actions for daily work, approve or reject requests right on the dashboard, live selfie + GPS punches, and the recognition feed at the bottom that keeps loading older posts as you scroll. All separate pages are still there.
+- **Recognition feed in the employee app.** Home shows the feed below the widgets and loads more as you scroll.
+- **Geofence** (`/hr/geofence`, `/mgmt/geofence`). Add any number of office sites with address search, "Use my current location", latitude and longitude, radius (50 m to 2 km) and a map preview. Each site can cover everyone, chosen departments or specific people. Employees can punch in only inside their own sites. Testing mode allows punches from anywhere and should be off before go-live.
+  - Management sets the HR team's own geofence and decides what HR may do: edit sites, add or delete sites, use testing mode.
+- **Integrations** (`/hr/integrations`, `/mgmt/integrations`, `/app/integrations`). 28 ready connectors (Keka, Darwinbox, Zoho People, eSSL and Matrix devices, Slack, Teams, WhatsApp, Google Workspace, Entra ID, Okta, Tally, Zoho Books, RazorpayX, ICICI, SiriPay payouts, Google and Outlook calendars, Google Fit, Apple Health, Strava, Fitbit, Redemption Portal, Naukri, LinkedIn, Google Drive, Leegality). Three-step connect flow with validation, sync settings, manual sync, webhooks with signing secrets, API keys and a custom connector request form.
+  - Management controls whether HR can connect apps, whether finance and banking apps need management approval, and whether employees can link personal apps.
+  - Employees link their own fitness, calendar, chat and storage apps from "My apps".
+- **Employee app redesign.** New home with a live clock, attendance card with progress ring, quick stats, an 8-action grid and the feed; new "Everything" menu with search.
+
+## Android app
+
+`android/` holds the native Android project (no Gradle needed). Build the web app with `npm run build:mobile`, then run `android/build-apk.sh`. Keep the signing keystore out of this repository.

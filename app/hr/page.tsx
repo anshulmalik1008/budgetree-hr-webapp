@@ -9,11 +9,13 @@ import { useApp } from '@/lib/store';
 import { useEngage } from '@/lib/engage';
 import { usePendingCount } from '@/components/shell';
 import { inr, payrollRow, PUNCHES } from '@/lib/data';
+import { QuickActions, InlineApprovals, LivePunches, DashboardFeed } from '@/components/engage/hr-hub';
+import { useSession, ADMIN_ACCOUNTS } from '@/lib/session';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
 export default function HRHome() {
-  const s = useApp(); const e = useEngage(); const pending = usePendingCount();
+  const s = useApp(); const e = useEngage(); const pending = usePendingCount(); const me = ADMIN_ACCOUNTS[useSession((x) => x.email) || '']?.name || 'Anshul Malik';
   const [now, setNow] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(i); }, []);
   const active = s.people.filter((p) => p.status !== 'Inactive');
@@ -55,6 +57,13 @@ export default function HRHome() {
         <Stat i={3} label="Mood today" num={moodAvg} decimals={1} suffix=" / 5" sub={`${moods.length} check-ins · eNPS 52`} icon={Smile} tone="vio" />
       </div>
 
+      <QuickActions />
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <InlineApprovals />
+        <LivePunches />
+      </div>
+
       <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
         <Card title="Needs your attention" sub="Sorted by urgency">
           <div className="space-y-2">
@@ -86,12 +95,12 @@ export default function HRHome() {
             <div><div className="mb-1 flex justify-between text-xs"><span className="flex items-center gap-1.5"><Heart className="h-3.5 w-3.5 text-rose-500" />Budget used</span><b>{Math.round((e.deptBudgets.reduce((a, d) => a + d.used, 0) / e.deptBudgets.reduce((a, d) => a + d.allocated, 0)) * 100)}%</b></div><Progress value={(e.deptBudgets.reduce((a, d) => a + d.used, 0) / e.deptBudgets.reduce((a, d) => a + d.allocated, 0)) * 100} tone="amber" /></div>
             <div><div className="mb-1 flex justify-between text-xs"><span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-sky-600" />Survey response</span><b>89%</b></div><Progress value={89} /></div>
             <div className="flex -space-x-2 pt-1">{e.feed.filter((f) => f.kind === 'recognition').flatMap((f) => f.to || []).slice(0, 6).map((n, i) => <Avatar key={n + i} name={n} size={30} className="ring-2 ring-white" />)}</div>
-            <Link href="/hr/recognition" className="flex items-center gap-1 text-xs font-bold text-brand-700">Open recognition feed <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="#feed" className="flex items-center gap-1 text-xs font-bold text-brand-700">Jump to recognition feed <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
         </Card>
       </div>
       {s.people.some((p) => p.verify === 'Failed') && <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-4 text-[13px] text-amber-800 ring-1 ring-amber-100"><AlertTriangle className="h-5 w-5" />Staff verification failed for {s.people.filter((p) => p.verify === 'Failed').map((p) => p.name).join(', ')}. <Link href="/hr/team?tab=Staff Verification" className="ml-auto font-bold underline">Fix now</Link></div>}
-      <Badge tone="neu" className="hidden">.</Badge>
+      <DashboardFeed me={me} />
     </div>
   );
 }

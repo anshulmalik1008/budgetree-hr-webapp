@@ -7,15 +7,20 @@ import { toast } from 'sonner';
 import { cn } from './ui';
 import { ABtn } from './app-ui';
 import { useEngage, Punch, notifyHR } from '@/lib/engage';
-import { distance, fmtDist, getPosition, todayKey, nowTime } from '@/lib/geo';
+import { fmtDist, getPosition, todayKey, nowTime, sitesFor, nearest } from '@/lib/geo';
+import { useApp } from '@/lib/store';
 import { audit } from '@/lib/audit';
 
-type Loc = { lat: number; lng: number; acc: number; dist: number };
+type Loc = { lat: number; lng: number; acc: number; dist: number; site: string; radius: number };
 const STEPS = ['Location', 'Selfie', 'Confirm'];
 
 /** Full-screen punch flow: GPS geofence check, live selfie from the front camera, then confirmation. */
 export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: string; name: string; mode: 'in' | 'out'; onClose?: () => void; onDone: (p: Punch) => void }) {
-  const geo = useEngage((e) => e.geo);
+  const testing = useEngage((e) => e.geo.anywhere); const allSites = useEngage((e) => e.geoSites);
+  const person = useApp((s) => s.people.find((p) => p.id === empId));
+  const sites = sitesFor(person, allSites);
+  const noSite = sites.length === 0;
+  const geo = { name: sites[0]?.name || 'your office', radius: sites[0]?.radius || 0 }; void geo;
   const [step, setStep] = useState(0);
   const [loc, setLoc] = useState<Loc | null>(null);
   const [locErr, setLocErr] = useState<string>('');
@@ -23,18 +28,18 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
   const [photo, setPhoto] = useState('');
   const [camErr, setCamErr] = useState('');
   const video = useRef<HTMLVideoElement | null>(null); const stream = useRef<MediaStream | null>(null); const fileIn = useRef<HTMLInputElement>(null);
-  const inside = !!loc && (geo.anywhere || loc.dist <= geo.radius);
+  const inside = !!loc && (testing || noSite || loc.dist <= loc.radius);
 
   const locate = useCallback(async () => {
     setBusy(true); setLocErr(''); setLoc(null);
     try {
       const p = await getPosition();
       const l = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
-      setLoc({ ...l, dist: distance(l, geo) });
+      const n = nearest(l, sites); setLoc({ ...l, dist: n ? n.dist : 0, site: n ? n.site.name : 'No office set', radius: n ? n.site.radius : 0 });
     } catch (e: any) {
       setLocErr(e?.code === 1 ? 'Location permission is off. Allow location for Budgetree HR in your phone settings, then try again.' : e?.code === 3 ? 'Could not get a GPS fix in time. Move near a window and try again.' : e?.message === 'unsupported' ? 'This device does not support location.' : 'Location is unavailable. Turn on GPS and try again.');
     } finally { setBusy(false); }
-  }, [geo]);
+  }, [allSites, person?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { locate(); }, [locate]);
 
   const stopCam = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; };
@@ -63,7 +68,7 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
   };
   const confirm = () => {
     if (!loc || !photo) return;
-    const p: Punch = { t: nowTime(), photo, lat: +loc.lat.toFixed(6), lng: +loc.lng.toFixed(6), dist: loc.dist, acc: loc.acc, place: inside ? geo.name : `${fmtDist(loc.dist)} from ${geo.name}` };
+    const p: Punch = { t: nowTime(), photo, lat: +loc.lat.toFixed(6), lng: +loc.lng.toFixed(6), dist: loc.dist, acc: loc.acc, place: inside ? loc.site : `${fmtDist(loc.dist)} from ${loc.site}` };
     const st = useEngage.getState(); const day = todayKey();
     const mine = st.punches[empId] || {};
     st.set({ punches: { ...st.punches, [empId]: { ...mine, [day]: { ...(mine[day] || {}), [mode]: p } } } });
@@ -92,7 +97,7 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
                   </span>
                 </div>
                 <div className="mt-3 text-[16px] font-bold text-ink">{busy ? 'Checking your location…' : locErr ? 'Location needed' : inside ? 'You are at the office' : 'You are outside office premises'}</div>
-                <div className="mt-1 text-[13px] text-body">{busy || (!loc && !locErr) ? 'Using GPS to confirm you are inside the office geofence' : locErr || (inside ? `${geo.name} · ${fmtDist(loc!.dist)} from the office point${geo.anywhere ? ' (testing mode)' : ''}` : `You are ${fmtDist(loc!.dist)} away from ${geo.name}. Attendance can only be marked within ${geo.radius} m.`)}</div>
+                <div className="mt-1 text-[13px] text-body">{busy || (!loc && !locErr) ? 'Using GPS to confirm you are inside the office geofence' : locErr || (inside ? `${loc!.site} · ${fmtDist(loc!.dist)} from the office point${testing ? ' (testing mode)' : noSite ? ' (no office set yet)' : ''}` : `You are ${fmtDist(loc!.dist)} away from ${loc!.site}. Attendance can only be marked within ${loc!.radius} m.`)}</div>
                 {loc && <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-[11px] text-muted"><MapPin className="h-3 w-3" />{loc.lat.toFixed(5)}, {loc.lng.toFixed(5)} · ±{loc.acc} m</div>}
               </div>
               {!busy && (inside ? <ABtn className="w-full" icon={Camera} onClick={() => setStep(1)}>Continue to selfie</ABtn> : <ABtn kind="light" className="w-full" icon={RefreshCw} onClick={locate}>Check location again</ABtn>)}
@@ -120,7 +125,7 @@ export function PunchFlow({ empId, name, mode, onClose, onDone }: { empId: strin
               <div className="rounded-2xl border border-line bg-white p-5">
                 <div className="flex items-center gap-4"><img src={photo} alt="Selfie" className="h-20 w-20 rounded-2xl object-cover ring-2 ring-brand-500" /><div><div className="text-[13px] text-muted">Punch {mode} for</div><div className="text-[17px] font-bold text-ink">{name}</div><div className="font-mono text-2xl font-bold text-brand-700">{nowTime()}</div></div></div>
                 <div className="mt-4 space-y-2 text-[13px]">
-                  <div className="flex items-center gap-2 text-body"><MapPin className="h-4 w-4 text-brand-600" />{inside ? geo.name : `${fmtDist(loc.dist)} from ${geo.name}`} · ±{loc.acc} m</div>
+                  <div className="flex items-center gap-2 text-body"><MapPin className="h-4 w-4 text-brand-600" />{inside ? loc.site : `${fmtDist(loc.dist)} from ${loc.site}`} · ±{loc.acc} m</div>
                   <div className="flex items-center gap-2 text-body"><ShieldCheck className="h-4 w-4 text-brand-600" />Selfie and location will be shared with HR</div>
                 </div>
               </div>

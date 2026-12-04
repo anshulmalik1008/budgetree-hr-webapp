@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { audit } from './audit';
+import { SEED_SITES } from './geo';
 import { hrSelfApproval, HR_SELF_MSG } from './hrteam';
 import { toast } from 'sonner';
 import { useApp } from './store';
@@ -37,6 +38,27 @@ const AWARDS: Award[] = [
   { id: 'aw5', name: 'Star of the month', emoji: '🌟', points: 1000, approval: true, active: true },
   { id: 'aw6', name: 'Long service - 5 years', emoji: '🏅', points: 2500, approval: true, active: true },
 ];
+
+const ARCH_PEOPLE = ['Kabir Sethi', 'Nisha Kapoor', 'Arjun Mehta', 'Riya Sen', 'Aman Verma', 'Meera Iyer', 'Sara Khan', 'Dev Sharma', 'Pooja Nair', 'Ishita Rao', 'Rohan Gupta', 'Anshul Malik'];
+const ARCH_TEXT: [string, string, string][] = [
+  ['Thank you', 'Be transparent', 'Stayed back to fix the client report before the board call. Thank you!'],
+  ['Team player', 'Win together', 'Covered three support shifts this week without being asked.'],
+  ['Customer hero', 'Customer first', 'Turned an angry escalation into a renewal. The client called to say thanks.'],
+  ['Innovator', 'Move fast', 'Automated the monthly GST reconciliation. Saves us two days every month.'],
+  ['Thank you', 'Own it', 'Owned the office move end to end. Not a single laptop lost.'],
+  ['Team player', 'Win together', 'Mentored both interns through their first production release.'],
+  ['Customer hero', 'Customer first', 'Closed 40 dealer tickets in one day during the scheme launch.'],
+  ['Innovator', 'Move fast', 'Built the gift card stock alert that stopped two stock-outs this month.'],
+  ['Thank you', 'Be transparent', 'Clear, honest update on the delayed vendor payment. Made it easy for everyone.'],
+  ['Team player', 'Own it', 'Jumped in on the Cyient order packing on a Sunday.'],
+];
+const MONTHS = ['Oct', 'Sep', 'Aug', 'Jul'];
+const FEED_ARCHIVE: FeedItem[] = Array.from({ length: 36 }, (_, i) => {
+  const [award, value, text] = ARCH_TEXT[i % ARCH_TEXT.length];
+  const by = ARCH_PEOPLE[i % ARCH_PEOPLE.length]; const to = ARCH_PEOPLE[(i * 5 + 3) % ARCH_PEOPLE.length] === by ? ARCH_PEOPLE[(i + 1) % ARCH_PEOPLE.length] : ARCH_PEOPLE[(i * 5 + 3) % ARCH_PEOPLE.length];
+  const pts = AWARDS.find((a) => a.name === award)!.points;
+  return { id: `FA-${i + 1}`, kind: 'recognition', by, to: [to], award, value, points: pts, text, time: `${String(28 - (i % 9) * 3).padStart(2, '0')} ${MONTHS[Math.floor(i / 9)]}, 0${(i % 8) + 1}:30 pm`, likes: ARCH_PEOPLE.filter((_, k) => (k + i) % 4 === 0 && ARCH_PEOPLE[k] !== by), comments: [], status: 'Live' };
+});
 const CATALOG: Item[] = [
   { id: 'c1', name: 'Amazon Pay gift card ₹500', cat: 'Gift cards', pts: 500, emoji: '🛍️', grad: 'from-amber-400 to-amber-500', enabled: true },
   { id: 'c2', name: 'Flipkart gift card ₹1,000', cat: 'Gift cards', pts: 1000, emoji: '📦', grad: 'from-sky-500 to-slate-600', enabled: true },
@@ -62,6 +84,7 @@ const initial = () => ({
   ],
   awards: AWARDS,
   coreValues: ['Customer first', 'Own it', 'Move fast', 'Be transparent', 'Win together'],
+  feedArchive: FEED_ARCHIVE,
   feed: [
     { id: 'F-1', kind: 'recognition', by: 'Anshul Malik', to: ['Kabir Sethi'], award: 'Customer hero', value: 'Customer first', points: 250, text: 'Zero failed payouts during the Diwali rush. 18,000 transfers, all on time!', time: '30 Nov, 06:10 pm', likes: ['Riya Sen', 'Nisha Kapoor', 'Arjun Mehta'], comments: [{ by: 'Arjun Mehta', text: 'Legend', time: '30 Nov, 06:30 pm' }], status: 'Live' },
     { id: 'F-2', kind: 'poll', by: 'Riya Sen', text: 'Where should we go for the year-end team outing?', time: '29 Nov, 11:00 am', likes: ['Meera Iyer'], comments: [], poll: [{ t: 'Rishikesh rafting', votes: ['Kabir Sethi', 'Dev Sharma', 'Aman Verma'] }, { t: 'Jaipur heritage trip', votes: ['Nisha Kapoor', 'Sara Khan'] }, { t: 'Go-karting + dinner', votes: ['Arjun Mehta'] }] },
@@ -168,6 +191,23 @@ const initial = () => ({
     { at: '03 Dec, 11:30 am', by: 'Anshul Malik', role: 'HR', action: 'Rejected claim', detail: 'RC-2288 · duplicate bill' },
     { at: '02 Dec, 05:12 pm', by: 'Anshul Malik', role: 'HR', action: 'Finalized payroll', detail: 'November 2026 · 11 employees' },
   ] as { at: string; by: string; role: string; action: string; detail: string }[],
+  geoSites: SEED_SITES,
+  integ: {
+    slack: { by: 'HR', at: '12 Nov 2026', dir: 'Export', freq: 'Real time', objects: ['Recognitions', 'Celebrations'], lastSync: 'Today, 09:42 am', calls: 214 },
+    gws: { by: 'Management', at: '02 Oct 2026', dir: 'Import', freq: 'Daily', objects: ['Users', 'Groups'], lastSync: 'Today, 06:00 am', calls: 18 },
+    redemption: { by: 'Management', at: '02 Oct 2026', dir: 'Both', freq: 'Real time', objects: ['Points', 'Orders', 'Gift cards'], lastSync: 'Today, 11:05 am', calls: 96 },
+  } as Record<string, { by: string; at: string; dir: string; freq: string; objects: string[]; lastSync: string; calls: number; pending?: boolean }>,
+  myInteg: { 'BT-103': ['gfit'] } as Record<string, string[]>,
+  webhooks: [{ id: 'WH-1', url: 'https://erp.budgetree.in/hooks/hr', events: ['payroll.paid', 'employee.added'], secret: 'whsec_k3n8q2v7', on: true, last: '200 OK · Today, 10:01 am' }] as { id: string; url: string; events: string[]; secret: string; on: boolean; last: string }[],
+  apiKeys: [{ id: 'AK-1', name: 'Finance dashboard', scope: 'Read only', prefix: 'bt_live_7hq2', created: '18 Nov 2026', by: 'Management', lastUsed: 'Today' }] as { id: string; name: string; scope: string; prefix: string; created: string; by: string; lastUsed: string }[],
+  integRights: { hrCanConnect: true, financeNeedsMgmt: true, appPersonal: true },
+  integLog: [
+    { t: 'Today, 11:05 am', app: 'Budgetree Redemption Portal', msg: '14 orders synced', ok: true },
+    { t: 'Today, 09:42 am', app: 'Slack', msg: 'Posted 3 recognitions to #wins', ok: true },
+    { t: 'Today, 06:00 am', app: 'Google Workspace', msg: 'Directory sync - 2 users updated', ok: true },
+    { t: 'Yesterday, 06:00 pm', app: 'Slack', msg: 'Channel #birthdays not found, message skipped', ok: false },
+  ] as { t: string; app: string; msg: string; ok: boolean }[],
+  geoRights: { hrCanEdit: true, hrCanAdd: true, hrCanTesting: true },
   geo: { name: 'Noida HQ, Sector 62', lat: 28.6273, lng: 77.3725, radius: 200, anywhere: false },
   punches: {} as Record<string, Record<string, { in?: Punch; out?: Punch }>>,
   hrReviews: { 'Anshul Malik': { rating: 4, note: 'Strong hiring quarter; payroll closed on time.', goal: 'Cut leave approval time to under 24 hours' }, 'Riya Sen': { rating: 3, note: 'Good onboarding support. Needs to close tickets faster.', goal: 'Resolve 90% helpdesk tickets within 48 hours' } } as Record<string, { rating: number; note: string; goal: string }>,
@@ -282,4 +322,4 @@ export const useEngage = create<State>()(persist((set, get) => ({
     set({ orders: [...orders, ...s.orders], points: { ...s.points, [who]: Math.max(0, (s.points[who] || 0) - fromPts) }, cart: [] });
     return orders;
   },
-}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));
+}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), feedArchive: (pers || {}).feedArchive ?? cur.feedArchive, geoSites: (pers || {}).geoSites ?? cur.geoSites, geoRights: { ...cur.geoRights, ...((pers || {}).geoRights || {}) }, integ: (pers || {}).integ ?? cur.integ, myInteg: (pers || {}).myInteg ?? cur.myInteg, webhooks: (pers || {}).webhooks ?? cur.webhooks, apiKeys: (pers || {}).apiKeys ?? cur.apiKeys, integRights: { ...cur.integRights, ...((pers || {}).integRights || {}) }, integLog: (pers || {}).integLog ?? cur.integLog, hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));

@@ -4,3 +4,11 @@ out
 *.log
 .env*.local
 .vercel
+
+# Android signing - never commit
+*.keystore
+*.jks
+android/build/
+signing/
+*.zip
+.api-parked/

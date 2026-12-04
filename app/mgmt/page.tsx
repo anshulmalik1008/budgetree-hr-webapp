@@ -21,8 +21,8 @@ export default function MgmtHome() {
       <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[24px] hero-dark p-5 text-white sm:rounded-[28px] sm:p-7">
         <div className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-slate-400/20 blur-3xl" />
         <div className="relative flex flex-wrap items-end gap-6">
-          <div className="flex-1"><div className="text-xs font-semibold text-slate-200/80">Company pulse · December 2026</div><h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight sm:text-[30px]">{greet()}</h1><p className="mt-1 text-sm text-slate-100/75">{pend.length} decisions need you. Payroll, people and culture are on track.</p></div>
-          <Link href="/mgmt/approvals" className="flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-[#0F1412]">Review approvals<ArrowRight className="h-4 w-4" /></Link>
+          <div className="min-w-[220px] flex-1"><div className="text-xs font-semibold text-slate-200/80">Company pulse · December 2026</div><h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight sm:text-[30px]">{greet()}</h1><p className="mt-1 text-sm text-slate-100/75">{pend.length} decisions need you. Payroll, people and culture are on track.</p></div>
+          <Link href="/mgmt/approvals" className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white sm:w-auto px-4 py-2.5 text-sm font-bold text-[#0F1412]">Review approvals<ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="relative mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{[['Headcount', String(active.length), '+3 in Dec'], ['Monthly people cost', inr(cost), '+4.2% vs Oct'], ['eNPS', '52', '+6 this quarter'], ['Attrition (12 mo)', '8.3%', '-1.1 pts']].map(([a, b, c]) => <div key={a} className="min-w-0 rounded-2xl bg-white/10 p-3 ring-1 ring-white/10 sm:p-4"><div className="text-[11px] text-slate-100/70">{a}</div><div className="mt-1 text-xl font-extrabold">{b}</div><div className="text-[11px] text-emerald-300">{c}</div></div>)}</div>
       </motion.section>

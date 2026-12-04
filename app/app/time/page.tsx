@@ -9,7 +9,7 @@ import { useEngage } from '@/lib/engage';
 import { HOLIDAYS } from '@/lib/data';
 import { PunchFlow } from '@/components/punch';
 import { useAttendanceState } from '@/components/app-shell';
-import { fmtDist } from '@/lib/geo';
+import { fmtDist, sitesFor } from '@/lib/geo';
 import { LogIn, LogOut, ShieldCheck } from 'lucide-react';
 
 const BAL = [['Casual', 4.5, 8, 'bg-brand-500'], ['Sick', 6, 8, 'bg-brand-50 text-brand-700'], ['Privileged', 11, 15, 'bg-slate-400'], ['Comp off', 1, 1, 'bg-slate-600']] as const;
@@ -56,7 +56,7 @@ export default function Time() {
             <div className="hero-dark p-5 text-white">
               <div className="flex items-center justify-between text-xs text-white/65"><span>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />Selfie + GPS</span></div>
               <LiveClock />
-              <div className="mt-1 flex items-center gap-1 text-xs text-white/65"><MapPin className="h-3.5 w-3.5" />{e.geo.name} · {fmtDist(e.geo.radius)} geofence</div>
+              <div className="mt-1 flex items-center gap-1 text-xs text-white/65"><MapPin className="h-3.5 w-3.5" />{sitesFor(me, e.geoSites)[0]?.name || 'Office not set'} · {fmtDist(sitesFor(me, e.geoSites)[0]?.radius || 0)} geofence</div>
             </div>
             <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-center text-xs">
               {(['in', 'out'] as const).map((k) => <button key={k} onClick={() => st.today?.[k] && setView(st.today[k]!.photo)} className="p-3"><div className="text-muted">Punch {k}</div>{st.today?.[k] ? <div className="mt-1 flex items-center justify-center gap-1.5"><img src={st.today[k]!.photo} alt="" className="h-6 w-6 rounded-full object-cover" /><b className="text-ink">{st.today[k]!.t}</b></div> : <b className="mt-1 block text-ink">--:--</b>}</button>)}
