@@ -19,7 +19,7 @@ import { blocked } from '@/lib/features';
 import { missing } from '@/lib/plans';
 import { UpgradeWall } from './engage/subscription';
 import { todayKey, shiftWindow, fmtDist, sitesFor } from '@/lib/geo';
-import { HOLIDAYS } from '@/lib/data';
+import { HOLIDAYS, demoPerson } from '@/lib/data';
 import { celebrate } from '@/lib/celebrate';
 
 const TABS = [
@@ -64,12 +64,11 @@ function EmpLogin() {
     const p = people.find((x) => x.phone.replace(/\D/g, '').endsWith(d));
     if (d.length !== 10) e.id = 'Enter your 10-digit mobile number';
     else if (!/^[6-9]/.test(d)) e.id = 'Mobile number must start with 6, 7, 8 or 9';
-    else if (!p) e.id = 'This number is not registered with your company. Contact HR.';
-    else if (p.status === 'Inactive') e.id = 'Your account is deactivated. Contact HR.';
+    else if (p && p.status === 'Inactive') e.id = 'Your account is deactivated. Contact HR.';
     if (!resend) { if (!capIn.trim()) e.cap = 'Enter the code shown'; else if (capIn.trim().toUpperCase() !== cap) e.cap = 'Code does not match, try the new one'; }
     setErr(e); if (Object.keys(e).length) { if (e.cap) { setSeed(seed + 1); setCapIn(''); } return; }
     setBusy(true);
-    setTimeout(() => { const c = makeOtp(); setSent(c); setWho(p!.id); setOtp(''); setBusy(false); setStep(2); cd.start(30); toast.success(`OTP sent to +91 ******${d.slice(-4)}`, { description: `Demo code: ${c}`, duration: 12000 }); }, 700);
+    setTimeout(() => { let pid = p?.id; if (!p) { const np = demoPerson(d, people.map((x) => x.name)); useApp.getState().addPerson(np); pid = np.id; } const c = makeOtp(); setSent(c); setWho(pid!); setOtp(''); setBusy(false); setStep(2); cd.start(30); toast.success(`OTP sent to +91 ******${d.slice(-4)}`, { description: `Demo code: ${c}`, duration: 12000 }); }, 700);
   };
   const verify = () => {
     if (otp.length < 6) return setErr({ otp: 'Enter the 6-digit code' });
@@ -77,24 +76,25 @@ function EmpLogin() {
     const p = people.find((x) => x.id === who)!; empLogin(p.id, p.email); toast.success(`Welcome, ${p.name.split(' ')[0]}`);
   };
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-canvas">
+    <div className="flex h-full flex-col overflow-y-auto overflow-x-hidden bg-canvas">
       <div className="hero-dark relative px-6 pb-14 pt-10 text-white">
         <div className="flex items-center gap-2.5"><BrandMark size={40} className="ring-1 ring-white/15" /><div className="leading-tight"><div className="text-[20px] font-bold tracking-tight">Engage</div><div className="text-[10.5px] text-white/55">by Budgetree</div></div></div>
         <div className="mt-8 text-[28px] font-bold leading-tight tracking-tight">{step === 1 ? 'Sign in to your workplace' : 'Enter the code'}</div>
         <div className="mt-1 text-sm text-white/65">{step === 1 ? 'Use the mobile number registered with HR' : `Sent by SMS to +91 ******${id.replace(/\D/g, '').slice(-4)}`}</div>
       </div>
-      <div className="-mt-8 flex-1 rounded-t-3xl bg-canvas px-5 pt-6">
+      <div className="relative z-10 -mt-8 flex-1 rounded-t-3xl bg-canvas px-5 pt-7">
         <AnimatePresence mode="wait">
           {step === 1 ? (
             <motion.form key="m" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onSubmit={(ev) => { ev.preventDefault(); send(); }} className="space-y-5">
               <AField label="Mobile number" error={err.id}>
-                <div className="flex gap-2"><span className={cn(aInput, 'flex w-16 shrink-0 items-center justify-center font-semibold text-body')}>+91</span><input autoFocus className={aInput} inputMode="numeric" autoComplete="tel" value={id} onChange={(ev) => setId(ev.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="98114 68582" /></div>
+                <div className="flex h-12 w-full items-center overflow-hidden rounded-xl border border-line bg-white transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100"><span className="flex h-full shrink-0 items-center border-r border-line px-3.5 text-[14px] font-semibold text-body">+91</span><input autoFocus className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[15px] tracking-wide text-ink outline-none placeholder:text-muted" inputMode="numeric" autoComplete="tel" value={id} onChange={(ev) => setId(ev.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="98114 68582" /></div>
               </AField>
               <AField label="Security check" error={err.cap} hint="Not case sensitive">
-                <div className="flex items-center gap-2"><Captcha seed={seed} onChange={setCap} /><input className={cn(aInput, 'w-24 uppercase tracking-widest')} value={capIn} onChange={(ev) => setCapIn(ev.target.value.slice(0, 5))} placeholder="Code" aria-label="Captcha answer" /></div>
+                <div className="flex items-center gap-2"><Captcha seed={seed} onChange={setCap} /><input className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-center text-[14px] font-semibold uppercase tracking-[.3em] text-ink outline-none transition placeholder:tracking-normal placeholder:text-muted focus:border-brand-500 focus:ring-4 focus:ring-brand-100" value={capIn} onChange={(ev) => setCapIn(ev.target.value.slice(0, 5))} placeholder="Code" aria-label="Captcha answer" /></div>
               </AField>
               <ABtn type="submit" className="w-full" disabled={busy} icon={ArrowRight}>{busy ? 'Sending…' : 'Get OTP'}</ABtn>
-              <button type="button" onClick={() => { setId('9811468582'); setErr({}); }} className="w-full rounded-xl border border-dashed border-line p-3 text-left text-xs text-body"><b className="text-ink">Demo employee:</b> 98114 68582 (Riya Sen) · tap to fill</button>
+              <div className="rounded-xl border border-dashed border-line p-3 text-xs text-body"><b className="text-ink">Demo:</b> sign in with any 10-digit mobile number. A new number creates a new test employee. <button type="button" onClick={() => { setId('9811468582'); setErr({}); }} className="font-semibold text-brand-700">Use Riya Sen (98114 68582)</button></div>
+              <ResetDemo />
               {process.env.NEXT_PUBLIC_APP_ONLY !== '1' && <a href="/" className="block pt-2 text-center text-xs font-semibold text-muted">HR or management? Open the admin portal</a>}
             </motion.form>
           ) : (
@@ -111,6 +111,14 @@ function EmpLogin() {
       </div>
     </div>
   );
+}
+
+/** Clears all demo data in this browser or phone and starts fresh. */
+export function ResetDemo({ className }: { className?: string }) {
+  const [ask, setAsk] = useState(false);
+  const go = () => { try { ['budgetree-hr-v1', 'budgetree-engage-v1', 'budgetree-session-v1'].forEach((k) => localStorage.removeItem(k)); } catch {} useApp.getState().reset(); useEngage.getState().reset(); useSession.getState().empLogout(); toast.success('Demo data reset', { description: 'Everything is back to the starting data' }); setTimeout(() => location.reload(), 400); };
+  return ask ? <div className={cn('flex items-center gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700', className)}><span className="flex-1">Reset all demo data on this device?</span><button type="button" onClick={() => setAsk(false)} className="rounded-lg px-2.5 py-1.5 font-semibold text-body">Cancel</button><button type="button" onClick={go} className="rounded-lg bg-red-600 px-2.5 py-1.5 font-semibold text-white">Reset</button></div>
+    : <button type="button" onClick={() => setAsk(true)} className={cn('w-full text-center text-[11px] font-semibold text-muted underline-offset-2 hover:underline', className)}>Reset demo data</button>;
 }
 
 /* ---------------- Attendance gate: no access in working hours until punched in ---------------- */
@@ -136,7 +144,7 @@ function Gate({ me, onPunch }: { me: any; onPunch: () => void }) {
   const hh = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const late = new Date().getHours() * 60 + new Date().getMinutes() > st.start + 15;
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-canvas">
+    <div className="flex h-full flex-col overflow-y-auto overflow-x-hidden bg-canvas">
       <div className="hero-dark px-6 pb-16 pt-8 text-white">
         <div className="flex items-center justify-between"><div className="flex items-center gap-2"><BrandMark size={34} className="ring-1 ring-white/15" /><span className="text-[17px] font-bold tracking-tight">Engage</span></div><button onClick={() => { out(); toast('Signed out'); }} aria-label="Sign out" className="rounded-xl bg-white/10 p-2"><LogOut className="h-4 w-4" /></button></div>
         <div className="mt-7 flex items-center gap-3"><Avatar name={me.name} size={48} className="ring-2 ring-white/20" /><div><div className="text-sm text-white/65">Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}</div><div className="text-[22px] font-bold">{me.name}</div></div></div>

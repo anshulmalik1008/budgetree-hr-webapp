@@ -7,16 +7,19 @@ import { toast } from 'sonner';
 import { Card, Badge, Button, Stat, cn } from '@/components/ui';
 import { useEngage } from '@/lib/engage';
 import { useUI } from '@/lib/store';
-import { PLANS, ADDONS, Addon, Plan, PlanId, Sub, monthly, hasAddon, addonPrice, planPrice } from '@/lib/plans';
+import { PLANS, ADDONS, Addon, Plan, PlanId, Sub, monthly, hasAddon, addonPrice, planPrice, upgrade } from '@/lib/plans';
 import { audit } from '@/lib/audit';
-import { useSession } from '@/lib/session';
+import { useSession, ADMIN_ACCOUNTS } from '@/lib/session';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 /** Shown in place of a page the subscription does not include. */
 export function UpgradeWall({ need, app }: { need: { plan?: Plan; addon?: Addon }; app?: boolean }) {
-  const portal = useSession((s) => s.portal);
+  const portal = useSession((s) => s.portal); const email = useSession((s) => s.email);
   const canBuy = !app && portal === 'mgmt';
+  const ref = need.addon ? `addon:${need.addon.id}` : `plan:${need.plan!.id}`;
+  const asked = useEngage((e) => e.mgmtApprovals.some((a: any) => a.ref === ref && a.status === 'Pending'));
+  const hrName = (email && ADMIN_ACCOUNTS[email]?.name) || 'HR team';
   const title = need.addon ? need.addon.name : `${need.plan!.name} plan`;
   const points = need.addon ? need.addon.points : need.plan!.points.slice(1, 5);
   return (
@@ -33,7 +36,11 @@ export function UpgradeWall({ need, app }: { need: { plan?: Plan; addon?: Addon 
           <div className="rounded-2xl bg-soft p-3 text-[13px]"><span className="text-muted">Price </span><b className="text-ink">{need.addon ? addonPrice(need.addon) : `₹${need.plan!.yearly} / employee / month, billed yearly`}</b></div>
           {app ? <div className="text-center text-xs text-muted">Your company has not added this yet. Ask HR if you need it.</div>
             : canBuy ? <Link href={`/mgmt/subscription${need.addon ? `?addon=${need.addon.id}` : `?plan=${need.plan!.id}`}`}><Button className="w-full" icon={ArrowRight}>{need.addon ? 'Add to subscription' : `Upgrade to ${need.plan!.name}`}</Button></Link>
-            : <><Button className="w-full" icon={Sparkles} onClick={() => { useEngage.getState().addReq({ kind: 'ticket', who: 'HR team', title: `Upgrade request: ${title}`, detail: 'HR asked management to enable this' }); toast.success('Request sent to management'); }}>Ask management to enable</Button><div className="text-center text-xs text-muted">Only management can change the subscription.</div></>}
+            : <><Button className="w-full" icon={Sparkles} disabled={asked} onClick={() => {
+              const st = useEngage.getState(); const u = upgrade(st.sub as Sub, ref);
+              st.set({ mgmtApprovals: [{ id: `MA-${Date.now().toString(36).toUpperCase()}`, type: 'Upgrade request', title: `Enable ${u.name}`, by: hrName, amount: u.charge, detail: `${need.addon ? addonPrice(need.addon) : `₹${need.plan!.yearly} / employee / month`} · ${u.months === 12 ? 'billed for 12 months' : 'billed this month'}`, status: 'Pending', date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), ref } as any, ...st.mgmtApprovals] });
+              audit('Asked management for upgrade', u.name); toast.success('Request sent to management', { description: 'It is waiting in Management > Approvals' });
+            }}>{asked ? 'Requested - waiting for management' : 'Ask management to enable'}</Button><div className="text-center text-xs text-muted">Only management can change the subscription.</div></>}
         </div>
       </motion.div>
     </div>

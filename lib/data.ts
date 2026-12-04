@@ -77,6 +77,19 @@ export function payrollRow(p: Person) {
 
 export const PAYROLL_STAFF = PEOPLE.slice(0, 12);
 
+/** Demo mode: any new mobile number signs in as a freshly created employee with a random name. */
+const FIRST = ['Aarav', 'Ishaan', 'Kabir', 'Vihaan', 'Reyansh', 'Arjun', 'Dhruv', 'Ayaan', 'Ananya', 'Diya', 'Saanvi', 'Myra', 'Aadhya', 'Kiara', 'Navya', 'Tara', 'Rhea', 'Aditi', 'Nikhil', 'Pranav'];
+const LAST = ['Sharma', 'Verma', 'Gupta', 'Singh', 'Mehra', 'Bansal', 'Chopra', 'Saxena', 'Kapoor', 'Malhotra', 'Iyer', 'Nair', 'Reddy', 'Das', 'Jain', 'Agarwal'];
+const ROLES: [string, string][] = [['Sales Executive', 'Sales'], ['Software Engineer', 'Engineering'], ['Customer Support Executive', 'Support'], ['Operations Executive', 'Operations'], ['Marketing Executive', 'Marketing'], ['Accounts Executive', 'Finance'], ['Product Designer', 'Product']];
+export function demoPerson(phone10: string, taken: string[]): Person {
+  const r = (n: number) => Math.floor(Math.random() * n);
+  let name = ''; for (let i = 0; i < 20 && (!name || taken.includes(name)); i++) name = `${FIRST[r(FIRST.length)]} ${LAST[r(LAST.length)]}`;
+  const [role, dept] = ROLES[r(ROLES.length)];
+  const d = new Date(); d.setDate(d.getDate() - 30 - r(400));
+  const doj = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  return P({ id: `BT-${500 + r(9000)}`, name, role, dept, doj, phone: `+91 ${phone10.slice(0, 5)} ${phone10.slice(5)}`, ctc: 30000 + r(50) * 1000, manager: 'Anshul Malik', gender: /a$/.test(name.split(' ')[0]) ? 'Female' : 'Male', email: `${name.split(' ')[0].toLowerCase()}.${phone10.slice(-4)}@budgetree.in` });
+}
+
 export const LEAVE_REQUESTS = [
   { id: 'LR-311', who: 'Sara Khan', type: 'Casual leave', dates: '03 - 04 Dec 2026', days: 2, reason: "Sister's wedding", level: 'Level 1 of 2' },
   { id: 'LR-312', who: 'Dev Sharma', type: 'Sick leave', dates: '01 Dec 2026', days: 1, reason: 'Fever, will share prescription', level: 'Level 1 of 1' },

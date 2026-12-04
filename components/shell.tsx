@@ -204,7 +204,7 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
   const [menu, setMenu] = useState(false);
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-30 -mx-3 mb-4 flex items-center gap-2 bg-canvas/80 px-3 py-2.5 backdrop-blur-xl sm:mx-0 sm:mb-5 sm:gap-2.5 sm:px-0 sm:py-3">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-[64px] items-center gap-2 border-b border-line bg-white/95 px-3 backdrop-blur-xl sm:gap-2.5 sm:px-4 lg:left-[var(--sb)] lg:right-3 lg:top-3 lg:h-[68px] lg:rounded-[20px] lg:border lg:px-4 lg:shadow-card">
       <button onClick={onMenu} className="rounded-xl border border-line bg-white p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
       <div className="flex items-center gap-2 lg:hidden"><BrandMark size={34} /></div>
       <button onClick={() => setPalette(true)} aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-muted sm:hidden"><Search className="h-[18px] w-[18px]" /></button>
@@ -362,12 +362,12 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
         )}
       </AnimatePresence>
       <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'xl:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
-        <div className="mx-auto max-w-[1400px] px-3 sm:px-4 md:px-6 [overflow-x:clip]">
-          <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
+        <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
+        <div className="mx-auto max-w-[1400px] px-3 pt-[80px] sm:px-4 md:px-6 lg:pt-[92px] [overflow-x:clip]">
           <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : lock ? <UpgradeWall need={lock} /> : children}</main>
         </div>
       </div>
-      {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 xl:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[60px]"><RightRail portal={portal} /></div></aside>}
+      {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 xl:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[80px]"><RightRail portal={portal} /></div></aside>}
       <Palette portal={portal} />
       <Tour portal={portal} />
       {portal === 'hr' && <LiveNotifier />}

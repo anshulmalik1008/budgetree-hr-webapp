@@ -122,6 +122,14 @@ export function DashboardFeed({ me, compact }: { me: string; compact?: boolean }
   const top = useMemo(() => { const m: Record<string, number> = {}; e.feed.filter((x) => x.kind === 'recognition' && x.status !== 'Rejected').forEach((x) => (x.to || []).forEach((n) => (m[n] = (m[n] || 0) + (x.points || 0)))); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5); }, [e.feed]);
   const month = new Date().getMonth() + 1;
   const bdays = people.filter((p) => p.status !== 'Inactive' && Number(p.dob.split('/')[1]) === month).slice(0, 5);
+  const anniv = people.filter((p) => p.status !== 'Inactive' && Number(p.doj.split('/')[1]) === month && Number(p.doj.split('/')[2]) < new Date().getFullYear()).slice(0, 4);
+  const stats = useMemo(() => {
+    const rec = e.feed.filter((x) => x.kind === 'recognition' && x.status === 'Live' && !x.id.startsWith('FA-'));
+    const ppl = new Set(rec.flatMap((x) => x.to || [])); const givers = new Set(rec.map((x) => x.by));
+    const vals: Record<string, number> = {}; e.feed.filter((x) => x.kind === 'recognition' && x.value).forEach((x) => (vals[x.value!] = (vals[x.value!] || 0) + 1));
+    const active = people.filter((p) => p.status !== 'Inactive').length || 1;
+    return { count: rec.length, points: rec.reduce((a, x) => a + (x.points || 0) * (x.to?.length || 1), 0), people: ppl.size, part: Math.min(100, Math.round(((ppl.size + givers.size) / active) * 100)), values: Object.entries(vals).sort((a, b) => b[1] - a[1]).slice(0, 5) };
+  }, [e.feed, people]);
   return (
     <section id="feed" className="scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -130,8 +138,11 @@ export function DashboardFeed({ me, compact }: { me: string; compact?: boolean }
       </div>
       <div className="grid gap-6 min-[1760px]:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4"><Composer me={me} onRecognize={() => setGive(true)} /><InfiniteFeed me={me} admin filter={f} /></div>
-        <aside className="hidden space-y-4 min-[1760px]:block"><div className="sticky top-20 space-y-4">
+        <aside className="hidden space-y-4 min-[1760px]:block"><div className="sticky top-[104px] space-y-4">
+          <div className="overflow-hidden rounded-3xl hero-dark p-5 text-white"><div className="text-[11px] font-semibold uppercase tracking-wider text-white/55">This month</div><div className="mt-2 grid grid-cols-2 gap-3">{[[stats.count, 'Recognitions'], [stats.points.toLocaleString('en-IN'), 'Points given'], [stats.people, 'People recognised'], [`${stats.part}%`, 'Participation']].map(([v, l]) => <div key={l as string}><div className="text-[22px] font-bold text-gold">{v}</div><div className="text-[11px] text-white/60">{l}</div></div>)}</div><button onClick={() => setGive(true)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gold text-[13px] font-semibold text-[#1B1507]"><Award className="h-4 w-4" />Recognize someone</button></div>
           <Card title="Most appreciated" sub="Points received"><div className="space-y-2">{top.map(([n, pts], i) => <div key={n} className="flex items-center gap-2.5"><span className={cn('w-5 text-center text-xs font-bold', i === 0 ? 'text-gold' : 'text-muted')}>{i === 0 ? <Trophy className="mx-auto h-4 w-4" /> : i + 1}</span><Avatar name={n} size={28} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{n}</span><span className="text-xs font-bold text-gold">{pts.toLocaleString('en-IN')}</span></div>)}</div><Link href="/hr/leaderboard" className="mt-3 flex items-center gap-1 text-xs font-bold text-brand-700">Leaderboard <ArrowRight className="h-3.5 w-3.5" /></Link></Card>
+          <Card title="Top values" sub="What people are recognised for"><div className="space-y-2.5">{stats.values.map(([v, n]) => <div key={v}><div className="mb-1 flex justify-between text-xs"><span className="font-semibold text-ink">{v}</span><span className="text-muted">{n}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.round((n / (stats.values[0]?.[1] || 1)) * 100)}%` }} /></div></div>)}</div></Card>
+          {!!anniv.length && <Card title="Work anniversaries"><div className="space-y-2">{anniv.map((p) => <div key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} size={28} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{p.name}</span><span className="text-xs text-muted">{new Date().getFullYear() - Number(p.doj.split('/')[2])} yr</span></div>)}</div></Card>}
           {!!bdays.length && <Card title="Birthdays this month"><div className="space-y-2">{bdays.map((p) => <div key={p.id} className="flex items-center gap-2.5"><Avatar name={p.name} size={28} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{p.name}</span><span className="flex items-center gap-1 text-xs text-muted"><Cake className="h-3.5 w-3.5 text-rose-500" />{p.dob.slice(0, 5)}</span></div>)}</div></Card>}
         </div></aside>
       </div>

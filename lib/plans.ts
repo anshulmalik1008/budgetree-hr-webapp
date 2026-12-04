@@ -61,3 +61,13 @@ export function monthly(sub: Sub) {
 function hasAddonViaPlan(sub: Sub, id: string) { const a = ADDONS.find((x) => x.id === id); return !!a?.includedIn && RANK[sub.plan] >= RANK[a.includedIn]; }
 export const addonPrice = (a: Addon) => (a.unit === 'employee' ? `₹${a.price} / employee / month` : a.unit === 'month' ? `₹${a.price.toLocaleString('en-IN')} / month` : `₹${a.price} / payout`);
 export const SEED_SUB: Sub = { plan: 'growth', cycle: 'yearly', seats: 25, addons: ['geofence', 'integrations', 'payouts'], renews: '01 Apr 2027', status: 'Active' };
+
+/** What turning on an add-on or moving to a plan does to the subscription and the bill. */
+export function upgrade(sub: Sub, ref: string) {
+  const [kind, id] = ref.split(':');
+  const next: Sub = kind === 'addon' ? { ...sub, addons: Array.from(new Set([...sub.addons, id])) } : { ...sub, plan: id as PlanId };
+  const diff = Math.max(0, monthly(next).total - monthly(sub).total);
+  const months = sub.cycle === 'yearly' ? 12 : 1;
+  const name = kind === 'addon' ? ADDONS.find((a) => a.id === id)?.name || id : `${PLANS.find((p) => p.id === id)?.name || id} plan`;
+  return { next, diff, charge: diff * months, months, name };
+}

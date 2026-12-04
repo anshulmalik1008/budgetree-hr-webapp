@@ -101,7 +101,6 @@ function Login() {
                 <a href="/app" className="mt-5 flex items-center justify-between rounded-2xl bg-soft p-4 text-sm font-semibold transition hover:bg-brand-50">
                   <span className="flex items-center gap-3"><Smartphone className="h-5 w-5 text-brand-700" />I am an employee - open the app</span><ArrowRight className="h-4 w-4" />
                 </a>
-                <a href="/pricing" className="mt-3 block text-center text-xs font-semibold text-brand-700">See plans and pricing</a>
               </motion.div>
             ) : (
               <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
