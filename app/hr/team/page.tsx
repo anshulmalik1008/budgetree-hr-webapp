@@ -156,7 +156,7 @@ function TeamInner() {
       <AnimatePresence>
         {!s.autopay && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} className="relative mb-5 flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-brand p-5 text-white">
-            <motion.div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 30, ease: 'linear' }} />
+            <motion.div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 30, ease: 'linear' }} />
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15"><Zap className="h-6 w-6" /></span>
             <div className="relative flex-1"><div className="text-[17px] font-bold">Pay salaries in one click with Budgetree Payouts</div><div className="text-[13px] text-brand-100">Auto-credit to bank or UPI on payday, with UTR tracking for every transfer</div></div>
             <button onClick={autopay} className="relative h-10 rounded-[10px] bg-white px-5 text-[13px] font-bold text-brand-800 transition hover:-translate-y-0.5 hover:shadow-lg">Set up payouts</button>

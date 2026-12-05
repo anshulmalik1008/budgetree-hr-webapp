@@ -50,7 +50,7 @@ export default function Time() {
   const C: Record<string, string> = { ok: 'bg-brand-700 text-white', late: 'bg-amber-400 text-[#1B1507]', abs: 'bg-red-500/85 text-white', leave: 'bg-slate-500 text-white', hol: 'bg-slate-700 text-white', off: 'bg-black/5 text-muted' };
   return (
     <div>
-      <AppHeader title="Time" sub={me.shift} />
+      <AppHeader title="Attendance" sub={me.shift} />
       <div className="px-4"><Seg id="tm" items={['Attendance', 'Leave', 'Holidays']} value={tab} onChange={setTab} />
         {tab === 'Attendance' && <>
           <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">

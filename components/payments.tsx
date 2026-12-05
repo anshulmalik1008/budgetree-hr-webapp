@@ -108,7 +108,7 @@ export function PaymentGate() {
         {step === 'review' && (
           <motion.div key="r" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="px-6 pb-6 pt-4">
             <div className="relative overflow-hidden rounded-2xl bg-brand p-5 text-white">
-              <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
+              <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
               <div className="absolute -bottom-12 right-14 h-28 w-28 rounded-full bg-white/5" />
               <div className="text-xs font-medium text-brand-100">Amount payable</div>
               <div className="mt-1 text-3xl font-bold">{inr(p.amount, true)}</div>

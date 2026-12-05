@@ -42,7 +42,7 @@ export default function Menu() {
             <div className="mb-2 px-1 text-[12px] font-semibold text-muted">{sec}</div>
             <div className="grid grid-cols-4 gap-y-4 rounded-3xl border border-line bg-white px-2 py-4">{items.map(({ icon: I, name, href }, i) => (
               <Link key={name} href={href}><motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gi * 0.04 + i * 0.015 }} whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-1.5">
-                <span className={cn('relative flex h-12 w-12 items-center justify-center rounded-2xl', TONE[sec] || 'bg-soft text-ink')}><I className="h-[22px] w-[22px]" />{missing(sub, href) && <Crown className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white p-0.5 text-gold shadow-sm" />}</span>
+                <span className={cn('relative flex h-12 w-12 items-center justify-center rounded-2xl', TONE[sec] || 'bg-soft text-ink')}><I className="h-[22px] w-[22px]" />{missing(sub, href) && <Crown className="pointer-events-none absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white p-0.5 text-gold shadow-sm" />}</span>
                 <span className="px-0.5 text-center text-[11px] font-semibold leading-tight text-ink">{name}</span>
               </motion.div></Link>))}</div>
           </section>))}
@@ -51,7 +51,7 @@ export default function Menu() {
           : <button onClick={() => setBye(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white text-sm font-semibold text-red-600"><LogOut className="h-4 w-4" />Sign out</button>}
         <div className="flex justify-center"><SyncBadge /></div>
         <ResetDemo />
-        <div className="text-center text-[11px] text-muted">Engage · version 1.4.0</div>
+        <div className="text-center text-[11px] text-muted">Engage · version 1.5.0</div>
       </div>
     </div>
   );

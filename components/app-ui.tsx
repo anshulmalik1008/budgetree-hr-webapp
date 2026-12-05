@@ -1,5 +1,5 @@
 'use client';
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, X } from 'lucide-react';
@@ -18,16 +18,18 @@ export function useMe() {
 
 export function AppHeader({ title, sub, back, right }: { title: ReactNode; sub?: ReactNode; back?: boolean | string; right?: ReactNode; dark?: boolean }) {
   const router = useRouter();
+  const [shadow, setShadow] = useState(false);
+  useEffect(() => { const el = document.getElementById('app-scroll'); if (!el) return; const f = () => setShadow(el.scrollTop > 4); f(); el.addEventListener('scroll', f, { passive: true }); return () => el.removeEventListener('scroll', f); }, []);
   return (
-    <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line/70 bg-canvas/90 px-4 pb-3 pt-3 backdrop-blur-xl">
+    <div className={cn('sticky top-0 z-20 mb-3 flex min-h-[60px] items-center gap-3 bg-canvas/85 px-4 py-2.5 backdrop-blur-xl transition-shadow', shadow ? 'border-b border-line/70 shadow-[0_6px_20px_-12px_rgba(15,40,30,.25)]' : 'border-b border-transparent')}>
       {back && (
-        <button onClick={() => (typeof back === 'string' ? router.push(back) : router.back())} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-ink transition active:scale-95">
+        <button onClick={() => (typeof back === 'string' ? router.push(back) : router.back())} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink shadow-sm transition active:scale-90">
           <ChevronLeft className="h-5 w-5" />
         </button>
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[18px] font-bold tracking-tight text-ink">{title}</div>
-        {sub && <div className="truncate text-xs text-muted">{sub}</div>}
+        <div className={cn('truncate font-bold tracking-tight text-ink', back ? 'text-[18px]' : 'text-[22px]')}>{title}</div>
+        {sub && <div className="truncate text-[12px] text-muted">{sub}</div>}
       </div>
       {right}
     </div>

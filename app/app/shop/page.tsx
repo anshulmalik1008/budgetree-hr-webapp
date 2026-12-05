@@ -34,7 +34,7 @@ export default function Shop() {
       <AppHeader title="Rewards shop" sub={`Wallet ₹${(bal * e.pointValue).toLocaleString('en-IN')}`} back="/app/wallet" right={<button onClick={() => setOpen(true)} aria-label="Cart" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-white"><ShoppingBag className="h-5 w-5" /><AnimatePresence>{e.cart.length > 0 && <motion.span key={e.cart.length} initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-[10px] font-bold text-white">{e.cart.length}</motion.span>}</AnimatePresence></button>} />
       <div className="px-4">
         <div className="hero-dark relative mb-3 overflow-hidden rounded-3xl p-4 text-white">
-          <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/[.05]" />
+          <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/[.05]" />
           <div className="relative flex items-start justify-between gap-3">
             <div className="min-w-0"><div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60"><Wallet className="h-3.5 w-3.5" />Available wallet balance</div>
               <div className="mt-1 text-[30px] font-bold leading-none tracking-tight text-gold">₹{(bal * e.pointValue).toLocaleString('en-IN')}</div>

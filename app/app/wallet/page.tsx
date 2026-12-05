@@ -53,9 +53,10 @@ export default function WalletPage() {
       <div className="px-4"><Seg id="wl" items={['Salary', 'Points & shop']} value={tab} onChange={setTab} />
         {tab === 'Salary' && <>
           <div className="relative mt-4 overflow-hidden rounded-2xl hero-dark p-6 text-white">
-            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-            <div className="flex items-center justify-between text-xs text-white/60">November net pay<button aria-label="Toggle amount" onClick={() => setShow(!show)}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
-            <div className="mt-1 text-[34px] font-bold tracking-tight">{show ? inr(r.net) : '₹ • • • • •'}</div>
+            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
+            <div className="relative z-10 flex items-center justify-between text-xs text-white/60">November net pay<button aria-label={show ? 'Hide salary' : 'Show salary'} onClick={() => setShow(!show)} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white transition active:scale-95">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{show ? 'Hide' : 'Show'}</button></div>
+            <button onClick={() => setShow(!show)} aria-label={show ? 'Hide salary' : 'Show salary'} className="relative z-10 mt-2 block text-left text-[34px] font-bold tracking-tight">{show ? inr(r.net) : <span className="tracking-[.2em]">₹ ••,•••</span>}</button>
+            {!show && <div className="relative z-10 text-[11px] text-white/45">Tap to see your salary</div>}
             <div className="text-xs text-white/60">Credited 01 Dec to {me.bank} {me.acct.slice(-4)}</div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-[11px]">{[['Gross', r.earned], ['Deductions', r.ded], ['Paid days', me.days]].map(([a, b]) => <div key={a as string} className="rounded-2xl bg-white/10 p-2.5"><div className="text-white/50">{a}</div><b className="text-[13px]">{a === 'Paid days' ? b : show ? inr(b as number) : '•••'}</b></div>)}</div>
           </div>
@@ -70,7 +71,7 @@ export default function WalletPage() {
         </>}
         {tab === 'Points & shop' && <>
           <div className="relative mt-4 overflow-hidden rounded-2xl hero-dark p-6 text-white">
-            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }} className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/5" />
+            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }} className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/5" />
             <div className="text-xs font-semibold text-white/60">My points</div><div className="mt-1 text-[38px] font-bold tracking-tight text-gold">{(e.points[me.name] || 0).toLocaleString('en-IN')}</div><div className="text-xs font-semibold">Worth {inr((e.points[me.name] || 0) * e.pointValue)} · 500+ brands</div>
             <Link href="/app/shop"><ABtn kind="lime" className="mt-4" icon={ShoppingBag}>Shop now</ABtn></Link>
           </div>

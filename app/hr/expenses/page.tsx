@@ -56,7 +56,7 @@ export default function Expenses() {
         {tab === 'Expense cards' && <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{cards.map((c, i) => (
           <motion.div key={c.last4} initial={{ opacity: 0, rotateY: -20 }} animate={{ opacity: 1, rotateY: 0 }} transition={{ delay: i * 0.08 }} className="space-y-3">
             <div className={`relative h-48 overflow-hidden rounded-2xl p-5 text-white shadow-pop transition ${c.frozen ? 'bg-gradient-to-br from-slate-500 to-slate-700 grayscale' : 'hero-dark'}`}>
-              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
               <div className="flex justify-between text-sm font-bold">SiriPay<span className="text-xs font-semibold opacity-80">RuPay</span></div>
               <div className="mt-10 font-mono text-lg tracking-[0.2em]">•••• •••• •••• {c.last4}</div>
               <div className="mt-3 flex justify-between text-xs"><span>{c.who}</span><span>12/29</span></div>

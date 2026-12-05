@@ -165,7 +165,7 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
       </div>
       {portal === 'hr' ? (
         <button onClick={() => openAddFunds()} className="group relative w-full overflow-hidden rounded-3xl hero-dark p-4 text-left text-white">
-          <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
           <div className="text-[11px] font-medium text-white/60">Payouts wallet</div>
           <motion.div key={s.wallet} initial={{ scale: 1.06 }} animate={{ scale: 1 }} className="mt-1 text-xl font-extrabold text-gold-grad">{inr(s.wallet, true)}</motion.div>
           <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-gold">Add funds <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></div>

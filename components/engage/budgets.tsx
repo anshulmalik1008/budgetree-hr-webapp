@@ -60,7 +60,7 @@ export function BudgetsPage({ mode }: { mode: 'hr' | 'mgmt' }) {
         {tab === 'Wallets' && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {e.wallets.map((w, i) => (
             <motion.div key={w.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="relative overflow-hidden rounded-3xl hero-dark p-5 text-white">
-              <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
+              <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
               <div className="text-xs text-emerald-100/80">{w.criteria}</div><div className="mt-1 text-[15px] font-bold">{w.name}</div>
               <div className="mt-4 text-2xl font-extrabold">{inr(w.balance)}</div><div className="mt-1 text-xs text-emerald-100/80">Owner: {w.owner}</div>
               <div className="mt-4 flex gap-2"><Button size="sm" className="!bg-gold !text-[#1B1507] !shadow-none" onClick={() => openPayment({ title: `Add funds - ${w.name}`, subtitle: 'Redemption wallet top-up', amount: 25000, purpose: `Wallet top-up - ${w.name}`, source: 'either', otp: true, lines: [{ label: 'Wallet', value: w.name }, { label: 'Owner', value: w.owner }], onSuccess: () => { const st = useEngage.getState(); st.set({ wallets: st.wallets.map((x) => (x.id === w.id ? { ...x, balance: x.balance + 25000 } : x)) }); toast.success(`${inr(25000)} added to ${w.name}`); } })}>Add ₹25,000</Button>

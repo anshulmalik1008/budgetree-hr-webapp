@@ -37,13 +37,13 @@ function BottomNav() {
   const feat = useEngage((e) => e.featEmp);
   const tabs = TABS.filter((t) => t.href === '/app' || t.href === '/app/menu' || feat[t.href] !== false);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur-xl">
-      <div className="flex items-stretch justify-around px-1 pt-1.5">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),10px)] md:absolute">
+      <div className="pointer-events-auto mx-auto flex max-w-[460px] items-stretch justify-around rounded-[24px] border border-line/80 bg-white/92 p-1.5 shadow-[0_12px_32px_-12px_rgba(12,40,30,.35)] backdrop-blur-xl">
         {tabs.map((t) => { const on = active(t.href); return (
-          <Link key={t.href} href={t.href} className="relative flex flex-1 flex-col items-center gap-0.5 py-1.5">
-            {on && <motion.span layoutId="tab-ind" className="absolute -top-1.5 h-[3px] w-8 rounded-full bg-brand-600" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-            <t.icon className={cn('h-[22px] w-[22px] transition', on ? 'text-brand-700' : 'text-muted')} strokeWidth={on ? 2.2 : 1.8} />
-            <span className={cn('text-[10.5px] font-semibold', on ? 'text-brand-700' : 'text-muted')}>{t.label}</span>
+          <Link key={t.href} href={t.href} aria-label={t.label} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-[18px] py-1.5">
+            {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[18px] bg-brand-50" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            <t.icon className={cn('relative h-[21px] w-[21px] transition', on ? 'text-brand-700' : 'text-muted')} strokeWidth={on ? 2.3 : 1.8} />
+            <span className={cn('relative text-[10.5px] font-semibold', on ? 'text-brand-700' : 'text-muted')}>{t.label}</span>
           </Link>); })}
       </div>
     </nav>
@@ -206,7 +206,7 @@ function Inner({ children }: { children: ReactNode }) {
   const sub = useEngage((e) => e.sub); const lock = missing(sub, path);
   return (
     <>
-      <div id="app-scroll" className="no-scrollbar relative flex-1 overflow-y-auto pb-24">
+      <div id="app-scroll" className="no-scrollbar relative flex-1 overflow-y-auto pb-28">
         <div>{off ? <AppOff /> : lock ? <UpgradeWall need={lock} app /> : children}</div>
       </div>
       <BottomNav />

@@ -21,7 +21,7 @@ export default function MgmtHome() {
   return (
     <div className="space-y-6">
       <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[24px] hero-dark p-5 text-white sm:rounded-[28px] sm:p-7">
-        <div className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-slate-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-slate-400/20 blur-3xl" />
         <div className="relative flex flex-wrap items-end gap-6">
           <div className="min-w-[220px] flex-1"><div className="text-xs font-semibold text-slate-200/80">Company pulse · December 2026</div><h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight sm:text-[30px]">{greet()}</h1><p className="mt-1 text-sm text-slate-100/75">{pend.length} decisions need you. Payroll, people and culture are on track.</p></div>
           <Link href="/mgmt/approvals" className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white sm:w-auto px-4 py-2.5 text-sm font-bold text-[#0F1412]">Review approvals<ArrowRight className="h-4 w-4" /></Link>

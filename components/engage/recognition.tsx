@@ -98,7 +98,7 @@ function Inner({ me, admin }: { me: string; admin: boolean }) {
         </div>}
         {tab === 'Spotlight' && <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
           <div className="relative overflow-hidden rounded-[28px] hero-dark p-8 text-white">
-            <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-emerald-400/20 blur-2xl" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-emerald-400/20 blur-2xl" />
             <div className="text-xs font-bold uppercase tracking-widest text-gold">Employee spotlight · December</div>
             <div className="mt-5 flex items-center gap-5"><Avatar name={fame[0]?.[0] || 'Kabir Sethi'} size={96} className="ring-4 ring-gold" /><div><div className="text-3xl font-extrabold">{fame[0]?.[0]}</div><div className="text-sm text-emerald-100/80">{people.find((p) => p.name === fame[0]?.[0])?.role}</div><div className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold">{fame[0]?.[1].toLocaleString('en-IN')} points this year</div></div></div>
             <p className="mt-6 max-w-lg text-sm text-emerald-50/90">Ran Diwali payout operations without a single failure and mentored two new joiners. The most recognised person at Budgetree this year.</p>

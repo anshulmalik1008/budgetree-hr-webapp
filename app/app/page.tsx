@@ -77,7 +77,7 @@ export default function AppHome() {
   return (
     <div>
       <div className="hero-dark relative overflow-hidden px-5 pb-24 pt-4 text-white">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/[.04]" /><div className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-brand-500/10" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/[.04]" /><div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-brand-500/10" />
         <div className="relative flex items-center gap-3">
           <Link href="/app/profile" aria-label="Profile"><Avatar name={me.name} size={44} className="ring-2 ring-white/25" /></Link>
           <div className="min-w-0 flex-1"><div className="text-xs text-white/60">{greet()}</div><div className="truncate text-[20px] font-bold leading-tight tracking-tight">{first}</div></div>

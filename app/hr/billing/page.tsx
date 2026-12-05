@@ -72,7 +72,7 @@ function BillingInner() {
       <PageHeader title="Billing & Wallet" sub="Plan, payout wallet, invoices and devices" actions={<Button kind="secondary" icon={Phone} onClick={() => toast.success('Sales will call you on +91 98XXX XX210 within 2 hours')}>Contact sales</Button>} />
       <div className="grid gap-5 lg:grid-cols-2">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-glow">
-          <motion.div className="absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10" animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 6 }} />
+          <motion.div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10" animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 6 }} />
           <div className="relative text-[13px] font-semibold text-brand-100">Budgetree Payouts wallet</div>
           <motion.div key={s.wallet} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative mt-2 text-4xl font-bold tracking-tight">{inr(s.wallet, true)}</motion.div>
           <div className="relative mt-1 text-xs text-brand-100">Used for salaries, advances, EWA, verifications and reimbursements</div>
