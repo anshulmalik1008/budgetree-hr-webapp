@@ -139,7 +139,15 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
     : [[CheckSquare, 'Approvals', '/mgmt/approvals'], [Coins, 'Fund budget', '/mgmt/budgets'], [Award, 'Recognize', '/mgmt/recognition?give=1'], [Megaphone, 'Message all', '/mgmt/announcements'], [BarChart3, 'Reports', '/mgmt/reports'], [Bot, 'Ask Copilot', '/mgmt/copilot']];
   const go = (h: string) => { router.push(h); onClose?.(); };
   const live = e.hrNotes.slice(0, 4).map((n) => ({ who: n.who, text: n.text, sub: n.sub, when: 'Today ' + n.at, unread: !n.read, photo: n.photo }));
-  const notes = portal === 'hr' ? [...live, ...NOTIFICATIONS].slice(0, 5) : NOTIFICATIONS.slice(0, 4);
+  const sub = e.sub; const budgetPend = e.budgetReqs.filter((b) => b.status === 'Pending').length; const upg = e.mgmtApprovals.filter((a: any) => a.type === 'Upgrade request' && a.status === 'Pending').length;
+  const mg = [
+    upg ? { who: 'HR team', text: `${upg} upgrade request${upg > 1 ? 's' : ''} from HR`, sub: 'Approve and pay in Approvals', when: 'Waiting', unread: true } : null,
+    budgetPend ? { who: 'Budgets', text: `${budgetPend} budget top-up request${budgetPend > 1 ? 's' : ''}`, sub: 'Managers asked for more points', when: 'Waiting', unread: true } : null,
+    { who: 'Payroll', text: 'December payroll due on 31 Dec', sub: 'HR will send it for your release', when: 'This month', unread: false },
+    { who: 'TDS', text: 'TDS deposit due on 7 Dec', sub: 'Challan prepared by HR', when: 'This week', unread: false },
+    { who: 'Engage', text: `Subscription renews ${sub.renews}`, sub: `${sub.seats} seats · ${sub.cycle} billing`, when: 'Plan', unread: false },
+  ].filter(Boolean) as { who: string; text: string; sub: string; when: string; unread: boolean }[];
+  const notes = portal === 'hr' ? [...live, ...NOTIFICATIONS].slice(0, 5) : mg.slice(0, 4);
   const pendingMg = e.mgmtApprovals.filter((a) => a.status === 'Pending');
   return (
     <div className="space-y-4">
@@ -177,7 +185,7 @@ export function RightRail({ portal, onClose }: { portal: Portal; onClose?: () =>
         ))}
       </div>
       <div className="rounded-3xl border border-line bg-white p-4">
-        <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-2 text-[13px] font-bold"><Bell className="h-4 w-4 text-brand-700" />Notifications</span><button onClick={() => go(portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals')} className="text-[11px] font-semibold text-brand-700">See all</button></div>
+        <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-2 text-[13px] font-bold"><Bell className="h-4 w-4 text-brand-700" />{portal === 'hr' ? 'Notifications' : 'For your attention'}</span><button onClick={() => go(portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals')} className="text-[11px] font-semibold text-brand-700">See all</button></div>
         {notes.map((n, i) => (
           <div key={i} className="flex gap-2.5 border-b border-line2 py-2 last:border-0">
             {(n as any).photo ? <img src={(n as any).photo} alt="" className="h-7 w-7 rounded-full object-cover" /> : <Avatar name={n.who} size={28} />}<div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{n.text}</div><div className="truncate text-[11px] text-muted">{n.when}</div></div>
@@ -208,12 +216,12 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
       <button onClick={onMenu} className="rounded-xl border border-line bg-white p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
       <div className="flex items-center gap-2 lg:hidden"><BrandMark size={34} /></div>
       <button onClick={() => setPalette(true)} aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-muted sm:hidden"><Search className="h-[18px] w-[18px]" /></button>
-      <button onClick={() => setPalette(true)} className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-[13px] text-muted transition hover:border-brand-300 sm:flex md:max-w-[420px]">
+      <button onClick={() => setPalette(true)} className="hidden h-10 min-w-0 items-center gap-2 rounded-2xl border border-line bg-white px-3.5 text-[13px] text-muted transition hover:border-brand-300 sm:flex sm:w-[240px] md:w-[300px] lg:w-auto lg:max-w-[420px] lg:flex-1">
         <Search className="h-4 w-4 shrink-0" /><span className="truncate">Search people, pages or actions</span>
-        <kbd className="ml-auto hidden rounded-md border border-line bg-soft px-1.5 text-[11px] font-semibold sm:block">Ctrl K</kbd>
+        <kbd className="ml-auto hidden shrink-0 rounded-md border border-line bg-soft px-1.5 text-[11px] font-semibold md:block">Ctrl K</kbd>
       </button>
       <div className="flex-1" />
-      <span className={cn('hidden rounded-full px-3 py-1.5 text-[11px] font-bold md:block', portal === 'hr' ? 'bg-brand-50 text-brand-800' : 'bg-slate-50 text-slate-700')}>{portal === 'hr' ? 'HR Admin' : 'Management'}</span>
+      <span className={cn('hidden rounded-full px-3 py-1.5 text-[11px] font-bold xl:block', portal === 'hr' ? 'bg-brand-50 text-brand-800' : 'bg-slate-50 text-slate-700')}>{portal === 'hr' ? 'HR Admin' : 'Management'}</span>
       <ThemeToggle />
       <Link href={portal === 'hr' ? '/hr/help' : '/mgmt/copilot'} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft sm:block" aria-label="Help"><HelpCircle className="h-[18px] w-[18px] text-body" /></Link>
       <Link href={portal === 'hr' ? '/hr/notifications' : '/mgmt/approvals'} className="relative rounded-xl border border-line bg-white p-2 transition hover:bg-soft" aria-label="Notifications">
@@ -223,8 +231,8 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
       <div className="relative">
         <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-1 transition hover:bg-soft sm:pr-2.5">
           <Avatar name={acc.name} size={32} />
-          <div className="hidden text-left sm:block"><div className="text-[12px] font-bold leading-tight">{acc.name}</div><div className="text-[10px] text-muted">{acc.title}</div></div>
-          <ChevronDown className="hidden h-4 w-4 text-muted sm:block" />
+          <div className="hidden max-w-[140px] text-left lg:block"><div className="truncate text-[12px] font-bold leading-tight">{acc.name}</div><div className="truncate whitespace-nowrap text-[10px] text-muted">{acc.title}</div></div>
+          <ChevronDown className="hidden h-4 w-4 text-muted lg:block" />
         </button>
         <AnimatePresence>
           {menu && (
@@ -363,7 +371,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       </AnimatePresence>
       <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'xl:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
         <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
-        <div className="mx-auto max-w-[1400px] px-3 pt-[80px] sm:px-4 md:px-6 lg:pt-[92px] [overflow-x:clip]">
+        <div className="mx-auto max-w-[1400px] px-3 pt-[80px] min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2000px] sm:px-4 md:px-6 lg:pt-[92px] [overflow-x:clip]">
           <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : lock ? <UpgradeWall need={lock} /> : children}</main>
         </div>
       </div>

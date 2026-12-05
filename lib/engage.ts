@@ -251,8 +251,8 @@ const initial = () => ({
   ] as { at: string; by: string; role: string; action: string; detail: string }[],
   sub: SEED_SUB,
   invoices: [
-    { id: 'INV-2611', date: '01 Nov 2026', desc: 'Growth plan, 25 employees + add-ons', amount: 46848, status: 'Paid' },
-    { id: 'INV-2610', date: '01 Oct 2026', desc: 'Growth plan, 25 employees + add-ons', amount: 46848, status: 'Paid' },
+    { id: 'INV-2611', date: '01 Nov 2026', desc: 'Enterprise plan, 50 employees, yearly', amount: 71400, status: 'Paid' },
+    { id: 'INV-2610', date: '01 Oct 2026', desc: 'Enterprise plan, 50 employees, yearly', amount: 71400, status: 'Paid' },
   ] as { id: string; date: string; desc: string; amount: number; status: string }[],
   geoSites: SEED_SITES,
   integ: {
@@ -390,4 +390,4 @@ export const useEngage = create<State>()(persist((set, get) => ({
     set({ orders: [...orders, ...s.orders], points: { ...s.points, [who]: Math.max(0, (s.points[who] || 0) - fromPts) }, cart: [] });
     return orders;
   },
-}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), ...mergeFeed(cur, pers), punches: { ...cur.punches, ...((pers || {}).punches || {}) }, empReqs: [...((pers || {}).empReqs || []), ...cur.empReqs.filter((r: EmpReq) => !((pers || {}).empReqs || []).some((x: EmpReq) => x.id === r.id))], hrNotes: (pers || {}).hrNotes?.length ? pers.hrNotes : cur.hrNotes, geoSites: (pers || {}).geoSites ?? cur.geoSites, geoRights: { ...cur.geoRights, ...((pers || {}).geoRights || {}) }, integ: (pers || {}).integ ?? cur.integ, myInteg: (pers || {}).myInteg ?? cur.myInteg, webhooks: (pers || {}).webhooks ?? cur.webhooks, apiKeys: (pers || {}).apiKeys ?? cur.apiKeys, integRights: { ...cur.integRights, ...((pers || {}).integRights || {}) }, integLog: (pers || {}).integLog ?? cur.integLog, sub: (pers || {}).sub ?? cur.sub, invoices: (pers || {}).invoices ?? cur.invoices, hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));
+}), { name: 'budgetree-engage-v1', merge: (pers: any, cur) => ({ ...cur, ...(pers || {}), ...mergeFeed(cur, pers), punches: { ...cur.punches, ...((pers || {}).punches || {}) }, empReqs: [...((pers || {}).empReqs || []), ...cur.empReqs.filter((r: EmpReq) => !((pers || {}).empReqs || []).some((x: EmpReq) => x.id === r.id))], hrNotes: (pers || {}).hrNotes?.length ? pers.hrNotes : cur.hrNotes, geoSites: (pers || {}).geoSites ?? cur.geoSites, geoRights: { ...cur.geoRights, ...((pers || {}).geoRights || {}) }, integ: (pers || {}).integ ?? cur.integ, myInteg: (pers || {}).myInteg ?? cur.myInteg, webhooks: (pers || {}).webhooks ?? cur.webhooks, apiKeys: (pers || {}).apiKeys ?? cur.apiKeys, integRights: { ...cur.integRights, ...((pers || {}).integRights || {}) }, integLog: (pers || {}).integLog ?? cur.integLog, sub: (pers || {}).sub && !((pers.sub.plan === 'growth') && pers.sub.seats === 25 && pers.sub.addons?.length === 3) ? pers.sub : cur.sub, invoices: (pers || {}).invoices ?? cur.invoices, hrReviews: { ...cur.hrReviews, ...((pers || {}).hrReviews || {}) } }) }));
