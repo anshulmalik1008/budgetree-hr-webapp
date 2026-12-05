@@ -339,7 +339,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
   const [rail, setRail] = useState(false);
   const [dock, setDock] = useState(true);
   useEffect(() => { try { setDock(localStorage.getItem('bt-rail') !== '0'); } catch {} }, []);
-  const toggleRail = () => { if (typeof window !== 'undefined' && window.innerWidth >= 1280) { const v = !dock; setDock(v); try { localStorage.setItem('bt-rail', v ? '1' : '0'); } catch {} } else setRail(true); };
+  const toggleRail = () => { if (typeof window !== 'undefined' && window.innerWidth >= 1440) { const v = !dock; setDock(v); try { localStorage.setItem('bt-rail', v ? '1' : '0'); } catch {} } else setRail(true); };
   const [collapsed, setCollapsed] = useState(false);
   const path = usePathname();
   useEffect(() => { setOpen(false); setRail(false); }, [path]);
@@ -361,7 +361,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
           </motion.div>
         )}
         {rail && (
-          <motion.div className="fixed inset-0 z-50 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 min-[1440px]:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-ink/30" onClick={() => setRail(false)} />
             <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 right-0 w-[330px] overflow-y-auto bg-canvas p-4">
               <RightRail portal={portal} onClose={() => setRail(false)} />
@@ -369,13 +369,13 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
           </motion.div>
         )}
       </AnimatePresence>
-      <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'xl:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
+      <div className={cn('pb-28 lg:pb-12 transition-[padding] duration-300 lg:pl-[var(--sb)]', dock && 'min-[1440px]:pr-[300px] min-[1660px]:pr-[336px]')} style={{ ['--sb' as any]: `${w + 16}px` }}>
         <Topbar portal={portal} onMenu={() => setOpen(true)} onRail={toggleRail} />
         <div className="mx-auto max-w-[1400px] px-3 pt-[80px] min-[1800px]:max-w-[1680px] min-[2300px]:max-w-[2000px] sm:px-4 md:px-6 lg:pt-[92px] [overflow-x:clip]">
           <main>{portal === 'hr' && path !== '/hr' && blocked(featHR, path) ? <ModuleOff /> : lock ? <UpgradeWall need={lock} /> : children}</main>
         </div>
       </div>
-      {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 xl:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[80px]"><RightRail portal={portal} /></div></aside>}
+      {dock && <aside className="fixed inset-y-0 right-0 hidden w-[300px] overflow-y-auto p-3 pl-1 min-[1440px]:block min-[1660px]:w-[336px] no-scrollbar"><div className="pt-[80px]"><RightRail portal={portal} /></div></aside>}
       <Palette portal={portal} />
       <Tour portal={portal} />
       {portal === 'hr' && <LiveNotifier />}

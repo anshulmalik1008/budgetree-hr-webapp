@@ -45,11 +45,11 @@ export default function Reports() {
       <PageHeader title="Reports & Analytics" sub="Download reports or schedule them to your inbox" actions={<><Select value={month} onChange={setMonth} options={['Nov 2026', 'Oct 2026', 'Sep 2026', 'Q3 FY27', 'FY 2025-26']} className="w-36" /><Button kind="secondary" icon={CalendarClock} onClick={() => setSched(true)}>Schedule report</Button></>} />
       <LineTabs id="rp" tabs={tabs} value={tab} onChange={setTab} />
       <div className="mt-4">
-        {tab !== 'Analytics' ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {tab !== 'Analytics' ? <div className="grid gap-4 sm:grid-cols-2 min-[1600px]:grid-cols-3">
           {REPORT_TYPES[tab].map((r, i) => (
             <motion.div key={r} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><FileSpreadsheet className="h-5 w-5" /></span>
-              <div className="min-w-0 flex-1"><div className="truncate text-[13px] font-bold">{r}</div><div className="text-[11px] text-muted">{month} · CSV / Excel</div></div>
+              <div className="min-w-0 flex-1"><div className="line-clamp-2 text-[13px] font-bold leading-snug">{r}</div><div className="text-[11px] text-muted">{month} · CSV / Excel</div></div>
               <Button size="sm" kind="secondary" icon={busy === r ? Loader2 : Download} loading={busy === r} onClick={() => gen(r)}>{busy === r ? '' : 'Get'}</Button>
             </motion.div>))}
         </div> : <div className="grid gap-5 lg:grid-cols-2">

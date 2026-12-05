@@ -38,7 +38,7 @@ export default function Leave() {
   return (
     <div>
       <PageHeader title="Leave Management" sub="Requests, balances and policies" actions={<><Button kind="secondary" icon={FileText} onClick={() => toast('Leave policy: Casual 8, Sick 8, Privileged 15 per year')}>Leave policies</Button><Button icon={Plus} onClick={() => setApply(true)}>Apply on behalf</Button></>} />
-      <AppRequests />
+      <AppRequests kinds={['leave', 'regularize']} />
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat i={0} label="Pending requests" num={all.filter((l) => st(l.id) === 'Pending').length} sub="Oldest 2 days ago" icon={Inbox} tone="warn" />
         <Stat i={1} label="On leave today" num={1} sub="Dev Sharma (sick)" icon={CalendarDays} />

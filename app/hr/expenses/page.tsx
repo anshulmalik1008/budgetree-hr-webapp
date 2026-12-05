@@ -10,6 +10,7 @@ import { DataTable } from '@/components/table';
 import { Donut } from '@/components/charts';
 import { useApp, useUI } from '@/lib/store';
 import { CLAIMS, inr, PRICES } from '@/lib/data';
+import { AppRequests } from '@/components/engage/app-requests';
 
 export default function Expenses() {
   const s = useApp(); const { openPayment } = useUI();
@@ -33,6 +34,7 @@ export default function Expenses() {
   return (
     <div>
       <PageHeader title="Expenses" sub="Reimbursement claims and SiriPay expense cards" actions={<Button icon={Plus} onClick={() => setIssue(true)}>Issue expense card</Button>} />
+      <AppRequests kinds={['claim', 'advance']} />
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat i={0} label="Claims this month" num={CLAIMS.length} sub={inr(CLAIMS.reduce((a, c) => a + c.amount, 0))} icon={Receipt} />
         <Stat i={1} label="Pending approval" num={CLAIMS.filter((c) => st(c.id) === 'Pending').length} sub="Review in requests" icon={Clock} tone="warn" />

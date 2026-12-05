@@ -10,6 +10,7 @@ import { useEngage } from '@/lib/engage';
 import { usePendingCount } from '@/components/shell';
 import { inr, payrollRow, PUNCHES } from '@/lib/data';
 import { QuickActions, InlineApprovals, LivePunches, DashboardFeed } from '@/components/engage/hr-hub';
+import { DeptTable } from '@/components/mgmt-overview';
 import { useSession, ADMIN_ACCOUNTS } from '@/lib/session';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -100,6 +101,8 @@ export default function HRHome() {
         </Card>
       </div>
       {s.people.some((p) => p.verify === 'Failed') && <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-4 text-[13px] text-amber-800 ring-1 ring-amber-100"><AlertTriangle className="h-5 w-5" />Staff verification failed for {s.people.filter((p) => p.verify === 'Failed').map((p) => p.name).join(', ')}. <Link href="/hr/team?tab=Staff Verification" className="ml-auto font-bold underline">Fix now</Link></div>}
+      <DeptTable />
+
       <DashboardFeed me={me} />
     </div>
   );

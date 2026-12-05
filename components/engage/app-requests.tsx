@@ -8,10 +8,10 @@ import { useApp, useUI } from '@/lib/store';
 import { inr } from '@/lib/data';
 import { isHRStaff } from '@/lib/hrteam';
 
-export function AppRequests({ tickets }: { tickets?: boolean }) {
+export function AppRequests({ tickets, kinds }: { tickets?: boolean; kinds?: string[] }) {
   const e = useEngage(); const { openPayment } = useUI();
   const people = useApp((s) => s.people);
-  const all = e.empReqs.filter((r) => r.status === 'Pending' && (tickets ? r.kind === 'ticket' : r.kind !== 'ticket'));
+  const all = e.empReqs.filter((r) => r.status === 'Pending' && (tickets ? r.kind === 'ticket' : r.kind !== 'ticket') && (!kinds || kinds.includes(r.kind)));
   const list = all.filter((r) => !isHRStaff(r.who, people)); const toMgmt = all.length - list.length;
   if (!list.length) return null;
   const approve = (id: string) => {
