@@ -79,7 +79,8 @@ function EmpLogin() {
     <div className="flex h-full flex-col overflow-y-auto overflow-x-hidden bg-canvas">
       <div className="hero-dark relative px-6 pb-14 pt-10 text-white">
         <div className="flex items-center gap-2.5"><BrandMark size={40} className="ring-1 ring-white/15" /><div className="leading-tight"><div className="text-[20px] font-bold tracking-tight">Engage</div><div className="text-[10.5px] text-white/55">by Budgetree</div></div></div>
-        <div className="mt-8 text-[28px] font-bold leading-tight tracking-tight">{step === 1 ? 'Sign in to your workplace' : 'Enter the code'}</div>
+        <div className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">Step {step} of 2 · {step === 1 ? 'Mobile number' : 'Verify OTP'}</div>
+        <div className="mt-3 text-[28px] font-bold leading-tight tracking-tight">{step === 1 ? 'Sign in to your workplace' : 'Enter the code'}</div>
         <div className="mt-1 text-sm text-white/65">{step === 1 ? 'Use the mobile number registered with HR' : `Sent by SMS to +91 ******${id.replace(/\D/g, '').slice(-4)}`}</div>
       </div>
       <div className="relative z-10 -mt-8 flex-1 rounded-t-3xl bg-canvas px-5 pt-7">
@@ -107,7 +108,7 @@ function EmpLogin() {
             </motion.form>
           )}
         </AnimatePresence>
-        <div className="flex items-center justify-center gap-1.5 py-6 text-[11px] text-muted"><Lock className="h-3 w-3" />Protected with OTP and captcha</div>
+        <div className="space-y-1.5 py-6 text-center text-[11px] text-muted"><div className="flex items-center justify-center gap-1.5"><Lock className="h-3 w-3" />Protected with OTP and captcha · your number is never shared</div><div>Can&apos;t sign in? Ask your HR to check your registered number.</div></div>
       </div>
     </div>
   );
@@ -202,12 +203,6 @@ function Inner({ children }: { children: ReactNode }) {
   const [punching, setPunching] = useState(false);
   const off = path !== '/app' && blocked(feat, path);
   const sub = useEngage((e) => e.sub); const lock = missing(sub, path);
-  if (st.locked) return (
-    <>
-      <Gate me={me} onPunch={() => setPunching(true)} />
-      {punching && <PunchFlow empId={me.id} name={me.name} mode="in" onClose={() => setPunching(false)} onDone={(p) => { setPunching(false); celebrate(); toast.success(`Punched in at ${p.t}`, { description: 'Have a great day! The app is now unlocked.' }); }} />}
-    </>
-  );
   return (
     <>
       <div id="app-scroll" className="no-scrollbar relative flex-1 overflow-y-auto pb-24">
@@ -226,12 +221,12 @@ export function EmployeeAppShell({ children }: { children: ReactNode }) {
   useEffect(() => { document.getElementById('app-scroll')?.scrollTo({ top: 0 }); }, [path]);
   useEffect(() => { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
   return (
-    <div className="min-h-screen bg-[var(--outer)] md:flex md:items-center md:justify-center md:gap-16 md:p-6">
+    <div className="min-h-screen bg-[var(--outer)] md:flex md:items-center md:justify-center md:gap-16 md:p-6 min-[1800px]:[zoom:1.2] min-[2300px]:[zoom:1.5]">
       <div className={cn('hidden max-w-sm', process.env.NEXT_PUBLIC_APP_ONLY !== '1' && 'lg:block')}>
         <div className="flex items-center gap-2"><BrandMark size={36} /><span className="text-[22px] font-bold tracking-tight text-ink">Engage</span><span className="text-xs text-muted">by Budgetree</span></div>
         <h1 className="mt-5 text-[40px] font-bold leading-[1.05] tracking-tight text-ink">Your HR,<br />in your pocket.</h1>
         <p className="mt-4 text-[15px] text-body">Selfie + GPS attendance, payslips, leave, claims, rewards and your team. This is a live preview of the Android app.</p>
-        <div className="mt-6 space-y-2 text-[13px] text-body">{['Punch in with camera and office geofence', 'Locked until attendance in working hours', 'Same data as the HR portal, live'].map((t) => <div key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-brand-600" />{t}</div>)}</div>
+        <div className="mt-6 space-y-2 text-[13px] text-body">{['Punch in with camera and office geofence', 'Payslips, leave, claims and rewards in one place', 'Same data as the HR portal, live'].map((t) => <div key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-brand-600" />{t}</div>)}</div>
         <button onClick={() => router.push('/')} className="mt-6 text-sm font-semibold text-brand-700">Admin portal →</button>
       </div>
       <div className="phone-frame relative flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas md:h-[860px] md:max-h-[calc(100vh-48px)] md:w-[400px] md:rounded-[54px] md:border-[11px] md:border-[#0c1512] md:shadow-[0_40px_80px_rgba(11,42,32,.3)]">
