@@ -83,3 +83,11 @@ Every action that needs money opens the Budgetree payment screen (review > proce
 - **More demo data**: 40 employees, more leave, claims, advances, regularisations, app requests and live punches; 21 recent feed posts plus 72 older ones that load as you scroll.
 - **App attendance calendar**: opens on the current month, moves back month by month to the joining month, shows real selfie punches (gold dot) and a tap-for-details card with in/out time and location.
 - Shortcuts panel on the right now shows from 1280 px screens and can be hidden with the panel button. The recognition page feed uses the full width.
+
+## Real-time sync (HR, management and employee app)
+
+- Same device: all open tabs (HR, management, app) update instantly. Nothing to set up.
+- All devices and the APK: turn on cloud sync once. In Vercel open the project, go to Storage, create an **Upstash Redis** database (free plan) and connect it to this project, then redeploy. Vercel adds `UPSTASH_REDIS_REST_URL` / `KV_REST_API_URL` and the token for you. The API lives at `/api/sync`.
+- The header shows **Live** when cloud sync is on, **This device** when it is not set up yet.
+- "Reset demo data" also clears the shared cloud data, and every other device resets itself.
+- The APK syncs through the live site (`NEXT_PUBLIC_SYNC_URL`, default `https://budgetree-hr-webapp.vercel.app`).

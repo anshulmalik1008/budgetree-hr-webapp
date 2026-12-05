@@ -17,6 +17,7 @@ import { cn, Avatar } from './ui';
 import { useEngage } from '@/lib/engage';
 import { blocked } from '@/lib/features';
 import { missing } from '@/lib/plans';
+import { resetCloud } from '@/lib/sync';
 import { UpgradeWall } from './engage/subscription';
 import { todayKey, shiftWindow, fmtDist, sitesFor } from '@/lib/geo';
 import { HOLIDAYS, demoPerson } from '@/lib/data';
@@ -117,7 +118,7 @@ function EmpLogin() {
 /** Clears all demo data in this browser or phone and starts fresh. */
 export function ResetDemo({ className }: { className?: string }) {
   const [ask, setAsk] = useState(false);
-  const go = () => { try { ['budgetree-hr-v1', 'budgetree-engage-v1', 'budgetree-session-v1'].forEach((k) => localStorage.removeItem(k)); } catch {} useApp.getState().reset(); useEngage.getState().reset(); useSession.getState().empLogout(); toast.success('Demo data reset', { description: 'Everything is back to the starting data' }); setTimeout(() => location.reload(), 400); };
+  const go = async () => { await resetCloud(); try { ['budgetree-hr-v1', 'budgetree-engage-v1', 'budgetree-session-v1'].forEach((k) => localStorage.removeItem(k)); } catch {} useApp.getState().reset(); useEngage.getState().reset(); useSession.getState().empLogout(); toast.success('Demo data reset', { description: 'Everything is back to the starting data' }); setTimeout(() => location.reload(), 400); };
   return ask ? <div className={cn('flex items-center gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700', className)}><span className="flex-1">Reset all demo data on this device?</span><button type="button" onClick={() => setAsk(false)} className="rounded-lg px-2.5 py-1.5 font-semibold text-body">Cancel</button><button type="button" onClick={go} className="rounded-lg bg-red-600 px-2.5 py-1.5 font-semibold text-white">Reset</button></div>
     : <button type="button" onClick={() => setAsk(true)} className={cn('w-full text-center text-[11px] font-semibold text-muted underline-offset-2 hover:underline', className)}>Reset demo data</button>;
 }

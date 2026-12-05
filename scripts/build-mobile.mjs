@@ -8,7 +8,7 @@ const api = 'app/api', parked = '.api-parked';
 if (existsSync(parked)) rmSync(parked, { recursive: true, force: true });
 if (existsSync(api)) renameSync(api, parked);
 try {
-  execSync('npx next build', { stdio: 'inherit', env: { ...process.env, NEXT_OUTPUT: 'export', NEXT_PUBLIC_APP_ONLY: '1' } });
+  execSync('npx next build', { stdio: 'inherit', env: { ...process.env, NEXT_OUTPUT: 'export', NEXT_PUBLIC_APP_ONLY: '1', NEXT_PUBLIC_SYNC_URL: process.env.NEXT_PUBLIC_SYNC_URL || 'https://budgetree-hr-webapp.vercel.app' } });
   console.log('\nStatic employee app ready in ./out');
 } finally {
   if (existsSync(parked)) renameSync(parked, api);

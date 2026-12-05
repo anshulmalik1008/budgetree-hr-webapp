@@ -19,6 +19,8 @@ import { toast } from 'sonner';
 import { EmployeeAppShell } from './app-shell';
 import { blocked } from '@/lib/features';
 import { missing } from '@/lib/plans';
+import { SyncBadge } from './sync-badge';
+import { resetCloud } from '@/lib/sync';
 import { UpgradeWall } from './engage/subscription';
 import { Lock, MapPinned, Plug, ToggleRight, Route, Laptop, GraduationCap, FileSignature, ScrollText, Eye, UserCheck, Inbox as InboxI, CalendarCheck as CalChk, Menu as MenuI, LayoutDashboard as LDash, Bell as BellI, ShieldCheck as ShieldI } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
@@ -221,6 +223,7 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
         <kbd className="ml-auto hidden shrink-0 rounded-md border border-line bg-soft px-1.5 text-[11px] font-semibold md:block">Ctrl K</kbd>
       </button>
       <div className="flex-1" />
+      <SyncBadge className="hidden md:inline-flex" />
       <span className={cn('hidden rounded-full px-3 py-1.5 text-[11px] font-bold xl:block', portal === 'hr' ? 'bg-brand-50 text-brand-800' : 'bg-slate-50 text-slate-700')}>{portal === 'hr' ? 'HR Admin' : 'Management'}</span>
       <ThemeToggle />
       <Link href={portal === 'hr' ? '/hr/help' : '/mgmt/copilot'} className="hidden rounded-xl border border-line bg-white p-2 transition hover:bg-soft sm:block" aria-label="Help"><HelpCircle className="h-[18px] w-[18px] text-body" /></Link>
@@ -240,7 +243,7 @@ function Topbar({ portal, onMenu, onRail }: { portal: Portal; onMenu: () => void
               <div className="px-3 py-2"><div className="text-[13px] font-bold">{acc.name}</div><div className="text-[11px] text-muted">{email || 'Signed in'} · Budgetree Technology</div></div>
               {portal === 'hr' && <button onClick={() => { setMenu(false); router.push('/hr/settings'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><Settings className="h-4 w-4" />Settings</button>}
               <button onClick={() => { setMenu(false); window.open('/app', '_blank'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><Sparkles className="h-4 w-4" />Open employee app</button>
-              <button onClick={() => { resetApp(); resetEng(); setMenu(false); toast.success('Demo data reset'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><RotateCcw className="h-4 w-4" />Reset demo data</button>
+              <button onClick={() => { resetApp(); resetEng(); resetCloud(); setMenu(false); toast.success('Demo data reset', { description: 'Reset on every connected device' }); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] hover:bg-soft"><RotateCcw className="h-4 w-4" />Reset demo data</button>
               <button onClick={() => { logout(); router.replace('/'); toast('Signed out'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Sign out</button>
             </motion.div>
           )}

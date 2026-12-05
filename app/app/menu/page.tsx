@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Avatar, cn } from '@/components/ui';
 import { useMe } from '@/components/app-ui';
 import { ResetDemo } from '@/components/app-shell';
+import { SyncBadge } from '@/components/sync-badge';
 import { useSession } from '@/lib/session';
 import { useEngage } from '@/lib/engage';
 import { useTheme } from '@/lib/theme';
@@ -48,6 +49,7 @@ export default function Menu() {
         {!G.length && <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">Nothing matches &ldquo;{q}&rdquo;</div>}
         {bye ? <div className="grid grid-cols-2 gap-2"><button onClick={() => setBye(false)} className="h-12 rounded-2xl border border-line bg-white text-sm font-semibold text-ink">Stay</button><button onClick={() => { out(); toast('Signed out'); }} className="h-12 rounded-2xl bg-red-600 text-sm font-semibold text-white">Sign out</button></div>
           : <button onClick={() => setBye(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white text-sm font-semibold text-red-600"><LogOut className="h-4 w-4" />Sign out</button>}
+        <div className="flex justify-center"><SyncBadge /></div>
         <ResetDemo />
         <div className="text-center text-[11px] text-muted">Engage · version 1.4.0</div>
       </div>

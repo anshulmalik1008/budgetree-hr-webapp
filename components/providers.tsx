@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react';
 import { useTheme, apply, resolve } from '@/lib/theme';
 import { AppShell } from './shell';
 import { PaymentGate, AddFunds, UpgradeModal } from './payments';
+import { startSync } from '@/lib/sync';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const inApp = usePathname().startsWith('/app');
   const t = useTheme();
+  useEffect(() => { startSync(); }, []);
   const mode = inApp ? (t.app || 'light') : t.admin;
   const [sys, setSys] = useState(false);
   useEffect(() => { const mq = window.matchMedia('(prefers-color-scheme: dark)'); setSys(mq.matches); const h = (e: MediaQueryListEvent) => setSys(e.matches); mq.addEventListener('change', h); return () => mq.removeEventListener('change', h); }, []);
