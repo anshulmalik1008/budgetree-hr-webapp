@@ -230,4 +230,5 @@ const SEED = () => ({
   notifs: NOTIFS.map(n => ({...n})),
   sip: null, autopay: {}, settings: {lock:true, notif:true, remind:true},
   notifyMe: {},
+  apps: {swiggy: true, uber: true}, chat: [], aiPending: null,
 });

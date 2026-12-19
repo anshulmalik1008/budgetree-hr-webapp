@@ -127,11 +127,7 @@ R.otp = p => {
   return {html, mount: el => {
     const inp = $("#oi", el), boxes = $$(".box", el), wrap = $("#otp", el), msg = $("#omsg", el), b = $("#go", el), rs = $("#resend", el);
     let left = 30, resends = 3, timer, attempts = 3, locked = false;
-    const paint = () => {
-      const v = inp.value;
-      boxes.forEach((bx, i) => { const had = bx.textContent; bx.textContent = v[i] || ""; bx.classList.toggle("f", !!v[i]); bx.classList.toggle("cur", i === v.length && document.activeElement === inp && !locked); if (v[i] && !had) { bx.classList.remove("pop"); void bx.offsetWidth; bx.classList.add("pop") } });
-      b.classList.toggle("dis", v.length < 6 || locked);
-    };
+    const paint = () => { otpPaint(wrap, inp, locked); b.classList.toggle("dis", inp.value.length < 6 || locked) };
     const tick = () => {
       clearInterval(timer);
       const draw = () => {
@@ -145,20 +141,19 @@ R.otp = p => {
     const verify = async () => {
       if (locked || inp.value.length < 6) return;
       locked = true; inp.blur(); paint();
-      wrap.classList.add("ver"); msg.innerHTML = `<span class="t-muted">Checking your code…</span>`;
+      msg.innerHTML = `<span class="t-muted">Checking your code…</span>`;
       b.innerHTML = `<span class="spin"></span> Verifying`; b.classList.remove("dis"); b.style.pointerEvents = "none";
-      await wait(1100);
-      wrap.classList.remove("ver");
+      await otpMerge(wrap); await wait(900);
       if (inp.value === "000000") {
-        attempts--; wrap.classList.add("bad");
+        attempts--; await otpDone(wrap, false); inp.value = "";
         msg.innerHTML = `<span class="t-red row" style="gap:6px">${ic("info", 16, "#E5484D")} That code didn't match · ${attempts} attempt${attempts === 1 ? "" : "s"} left</span>`;
-        b.innerHTML = "Try again"; b.style.pointerEvents = "";
-        await wait(900); wrap.classList.remove("bad"); inp.value = ""; locked = false; paint(); inp.focus(); return;
+        b.innerHTML = "Verify"; b.style.pointerEvents = ""; locked = false; paint(); inp.focus(); return;
       }
-      wrap.classList.add("okk"); clearInterval(timer); rs.innerHTML = "";
-      msg.innerHTML = `<span class="t-p b row" style="gap:6px"><span style="width:20px;height:20px;border-radius:50%;background:#5B2BE0;display:grid;place-items:center">${ic("check", 12, "#fff", 3)}</span> Verified${p.mode === "login" ? " · logging you in" : ""}</span>`;
+      clearInterval(timer); rs.innerHTML = "";
+      await otpDone(wrap, true);
+      msg.innerHTML = `<span class="t-p b">${p.mode === "login" ? "Logging you in…" : "Number verified"}</span>`;
       b.innerHTML = `${ic("check", 18, "#fff", 2.6)} Verified`;
-      await wait(700);
+      await wait(350);
       done();
     };
     const done = () => {
@@ -175,7 +170,7 @@ R.otp = p => {
     wrap.addEventListener("click", () => inp.focus());
     b.onclick = verify;
     tick(); paint();
-    const autofill = async () => { const code = "482916"; for (const c of code) { await wait(110); inp.value += c; paint() } verify() };
+    const autofill = async () => { const code = "482916"; for (const c of code) { await wait(140); inp.value += c; paint() } await wait(250); verify() };
     setTimeout(() => {
       if (!email && S.perms.sms == null) permDialog("sms", ok => { if (ok) { msg.innerHTML = `<span class="t-muted">Reading OTP from SMS…</span>`; setTimeout(autofill, 700) } else inp.focus() });
       else if (!email && S.perms.sms === "allowed") { msg.innerHTML = `<span class="t-muted">Reading OTP from SMS…</span>`; setTimeout(autofill, 900) }

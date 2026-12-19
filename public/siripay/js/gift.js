@@ -1,8 +1,9 @@
 /* Gift cards: store, brand, cart, unwrap, my cards, send a gift */
 R.gifthome = () => {
   const active = S.cards.filter(c => c.status === "Active");
-  const html = `${sb()}<div class="hdr left"><h2>Gift</h2><button class="ibtn" onclick="go('mycards')" aria-label="My cards">${ic("history", 19)}</button>${cartBtn()}</div>
+  const html = `${sb()}<div class="hdr left"><h2>Gift cards</h2><button class="ibtn" onclick="go('mycards')" aria-label="My cards">${ic("card", 19)}</button>${cartBtn()}</div>
   <div class="scroll"><div class="pad">
+    <div class="search rv" style="margin-bottom:14px" onclick="go('store')">${ic("search", 19)}<span style="color:var(--faint)">Search ${BRANDS.length > 20 ? "500+" : ""} brands</span></div>
     <div class="rv" style="border-radius:26px;overflow:hidden;position:relative;height:200px;background:#1E1046 url(${IMG.p("occ_birthday")}) right center/cover;color:#fff;padding:20px">
       <div style="position:absolute;inset:0;background:linear-gradient(90deg,#1E1046 35%,rgba(30,16,70,.2))"></div>
       <div style="position:relative"><div class="cap" style="color:#CBBFF2">SiriPay Gift</div><div class="h2" style="margin:8px 0 6px;max-width:220px;line-height:1.15">Send a gift they'll actually love</div><div class="xs" style="opacity:.75">Themes · brand cards · share on WhatsApp</div>
@@ -12,7 +13,9 @@ R.gifthome = () => {
       <div class="card rv" style="flex:1;padding:14px;cursor:pointer" onclick="go('store')"><span class="ico-box">${ic("bag", 19)}</span><div class="b small" style="margin-top:10px">Buy gift cards</div><div class="xs t-muted">500+ brands · up to 16% off</div></div>
       <div class="card rv" style="flex:1;padding:14px;cursor:pointer;animation-delay:.05s" onclick="go('mycards')"><span class="ico-box dk">${ic("card", 19)}</span><div class="b small" style="margin-top:10px">My gift cards</div><div class="xs t-muted">${active.length} active · ${inr(active.reduce((a, c) => a + c.v, 0))}</div></div>
     </div>
-    <div class="sec-h"><span class="h3">Pick an occasion</span><span class="xs t-muted">${OCCASIONS.length} occasions</span></div>
+    <div class="sec-h"><span class="h3">Popular brands</span><a onclick="go('store')">See all</a></div>
+    <div class="grid3">${["amazon", "myntra", "swiggy", "pvr", "flipkart", "zomato"].map((id, i) => `<div class="rv" style="cursor:pointer;animation-delay:${i * .03}s" onclick="go('brand',{id:'${id}'})">${cardImg(id)}<div class="xs b" style="margin-top:6px">${brand(id).short || brand(id).name}</div><div class="xs t-p b">Save ${brand(id).off}%</div></div>`).join("")}</div>
+    <div class="sec-h"><span class="h3">Send a gift · pick an occasion</span><span class="xs t-muted">${OCCASIONS.length} occasions</span></div>
     <div class="grid3">${OCCASIONS.map((o, i) => `<div class="ph g-tile rv" style="aspect-ratio:.8;background-image:url(${IMG.p(o.ph)});animation-delay:${i * .03}s" onclick="go('giftcreate',{occ:'${o.k}'})"><div class="ph-l"><b style="font-size:13px">${o.k}</b></div></div>`).join("")}</div>
     <div style="height:24px"></div>
   </div></div>`;
@@ -163,7 +166,10 @@ function cartQty(i, d) { S.cart[i].q += d; if (S.cart[i].q <= 0) return cartRemo
 function cartRemove(i) { const el = $("#ci" + i); const it = S.cart[i]; const go2 = () => { S.cart.splice(i, 1); save(); markDirty(); refresh(); toast("Removed from cart", `${brand(it.id).name} · ${inr(it.v)}`, "trash") }; if (el) { el.style.transition = "all .3s"; el.style.transform = "translateX(-110%)"; el.style.opacity = 0; setTimeout(go2, 280) } else go2() }
 function checkoutCart() {
   const m = cartMath(), items = S.cart.map(c => ({...c}));
-  pay({amount: m.total, sub: `${cartCount()} gift cards · offer &amp; coins applied`, art: IMG.c(items[0].id), coinWhy: "Gift cards", onSuccess: r => {
+  pay({amount: m.total, sub: `${cartCount()} gift cards · offer &amp; coins applied`, art: IMG.c(items[0].id), coinWhy: "Gift cards",
+    items: items.map(c => ({img: IMG.c(c.id), t: `${brand(c.id).short || brand(c.id).name} gift card`, s: `${inr(c.v)} × ${c.q}`, amt: priceAfter(c.v, brand(c.id).off) * c.q})),
+    rows: [["Card value", inr(m.value)], ["Brand discounts", "− " + inr(m.disc), "t-p"], ["Best offer · WELCOME2", "− " + inr(m.coupon), "t-p"]].concat(m.coinRs ? [["SiriPay Coins", "− " + inr(m.coinRs), "t-p"]] : []),
+    onSuccess: r => {
     S.coins -= m.coins; if (m.coins) addLedger("SiriPay Coins used", "Gift card order", -m.coins, "coin", true);
     const cards = issueCards(items, r.via); S.cart = []; save();
     go("unwrap", {cards}, {replace: true});

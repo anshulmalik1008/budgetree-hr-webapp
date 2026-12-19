@@ -98,7 +98,7 @@ function tab(name) { go(name, {}, {reset: true, anim: "fade"}) }
 function refreshEntry(entry) {
   const sc = entry.el.querySelector(".scroll"); const top = sc ? sc.scrollTop : 0;
   const fresh = build(entry.name, entry.params);
-  entry.el.className = fresh.className; entry.el.innerHTML = fresh.innerHTML; entry.el._mount = fresh._mount;
+  entry.el.className = fresh.className + ' static'; entry.el.innerHTML = fresh.innerHTML; entry.el._mount = fresh._mount;
   mount(entry);
   const sc2 = entry.el.querySelector(".scroll"); if (sc2) sc2.scrollTop = top;
 }
@@ -106,10 +106,10 @@ function refresh() { const t = stack[stack.length - 1]; if (t) refreshEntry(t); 
 function markDirty() { stack.forEach(s => s.dirty = true) }
 
 function navBar(active) {
-  const items = [["home","home","Home"],["gifthome","gift","Gift"],["assistant","sparkle","Assistant"],["orders","receipt","Orders"],["profile","person","Profile"]];
-  return `<nav class="nav">${items.map(([k, i, l]) => k === "assistant"
-    ? `<button onclick="assistant()" aria-label="Assistant"><span class="mid">${ic("sparkle", 22, "#fff")}</span><span style="margin-top:2px">${l}</span></button>`
-    : `<button class="${active === k ? "on" : ""}" onclick="${active === k ? "scrollTopNow()" : `tab('${k}')`}">${ic(i, 23)}<span>${l}</span></button>`).join("")}</nav>`;
+  const items = [["home", "home", "Home"], ["gifthome", "gift", "Gift cards"], ["ai", "sparkle", "SiriPay AI"], ["orders", "receipt", "Orders"], ["profile", "person", "Profile"]];
+  return `<nav class="nav">${items.map(([k, i, l]) => k === "ai"
+    ? `<button class="navai" onclick="go('ai')" aria-label="SiriPay AI"><span class="mid">${ic("sparkle", 24, "#fff", 1.8)}</span><span class="lb">${l}</span></button>`
+    : `<button class="${active === k ? "on" : ""}" onclick="${active === k ? "scrollTopNow()" : `tab('${k}')`}" aria-label="${l}"><span class="nb">${ic(i, 22, "currentColor", active === k ? 2.1 : 1.8)}</span><span class="lb">${l}</span></button>`).join("")}</nav>`;
 }
 function scrollTopNow() { const sc = stack[stack.length - 1]?.el.querySelector(".scroll"); sc && sc.scrollTo({top: 0, behavior: "smooth"}) }
 
@@ -232,57 +232,21 @@ function addLedger(t, s, a, icn, coin) { S.ledger.unshift({day: "Today", t, s: `
 function earnCoins(n, why) { if (!n) return; S.coins += n; addLedger("SiriPay Coins earned", why, n, "coin", true) }
 function notify(n) { S.notifs.unshift({...n, ago: "Now", unread: true}) }
 
-/* ---------- payment (shared by every vertical) ---------- */
-let PAY = null;
-function pay(o) { PAY = {useWallet: S.wallet > 0, method: "gpay", ...o}; go("payment") }
-R.payment = () => {
-  const o = PAY;
-  const w = Math.min(S.wallet, o.amount);
-  const html = `${sb()}${hdr("Payment")}
-  <div class="scroll"><div class="pad">
-    <div class="rv" style="border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#2A1471,#5B2BE0);position:relative;overflow:hidden;margin-top:4px">
-      <div class="small" style="opacity:.75">Amount to pay</div>
-      <div style="font-size:34px;font-weight:700;letter-spacing:-1px;margin:4px 0" id="payAmt">${inr(o.amount)}</div>
-      <div class="xs" style="opacity:.75;max-width:60%">${o.sub || ""}</div>
-      ${o.art ? `<img src="${o.art}" style="position:absolute;right:-6px;top:18px;width:120px;border-radius:12px;transform:rotate(-8deg);box-shadow:0 12px 24px rgba(0,0,0,.35)">` : ""}
-    </div>
-    <div class="sec-h"><span class="h3">SiriPay wallet</span></div>
-    <div class="card rv" style="animation-delay:.05s">
-      <div class="li" onclick="PAY.useWallet=!PAY.useWallet;refresh()"><span class="ico-box dk">${ic("wallet", 20)}</span><div class="grow"><div class="tt">Wallet balance</div><div class="st">${inr(S.wallet, 2)} available</div></div>${toggle(o.useWallet && S.wallet > 0, "")}</div>
-      ${o.useWallet && w > 0 ? `<div class="li"><span class="coin"></span><div class="grow"><div class="tt">Wallet used</div><div class="st">${o.amount - w > 0 ? "Pay the rest by UPI or card" : "Fully paid from wallet"}</div></div><b class="t-p">− ${inr(w)}</b></div>` : ""}
-    </div>
-    ${o.amount - (o.useWallet ? w : 0) > 0 ? `
-    <div class="sec-h"><span class="h3">UPI</span></div>
-    <div class="card p16 rv" style="animation-delay:.1s"><div class="grid4">${[["gpay","GPay","#4285F4"],["phonepe","PhonePe","#5F259F"],["paytm","Paytm","#00B9F1"],["upi","Any UPI","#14111F"]].map(([k, n, c]) => `
-      <button onclick="PAY.method='${k}';refresh()" style="display:flex;flex-direction:column;align-items:center;gap:7px"><span style="width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:11px;color:${c};background:#fff;box-shadow:${o.method === k ? "0 0 0 2px #5B2BE0" : "inset 0 0 0 1px #E7E4EF"};transition:.2s">${n.split(" ")[0]}</span><span class="xs ${o.method === k ? "bb t-p" : "t-muted"}">${n}</span></button>`).join("")}</div></div>
-    <div class="sec-h"><span class="h3">Cards &amp; more</span></div>
-    <div class="card list rv" style="animation-delay:.15s">
-      <div class="li" onclick="PAY.method='card';refresh()">${ic("card", 22, "#3A3550")}<div class="grow"><div class="tt">Credit / Debit card</div><div class="st">Visa •••• 4417</div></div><span class="radio ${o.method === "card" ? "on" : ""}"></span></div>
-      <div class="li" onclick="PAY.method='nb';refresh()">${ic("building", 22, "#3A3550")}<div class="grow"><div class="tt">Net banking</div><div class="st">All major banks</div></div><span class="radio ${o.method === "nb" ? "on" : ""}"></span></div>
-    </div>` : ""}
-    <div style="height:20px"></div>
-  </div></div>
-  <div class="cta solid"><button class="btn btn-ink" id="payBtn">${payLabel()}</button><div class="xs t-faint" style="text-align:center;margin-top:8px;display:flex;gap:5px;justify-content:center">${ic("lock", 12)} 100% secure · PCI-DSS · RBI compliant</div></div>`;
-  return {html, mount: el => { $("#payBtn", el).onclick = () => doPay(el) }};
-};
-function payLabel() {
-  const o = PAY, w = o.useWallet ? Math.min(S.wallet, o.amount) : 0, rest = o.amount - w;
-  if (rest <= 0) return `Pay ${inr(o.amount)} from wallet`;
-  const m = {gpay:"GPay", phonepe:"PhonePe", paytm:"Paytm", upi:"UPI", card:"card", nb:"net banking"}[o.method];
-  return `Pay ${inr(rest)} with ${m}`;
-}
-async function doPay(el) {
-  const b = $("#payBtn", el); b.innerHTML = `<span class="spin"></span> Processing payment`; b.style.pointerEvents = "none";
-  await wait(1500);
-  const o = PAY, w = o.useWallet ? Math.min(S.wallet, o.amount) : 0;
-  S.wallet -= w;
-  const via = w >= o.amount ? "SiriPay Wallet" : w > 0 ? `Wallet + ${({gpay:"GPay",phonepe:"PhonePe",paytm:"Paytm",upi:"UPI",card:"Card",nb:"Net banking"})[o.method]}` : ({gpay:"GPay · UPI",phonepe:"PhonePe · UPI",paytm:"Paytm · UPI",upi:"UPI",card:"Visa •••• 4417",nb:"Net banking"})[o.method];
-  const coins = Math.max(1, Math.round(o.amount / 100));
-  earnCoins(coins, o.coinWhy || "Payment");
-  o.onSuccess({via, coins, wallet: w});
-  save(); markDirty();
-}
+/* payment lives in js/razorpay.js */
 
+/* shared OTP behaviour (matches the reel: roll-in digits, merge, sweep, verified pill) */
+function otpPaint(wrap, inp, locked) {
+  const v = inp.value, focused = document.activeElement === inp;
+  $$(".box", wrap).forEach((bx, i) => { const d = v[i] || ""; if ((bx.dataset.d || "") !== d) { bx.dataset.d = d; bx.innerHTML = d ? `<span>${d}</span>` : "" } bx.classList.toggle("f", !!d); bx.classList.toggle("cur", i === v.length && focused && !locked) });
+}
+async function otpMerge(wrap) { wrap.classList.remove("bad"); wrap.classList.add("merge"); await wait(420); wrap.insertAdjacentHTML("beforeend", `<i class="sweep"></i>`) }
+async function otpDone(wrap, ok) {
+  $$(".sweep", wrap).forEach(x => x.remove());
+  if (ok) { wrap.insertAdjacentHTML("beforeend", `<div class="donepill">${ic("check", 20, "#fff", 3)} Verified</div>`); await wait(750); return }
+  wrap.classList.remove("merge"); await wait(300); wrap.classList.add("bad");
+  $$(".box span", wrap).forEach((s, i) => s.style.animation = `digOut .32s ${.5 + i * .05}s forwards`);
+  await wait(1000); wrap.classList.remove("bad"); $$(".box", wrap).forEach(b => { b.dataset.d = ""; b.innerHTML = "" });
+}
 /* universal success screen */
 R.success = p => {
   const html = `${sb()}<div class="scroll"><div class="succ">
@@ -302,6 +266,13 @@ R.success = p => {
 const App = {
   start() {
     go(S.auth ? "home" : "splash", {}, {anim: "fade"});
+    // warm the image cache so tiles never pop in
+    setTimeout(() => {
+      const ph = new Set(["mobile", "gift", "flights", "gold", "silver", "electricity", "villa", "resort", "holidays", "hotels", "rooftop", "spa", "travel", "occ_birthday"]);
+      [...SERVICES.shop, ...SERVICES.pay, ...SERVICES.travel, ...SERVICES.soon].forEach(x => ph.add(x.ph)); OCCASIONS.forEach(o => ph.add(o.ph)); VENUES.forEach(v => ph.add(v.ph)); GIFT_CATS.forEach(g => ph.add(g.photo));
+      const urls = [...ph].map(IMG.p).concat(BRANDS.map(b => IMG.c(b.id)));
+      let k = 0; const next = () => { const batch = urls.slice(k, k + 6); k += 6; if (!batch.length) return; Promise.all(batch.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u }))).then(next) }; next();
+    }, 300);
     $("#avatarInput").addEventListener("change", e => {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
