@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#2A1471">
+<title>SiriPay - Gift cards, recharge, travel and gold</title>
+<link rel="icon" href="assets/fav.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <img src="assets/wordmark.png" alt="SiriPay" class="side-logo">
+    <h1>The SiriPay app</h1>
+    <p>Gift cards from 500+ brands, recharge and bills, flights, hotels, experiences and digital gold - in one premium app.</p>
+    <ul>
+      <li><b>Try anything.</b> Every button works.</li>
+      <li><b>OTP:</b> type any 6 digits. Use 000000 to see the wrong-code state.</li>
+      <li><b>Your changes stay.</b> Buy something and it shows in Orders and your wallet.</li>
+    </ul>
+    <button class="side-reset" onclick="App.resetDemo()">Restart the demo</button>
+  </aside>
+  <div class="device">
+    <div class="device-notch"></div>
+    <div id="app" class="app"></div>
+  </div>
+</div>
+<input type="file" id="avatarInput" accept="image/*" hidden>
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/home.js"></script>
+<script src="js/gift.js"></script>
+<script src="js/bills.js"></script>
+<script src="js/travel.js"></script>
+<script src="js/gold.js"></script>
+<script src="js/account.js"></script>
+<script>App.start();</script>
+</body>
+</html>
