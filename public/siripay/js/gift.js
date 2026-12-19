@@ -62,7 +62,7 @@ R.brand = p => {
     <div class="small b" style="margin:14px 0 10px">Card value</div>
     <div class="row" id="vals" style="gap:8px;flex-wrap:wrap">${b.vals.map(v => `<button class="chip" data-v="${v}" style="flex:1;justify-content:center;height:46px;font-size:14px">${inr(v)}</button>`).join("")}<button class="chip" data-v="c" style="flex:1;justify-content:center;height:46px;font-size:14px">Custom</button></div>
     <div id="cust" style="display:none;margin-top:10px"><div class="inp"><span class="pre">₹</span><input id="cv" inputmode="numeric" placeholder="Enter ₹100 to ₹10,000"></div><div class="hint" id="ch"></div></div>
-    <div class="row" style="margin-top:16px;background:var(--pl);border-radius:16px;padding:12px 14px">${ic("tag", 20, "#5B2BE0")}<div><div class="small b" style="color:var(--pd)">Best coupon + SiriPay Coins applied in cart</div><div class="xs t-p">Nothing to type, we pick the best saving for you</div></div></div>
+    <div class="row" style="margin-top:16px;background:var(--pl);border-radius:16px;padding:12px 14px">${ic("tag", 20, "#5B2BE0")}<div><div class="small b" style="color:var(--pd)">Best offer applied automatically</div><div class="xs t-p">Pay up to the full amount with SiriPay Coins</div></div></div>
     <div class="card" style="margin-top:14px">
       ${[["How to use", `<ol style="padding-left:18px;display:grid;gap:6px"><li>Open the ${esc(b.short || b.name)} app and go to Gift Cards</li><li>Tap Add Gift Card and enter card number &amp; PIN</li><li>Balance is added instantly to your account</li></ol>`], ["Where it works", esc(b.where) + " · all of India"], ["Validity & terms", "Valid for 12 months from purchase. Cannot be exchanged for cash. Multiple cards can be used on one order."]].map(([q, a], i) => `<div class="acc ${i ? "" : "open"}" style="${i ? "border-top:1px solid #F0EEF5" : ""}"><div class="q">${q}${ic("plus", 18, "#6E6982")}</div><div class="a">${a}</div></div>`).join("")}
     </div>
@@ -107,7 +107,7 @@ function addToCart(id, v, fromImg) {
 }
 function buyNow(id, v) {
   const b = brand(id), price = priceAfter(v, b.off);
-  pay({amount: price, sub: `${b.short || b.name} gift card · ${inr(v)}`, art: IMG.c(id), coinWhy: "Gift card", onSuccess: r => {
+  pay({coinFull: true, amount: price, sub: `${b.short || b.name} gift card · ${inr(v)}`, art: IMG.c(id), coinWhy: "Gift card", onSuccess: r => {
     const cards = issueCards([{id, v, q: 1}], r.via); go("unwrap", {cards}, {replace: true});
   }});
 }
@@ -131,8 +131,7 @@ function cartMath(useCoins = S.useCoins !== false) {
   const disc = S.cart.reduce((a, c) => a + (c.v - priceAfter(c.v, brand(c.id).off)) * c.q, 0);
   const after = value - disc;
   const coupon = S.cart.length ? Math.min(250, Math.round(after * .02)) : 0;
-  const coins = useCoins && S.cart.length ? Math.min(S.coins, 250, Math.max(0, (after - coupon) * 10)) : 0;
-  const coinRs = Math.round(coins / 10);
+  const coins = 0, coinRs = 0;
   return {value, disc, coupon, coins, coinRs, total: Math.max(0, after - coupon - coinRs)};
 }
 R.cart = () => {
@@ -152,7 +151,6 @@ R.cart = () => {
       <div class="row" style="gap:0;background:#F3F1F8;border-radius:10px"><button style="width:32px;height:30px;display:grid;place-items:center" onclick="cartQty(${i},-1)">${ic("minus", 14)}</button><b class="small" style="width:22px;text-align:center">${c.q}</b><button style="width:32px;height:30px;display:grid;place-items:center" onclick="cartQty(${i},1)">${ic("plus", 14)}</button></div></div>
       <button class="xs t-p b row" style="gap:4px;margin-top:6px" onclick="GF.pack=null;GF.brand='${c.id}';GF.v=${c.v};go('giftcreate',{occ:'Birthday'})">${ic("gift", 13, "#5B2BE0")} Send as gift</button></div></div>` }).join("")}
     <div class="row" style="padding:12px 14px;border-radius:16px;border:1.5px dashed #B9A6F5;background:#FBFAFF">${ic("tag", 20, "#5B2BE0")}<div style="flex:1"><div class="small b" style="color:var(--pd)">Best offer auto-applied</div><div class="xs t-p">WELCOME2 · you save ${inr(m.coupon)}</div></div><span class="pill">${ic("check", 12, "#5B2BE0", 2.4)} Applied</span></div>
-    <div class="card" style="margin-top:10px"><div class="li" onclick="S.useCoins=${!(S.useCoins !== false)};save();refresh()">${coinIc(26)}<div class="grow"><div class="tt">Use ${Math.min(S.coins, 250)} SiriPay Coins</div><div class="st">− ${inr(Math.round(Math.min(S.coins, 250) / 10))}</div></div>${toggle(S.useCoins !== false, "")}</div></div>
     <div class="card p16" style="margin-top:10px"><div class="b" style="margin-bottom:6px">Bill summary</div>
       <div class="kv"><span>Card value (${cartCount()} cards)</span><b>${inr(m.value)}</b></div><div class="kv"><span>Brand discounts</span><b class="t-p">− ${inr(m.disc)}</b></div><div class="kv"><span>Coupon WELCOME2</span><b class="t-p">− ${inr(m.coupon)}</b></div>${m.coinRs ? `<div class="kv"><span>SiriPay Coins</span><b class="t-p">− ${inr(m.coinRs)}</b></div>` : ""}
       <div class="kv total"><span style="color:var(--ink)">To pay</span><span>${inr(m.total)}</span></div>
@@ -166,11 +164,11 @@ function cartQty(i, d) { S.cart[i].q += d; if (S.cart[i].q <= 0) return cartRemo
 function cartRemove(i) { const el = $("#ci" + i); const it = S.cart[i]; const go2 = () => { S.cart.splice(i, 1); save(); markDirty(); refresh(); toast("Removed from cart", `${brand(it.id).name} · ${inr(it.v)}`, "trash") }; if (el) { el.style.transition = "all .3s"; el.style.transform = "translateX(-110%)"; el.style.opacity = 0; setTimeout(go2, 280) } else go2() }
 function checkoutCart() {
   const m = cartMath(), items = S.cart.map(c => ({...c}));
-  pay({amount: m.total, sub: `${cartCount()} gift cards · offer &amp; coins applied`, art: IMG.c(items[0].id), coinWhy: "Gift cards",
+  pay({coinFull: true, amount: m.total, sub: `${cartCount()} gift cards · offer &amp; coins applied`, art: IMG.c(items[0].id), coinWhy: "Gift cards",
     items: items.map(c => ({img: IMG.c(c.id), t: `${brand(c.id).short || brand(c.id).name} gift card`, s: `${inr(c.v)} × ${c.q}`, amt: priceAfter(c.v, brand(c.id).off) * c.q})),
     rows: [["Card value", inr(m.value)], ["Brand discounts", "− " + inr(m.disc), "t-p"], ["Best offer · WELCOME2", "− " + inr(m.coupon), "t-p"]].concat(m.coinRs ? [["SiriPay Coins", "− " + inr(m.coinRs), "t-p"]] : []),
     onSuccess: r => {
-    S.coins -= m.coins; if (m.coins) addLedger("SiriPay Coins used", "Gift card order", -m.coins, "coin", true);
+    
     const cards = issueCards(items, r.via); S.cart = []; save();
     go("unwrap", {cards}, {replace: true});
   }});
@@ -320,7 +318,7 @@ R.giftpreview = () => {
     <div class="row xs t-muted" style="margin-top:12px;gap:8px">${ic("info", 15)} You'll get a link to share on WhatsApp, SMS or email</div>
   </div></div>
   <div class="cta"><button class="btn btn-p" id="gp">Pay ${inr(price)}</button></div>`;
-  return {html, mount: el => { $("#gp", el).onclick = () => pay({amount: price, sub: `${name} for ${esc(GF.to)}`, art: IMG.c(giftArt()[0]), coinWhy: "Gift", onSuccess: r => {
+  return {html, mount: el => { $("#gp", el).onclick = () => pay({coinFull: true, amount: price, sub: `${name} for ${esc(GF.to)}`, art: IMG.c(giftArt()[0]), coinWhy: "Gift", onSuccess: r => {
     S.cards.unshift({id: giftArt()[0], v: GF.v, no: "GIFT " + Math.floor(Math.random() * 1e8), pin: "-", exp: "19 Dec 2027", status: "Gifted", to: GF.to});
     addOrder({id: rid(), cat: "gift", t: `${name} · gift to ${GF.to}`, s: `Gift · ${GF.occ}`, amt: price, st: "Sent", vis: ["card", giftArt()[0]], via: r.via});
     addLedger(`Gift to ${GF.to}`, GF.occ, -price, "gift"); save();

@@ -27,7 +27,7 @@ const cartBtn = () => `<button class="ibtn" onclick="go('cart')" aria-label="Car
 const cartCount = () => S.cart.reduce((a, c) => a + c.q, 0);
 const cardImg = (id, cls = "") => `<div class="gc ${cls}"><img src="${IMG.c(id)}" alt="${esc(brand(id)?.name || id)}" loading="lazy"></div>`;
 const photo = (k, style = "", inner = "", cls = "") => `<div class="ph ${cls}" style="background-image:url(${IMG.p(k)});${style}">${inner}</div>`;
-const coinIc = (s = 24) => `<span class="coin" style="width:${s}px;height:${s}px">24K</span>`;
+const coinIc = (s = 24) => `<span class="coin" style="width:${s}px;height:${s}px"><img src="assets/fav.svg" style="width:62%;height:62%;filter:saturate(0) brightness(.55) sepia(1) hue-rotate(5deg) saturate(3)"></span>`;
 const toggle = (on, onclick) => `<div class="tg ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" onclick="${onclick}"></div>`;
 function statusPill(st) {
   const cls = {Refunded:"red", Cancelled:"red", Failed:"red", Upcoming:"amb", Pending:"amb"}[st] || "";
@@ -256,7 +256,7 @@ R.success = p => {
     <div class="small t-muted rv" style="animation-delay:.4s">${p.sub || ""}</div>
   </div><div class="pad">
     <div class="card p16 rv" style="animation-delay:.45s">${(p.rows || []).map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("")}</div>
-    ${p.coins ? `<div class="coinbox rv" style="margin-top:14px;animation-delay:.5s">${coinIc()}<div>${p.coins} SiriPay Coins earned<div class="xs" style="font-weight:500;opacity:.75">Added to your wallet</div></div></div>` : ""}
+    ${p.coins > 0 ? `<div class="coinbox rv" style="margin-top:14px;animation-delay:.5s">${coinIc()}<div>You won ${p.coins} SiriPay Coins<div class="xs" style="font-weight:500;opacity:.75">Use them on your next gift card</div></div></div>` : ""}
   </div></div>
   <div class="cta"><div class="btn-row"><button class="btn btn-w" onclick="${p.secondaryGo || "toast('Receipt downloaded','Saved to your Downloads','download')"}">${p.secondary || ic("share", 18) + " Receipt"}</button><button class="btn btn-p" onclick="${p.primaryGo || "tab('home')"}">${p.primary || "Done"}</button></div></div>`;
   return {html, mount: () => setTimeout(() => confetti(), 250)};

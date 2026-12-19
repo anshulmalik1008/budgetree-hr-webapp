@@ -189,7 +189,7 @@ const SEED = () => ({
   v: 3,
   auth: false, onboarded: false,
   user: {name:"Anshul Malik", phone:"9876543210", email:"anshul.malik@gmail.com", avatar:null, dob:null},
-  wallet: 1240, coins: 250, saved: 1286,
+  wallet: 0, coins: 1240, saved: 1286,
   perms: {location:null, contacts:null, sms:null},
   cart: [{id:"myntra", v:5000, q:1}, {id:"swiggy", v:1000, q:1}, {id:"pvr", v:500, q:1}],
   gold: 2.384, silver: 48.2,

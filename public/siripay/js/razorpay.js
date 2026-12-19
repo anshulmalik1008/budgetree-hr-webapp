@@ -6,8 +6,9 @@ const secured = (light) => `<div class="rz-sec" style="${light ? "color:#CBBFF2"
 const upiIc = (k, sel) => { const a = UPI_APPS.find(x => x[0] === k); return `<button class="upi ${sel ? "on" : ""}" data-upi="${k}"><span><i style="background:${a[2]}">${a[3]}</i></span>${a[1]}</button>` };
 
 /* o: {amount, sub, items?:[{img,t,s,amt}], rows?:[[k,v,cls]], art, coinWhy, onSuccess, useWallet?} */
-function pay(o) { PAY = {useWallet: o.useWallet !== false && S.wallet > 0, ...o}; go("payment") }
-const payWallet = () => PAY.useWallet ? Math.min(S.wallet, PAY.amount) : 0;
+function pay(o) { PAY = {useWallet: o.useWallet !== false && S.coins > 0, ...o}; go("payment") }
+const coinCap = () => PAY.coinFull ? PAY.amount : Math.floor(PAY.amount * .10);
+const payWallet = () => PAY.useWallet ? Math.min(S.coins, coinCap()) : 0;
 const payRest = () => PAY.amount - payWallet();
 
 R.payment = () => {
@@ -17,14 +18,14 @@ R.payment = () => {
   <div class="scroll"><div class="pad">
     <div class="card list rv">${items.map(i => `<div class="li" style="cursor:default">${i.img ? `<img src="${i.img}" style="width:58px;height:38px;border-radius:8px;object-fit:cover">` : `<span class="ico-box">${ic(i.ic || "receipt", 19)}</span>`}<div class="grow"><div class="tt" style="font-size:13.5px">${i.t}</div>${i.s ? `<div class="st">${i.s}</div>` : ""}</div><b class="small">${inr(i.amt)}</b></div>`).join("")}</div>
     ${o.rows ? `<div class="card p16 rv" style="margin-top:12px;animation-delay:.05s">${o.rows.map(([k, v, c]) => `<div class="kv"><span>${k}</span><b class="${c || ""}">${v}</b></div>`).join("")}<div class="kv total"><span style="color:var(--ink)">Order total</span><span>${inr(o.amount)}</span></div></div>` : ""}
-    <div class="card rv" style="margin-top:12px;animation-delay:.1s"><div class="li" id="wt"><span class="ico-box dk">${ic("wallet", 20)}</span><div class="grow"><div class="tt">Use SiriPay wallet</div><div class="st ${w ? "t-p b" : ""}">${inr(S.wallet)} available${w ? ` · − ${inr(w)}` : ""}</div></div>${toggle(o.useWallet && S.wallet > 0, "")}</div></div>
-    ${rest > 0 ? `<div class="row rv" style="margin-top:12px;background:var(--pl);border-radius:16px;padding:13px 14px;animation-delay:.15s">${ic("shield", 22, "#5B2BE0")}<div><div class="small b" style="color:var(--pd)">You'll pay ${inr(rest)} on Razorpay</div><div class="xs t-p">UPI, cards, netbanking, wallets &amp; EMI</div></div></div>` : `<div class="row rv" style="margin-top:12px;background:var(--pl);border-radius:16px;padding:13px 14px">${ic("check", 20, "#5B2BE0", 2.4)}<div class="small b" style="color:var(--pd)">Fully covered by your SiriPay wallet</div></div>`}
+    <div class="card rv" style="margin-top:12px;animation-delay:.1s"><div class="li" id="wt">${coinIc(40)}<div class="grow"><div class="tt">Use SiriPay Coins</div><div class="st ${w ? "t-p b" : ""}">${S.coins.toLocaleString("en-IN")} coins${w ? ` · − ${inr(w)}` : ""}</div></div>${toggle(o.useWallet && S.coins > 0, "")}</div><div class="xs t-muted" style="padding:0 16px 12px;margin-top:-4px">${o.coinFull ? "Gift cards: coins can pay the full amount" : `Coins can cover up to 10% here (${inr(coinCap())})`}</div></div>
+    ${rest > 0 ? `<div class="row rv" style="margin-top:12px;background:var(--pl);border-radius:16px;padding:13px 14px;animation-delay:.15s">${ic("shield", 22, "#5B2BE0")}<div><div class="small b" style="color:var(--pd)">You'll pay ${inr(rest)} on Razorpay</div><div class="xs t-p">UPI, cards, netbanking, wallets &amp; EMI</div></div></div>` : `<div class="row rv" style="margin-top:12px;background:var(--pl);border-radius:16px;padding:13px 14px">${ic("check", 20, "#5B2BE0", 2.4)}<div class="small b" style="color:var(--pd)">Fully paid with SiriPay Coins</div></div>`}
     <div style="height:20px"></div>
   </div></div>
-  <div class="cta solid" style="padding-bottom:4px"><button class="btn btn-p" id="pb">${rest > 0 ? `Pay ${inr(rest)}` : `Pay ${inr(o.amount)} from wallet`}</button>${secured()}</div>`;
+  <div class="cta solid" style="padding-bottom:4px"><button class="btn btn-p" id="pb">${rest > 0 ? `Pay ${inr(rest)}` : `Pay with ${o.amount.toLocaleString("en-IN")} coins`}</button>${secured()}</div>`;
   return {html, mount: el => {
-    $("#wt", el).onclick = () => { if (!S.wallet) return toast("Wallet is empty", "Add money from Home", "wallet"); PAY.useWallet = !PAY.useWallet; refresh() };
-    $("#pb", el).onclick = () => payRest() > 0 ? go("rzp", {}, {anim: "up"}) : go("rzproc", {method: "SiriPay wallet"}, {anim: "fade"});
+    $("#wt", el).onclick = () => { if (!S.coins) return toast("No SiriPay Coins yet", "You'll get them as refunds and rewards", "info"); PAY.useWallet = !PAY.useWallet; refresh() };
+    $("#pb", el).onclick = () => payRest() > 0 ? go("rzp", {}, {anim: "up"}) : go("rzproc", {method: "SiriPay Coins"}, {anim: "fade"});
   }};
 };
 
@@ -167,7 +168,7 @@ R.rzfail = p => {
     <div style="width:108px;height:108px;border-radius:50%;background:#FFEDEE;display:grid;place-items:center;margin:20px auto 0;animation:tickIn .5s var(--spring)"><div style="width:72px;height:72px;border-radius:50%;background:#E5484D;display:grid;place-items:center">${ic("x", 34, "#fff", 2.8)}</div></div>
     <div class="h2" style="margin-top:22px">Payment failed</div><div class="small t-muted" style="margin-top:4px">${esc(p.reason)}</div>
     <div class="card p16" style="margin-top:20px;text-align:left">${[["Amount", inr(payRest())], ["Method", p.method], ["Payment ID", "pay_" + Math.random().toString(36).slice(2, 16)]].map(([k, v]) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
-    <div class="row small" style="margin-top:12px;background:#FFF8E6;border:1px solid #F3E3B5;border-radius:16px;padding:13px 14px;color:#5B4210;text-align:left">${ic("shield", 20, "#B7791F")}<div><b>If money was debited, it'll be refunded</b><div class="xs">automatically within 5-7 working days</div></div></div>
+    <div class="row small" style="margin-top:12px;background:#FFF8E6;border:1px solid #F3E3B5;border-radius:16px;padding:13px 14px;color:#5B4210;text-align:left">${ic("shield", 20, "#B7791F")}<div><b>If money was debited, you get it back</b><div class="xs">Instantly as SiriPay Coins, or to your bank in 5-7 days</div></div></div>
     <div class="xs t-muted" style="margin-top:14px">Your order and coins are saved</div>
   </div></div>
   <div class="cta"><button class="btn btn-p" onclick="retryPay()">Retry ${inr(payRest())}</button><button class="btn btn-w" style="margin-top:10px" onclick="abandonPay()">Pay later</button></div>`;
@@ -178,9 +179,9 @@ function retryPay() { const i = rzStackBase(); stack.splice(i + 1).forEach(s => 
 function abandonPay() { const i = rzStackBase(); stack.splice(i).forEach(s => s.el.remove()); const t = stack[stack.length - 1]; if (t) { t.el.style.visibility = ""; animate(t.el, "enter-fade") } else tab("home"); toast("Payment not completed", "You can try again any time", "info") }
 function finishPay(method) {
   const o = PAY, w = payWallet(), rest = payRest();
-  const via = w >= o.amount ? "SiriPay Wallet" : w > 0 ? `Wallet + ${method}` : method;
-  S.wallet -= w;
-  const coins = Math.max(1, Math.round(o.amount / 100)); earnCoins(coins, o.coinWhy || "Payment");
+  const via = w >= o.amount ? "SiriPay Coins" : w > 0 ? `${w} coins + ${method}` : method;
+  S.coins -= w; if (w) addLedger("SiriPay Coins used", o.coinWhy || "Payment", -w, "coin", true);
+  const coins = Math.round((o.amount - w) / 100); if (coins) earnCoins(coins, o.coinWhy || "Reward");
   // collapse the checkout screens, keep 'payment' on top so onSuccess can replace it
   const i = rzStackBase(); stack.splice(i + 1).forEach(s => s.el.remove()); const top = stack[stack.length - 1]; if (top) top.el.style.visibility = "";
   if (rest > 0) {

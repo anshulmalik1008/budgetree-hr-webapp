@@ -105,7 +105,7 @@ function aiThink(q) {
   if (/flight|goa|trip|travel|hotel/.test(s)) return {working: "Searching flights and stays…", delay: 1500, msgs: [{t: "Here's a Goa plan for 26-28 Dec:", card: {type: "trip"}}]};
   if (/gold|silver/.test(s)) { const amt = +(s.match(/(\d{2,6})/) || [])[1] || 500; return {msgs: [{t: `24K gold is ${inr(METAL.gold.p, 2)}/g right now (▲ 0.82% today). ${inr(amt)} gets you ${(amt / METAL.gold.p).toFixed(4)} g.`, qr: [[`Buy gold for ${inr(amt)}`, `go('buymetal',{m:'gold',amt:${amt}})`, 1], ["Start a daily SIP", "sipSheet()"]]}]} }
   if (/gift|birthday|anniversary/.test(s)) return {msgs: [{t: "Let's make a gift. Pick a theme, add a card and share it on WhatsApp.", qr: [["Create a birthday gift", "go('giftcreate',{occ:'Birthday'})", 1], ["Browse gift cards", "go('store')"]]}]};
-  if (/balance|wallet|coins|spent|saved/.test(s)) return {msgs: [{t: `Wallet: <b>${inr(S.wallet)}</b> · SiriPay Coins: <b>${S.coins}</b> (worth ${inr(S.coins / 10)}). You've saved <b>${inr(S.saved)}</b> with SiriPay so far.`, qr: [["Add money", "walletSheet()", 1], ["See history", "go('history')"]]}]};
+  if (/balance|wallet|coins|spent|saved/.test(s)) return {msgs: [{t: `You have <b>${S.coins.toLocaleString("en-IN")} SiriPay Coins</b> (worth ${inr(S.coins)}). Use them for the full amount on gift cards, or up to 10% on bills. You've saved <b>${inr(S.saved)}</b> so far.`, qr: [["How coins work", "coinsSheet()", 1], ["See history", "go('history')"]]}]};
   return {msgs: [{t: "I can recharge, pay bills, book travel, buy gold and order on your connected apps. Try one of these:", qr: [["Order groceries on Blinkit", "aiSend('Order milk, bread and eggs on Blinkit')"], ["Pay electricity bill", "aiSend('Pay my electricity bill')"], ["Recharge ₹299", "aiSend('Recharge my Jio with 299')"]]}]};
 }
 function aiFocus(t) { const i = $("#aq", stack[stack.length - 1].el); if (i) { i.value = t; i.focus(); i.dispatchEvent(new Event("input")) } }
@@ -151,7 +151,7 @@ function aiCheckout(ci) {
 }
 function aiPayApp(i) {
   const c = S.chat[i].card, a = AIAPPS[c.app], saved = Math.round(c.total * a.off / 100), amt = c.total - saved;
-  pay({amount: amt, sub: `${a.n} gift card ₹${c.total} · applied to your order`, art: IMG.c(a.gc), coinWhy: `${a.n} gift card`,
+  pay({coinFull: true, amount: amt, sub: `${a.n} gift card ₹${c.total} · applied to your order`, art: IMG.c(a.gc), coinWhy: `${a.n} gift card`,
     items: [{img: IMG.c(a.gc), t: `${a.n} gift card`, s: `₹${c.total} value · for your ${a.n} order`, amt}], rows: [[`${a.n} order`, inr(c.total)], [`Gift card discount ${a.off}%`, "− " + inr(saved), "t-p"]],
     onSuccess: r => {
       const id = c.app.slice(0, 3).toUpperCase() + Math.floor(1e4 + Math.random() * 9e4);
@@ -168,7 +168,7 @@ function aiPayApp(i) {
 }
 function aiBookCab(i) {
   const c = S.chat[i].card, o = [["Uber Go", 612], ["Uber Premier", 798], ["Uber XL", 1040]][c.sel], saved = Math.round(o[1] * .02), amt = o[1] - saved;
-  pay({amount: amt, sub: `${o[0]} · Uber gift card ₹${o[1]}`, art: IMG.c("uber"), coinWhy: "Uber ride", items: [{img: IMG.c("uber"), t: "Uber gift card", s: `₹${o[1]} · for ${o[0]} to the airport`, amt}], rows: [["Ride fare", inr(o[1])], ["Gift card discount 2%", "− " + inr(saved), "t-p"]],
+  pay({coinFull: true, amount: amt, sub: `${o[0]} · Uber gift card ₹${o[1]}`, art: IMG.c("uber"), coinWhy: "Uber ride", items: [{img: IMG.c("uber"), t: "Uber gift card", s: `₹${o[1]} · for ${o[0]} to the airport`, amt}], rows: [["Ride fare", inr(o[1])], ["Gift card discount 2%", "− " + inr(saved), "t-p"]],
     onSuccess: r => {
       c.done = true; const id = "UBR" + Math.floor(1e4 + Math.random() * 9e4);
       S.bookings.unshift({k: "exp", t: `${o[0]} · Home → IGI T1`, s: "Fri, 26 Dec · 4:00 AM", ph: "travel", st: "Confirmed", when: "up"});

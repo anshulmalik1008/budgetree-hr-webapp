@@ -16,7 +16,7 @@ R.home = () => {
   const html = `${sb()}
   <div class="home-h">${avatarHtml()}<img class="wm" src="assets/wordmark.png" alt="SiriPay" style="margin-left:2px"><span style="flex:1"></span>
     <button class="ibtn" onclick="go('search')" aria-label="Search">${ic("search", 19)}</button>
-    <button class="wallet-chip" onclick="walletSheet()">${ic("wallet", 16, "#fff")} ${inr(S.wallet)}</button>
+    <button class="wallet-chip" onclick="coinsSheet()" aria-label="SiriPay Coins">${coinIc(20)} ${S.coins.toLocaleString("en-IN")}</button>
     <button class="ibtn" onclick="go('notifs')" aria-label="Notifications">${ic("bell", 19)}${S.notifs.some(n => n.unread) ? `<span class="dot"></span>` : ""}</button>
   </div>
   <div class="scroll" id="hs">
@@ -108,25 +108,21 @@ function goldSheet() {
   <button class="btn btn-ink" style="margin-top:14px;justify-content:space-between;padding:0 18px" onclick="closeSheet(sipSheet)"><span style="text-align:left"><span class="row">${ic("clock", 18, "#fff")} Daily SIP from ₹10</span></span>${ic("chevR", 18, "#fff")}</button>
   <button class="btn btn-w" style="margin-top:10px;justify-content:space-between;padding:0 18px" onclick="sheetGo('metal',{m:'gold'})"><span class="row">${ic("lock", 18)} Open my locker · ${inr(S.gold * 7842.15 + S.silver * 96.4)}</span>${ic("chevR", 18)}</button>`});
 }
-function walletSheet() {
-  sheet({title: "SiriPay wallet", sub: "Use it on any payment in the app", body: `
-    <div style="border-radius:22px;padding:20px;color:#fff;background:linear-gradient(135deg,#16112A,#2A1471)"><div class="small" style="opacity:.7">Balance</div><div style="font-size:34px;font-weight:700;letter-spacing:-1px">${inr(S.wallet, 2)}</div><div class="row xs" style="margin-top:8px;opacity:.85">${coinIc(18)} ${S.coins} SiriPay Coins · worth ${inr(S.coins / 10)}</div></div>
-    <div class="cap" style="margin:18px 0 10px">Add money</div>
-    <div class="grid4">${[500, 1000, 2000, 5000].map(a => `<button class="chip" style="justify-content:center" onclick="addMoney(${a})">+${inr(a)}</button>`).join("")}</div>
-    <div class="card list" style="margin-top:16px"><div class="li" onclick="sheetGo('history')">${ic("history", 20, "#3A3550")}<div class="grow"><div class="tt">Wallet &amp; coins history</div></div>${ic("chevR", 18, "#A29DB3")}</div><div class="li" onclick="closeSheet(coinsSheet)">${coinIc(22)}<div class="grow"><div class="tt">SiriPay Coins</div><div class="st">1 coin = ₹0.10</div></div>${ic("chevR", 18, "#A29DB3")}</div></div>`});
-}
-function addMoney(a) {
-  closeSheet(() => pay({amount: a, sub: "Add money to SiriPay wallet", coinWhy: "Wallet top-up", useWallet: false, onSuccess: r => {
-    S.wallet += a; addLedger("Money added", "Wallet top-up", a, "wallet");
-    go("success", {title: "Money added", amount: a, sub: `New balance ${inr(S.wallet)}`, rows: [["Paid via", r.via], ["Transaction ID", rid("TX")]], coins: r.coins}, {replace: true});
-  }}));
-}
+function walletSheet() { coinsSheet() }
 function coinsSheet() {
-  sheet({title: "SiriPay Coins", sub: "Earn on every payment · 1 coin = ₹0.10", body: `
-    <div class="card p16" style="text-align:center"><div class="cap">Balance</div><div class="row" style="justify-content:center;margin:8px 0;font-size:34px;font-weight:700">${coinIc(34)} ${S.coins}</div><div class="xs t-muted">Worth ${inr(S.coins / 10)} · used automatically in cart</div></div>
-    <div class="cap" style="margin:18px 0 10px;text-align:center">Earn more</div>
-    <div style="border-radius:20px;padding:16px;background:linear-gradient(135deg,#2A1471,#5B2BE0);color:#fff"><div class="between"><b>Unlock 500 bonus coins</b>${ic("lock", 16, "#fff")}</div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:12px 0 8px;overflow:hidden"><div style="width:38%;height:100%;background:#FFD88A;border-radius:3px;animation:grow 1s .2s both"></div></div><div class="between xs" style="opacity:.8"><span>₹1,900 of ₹5,000 spent</span><span>Before 31 Dec</span></div></div>
-    <div class="card list" style="margin-top:12px">${[["phone", "Recharge & bills", "1% back"], ["gift", "Gift cards", "Up to 2% back"], ["plane", "Flights & hotels", "Up to 8% back"]].map(([i, t, v]) => `<div class="li" style="cursor:default">${ic(i, 20, "#3A3550")}<div class="grow tt" style="font-weight:500">${t}</div><b class="t-p small">${v}</b></div>`).join("")}</div>`});
+  sheet({title: "SiriPay Coins", sub: "In-app currency · 1 coin = ₹1", body: `
+    <div style="border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,#2A1471,#5B2BE0);position:relative;overflow:hidden"><div class="shine"></div>
+      <div class="row" style="gap:10px">${coinIc(40)}<div><div style="font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1">${S.coins.toLocaleString("en-IN")}</div><div class="xs" style="color:#CBBFF2;margin-top:4px">Worth ${inr(S.coins)} to spend in SiriPay</div></div></div></div>
+    <div class="cap" style="margin:20px 0 10px">Where you can use them</div>
+    <div class="card list">
+      <div class="li" style="cursor:default"><span class="ico-box">${ic("gift", 19)}</span><div class="grow"><div class="tt">Gift cards</div><div class="st">Pay up to the full amount with coins</div></div><span class="pill">100%</span></div>
+      <div class="li" style="cursor:default"><span class="ico-box">${ic("bolt", 19)}</span><div class="grow"><div class="tt">Bills, recharge &amp; everything else</div><div class="st">Up to 10% of the payment</div></div><span class="pill">10%</span></div></div>
+    <div class="cap" style="margin:18px 0 10px">How you get them</div>
+    <div class="card list">
+      <div class="li" style="cursor:default"><span class="ico-box">${ic("refresh", 19)}</span><div class="grow"><div class="tt">Refunds</div><div class="st">If a payment fails, you get coins back instantly</div></div></div>
+      <div class="li" style="cursor:default"><span class="ico-box">${ic("sparkle", 19)}</span><div class="grow"><div class="tt">Surprise rewards</div><div class="st">On some payments and offers</div></div></div></div>
+    <button class="btn btn-w" style="margin-top:14px;justify-content:space-between;padding:0 18px" onclick="sheetGo('history')"><span class="row">${ic("history", 18)} Coins history</span>${ic("chevR", 18)}</button>
+    <div class="xs t-faint" style="text-align:center;margin-top:12px">Coins can't be bought, transferred or withdrawn.</div>`});
 }
 function sipSheet() {
   let amt = 50;

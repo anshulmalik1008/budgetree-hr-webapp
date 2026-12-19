@@ -28,7 +28,7 @@ R.metal = p => {
         <div class="sec-h"><span class="h3">Start small</span></div>
         <div class="row" style="gap:8px">${[10, 100, 500, 1000].map(a => `<button class="chip" style="flex:1;justify-content:center;height:44px" onclick="go('buymetal',{m:'${m}',amt:${a}})">${inr(a)}</button>`).join("")}</div>
         <div class="rv" style="margin-top:16px;border-radius:20px;overflow:hidden;position:relative;height:90px;background:url(${IMG.p(M.ph)}) center/cover;cursor:pointer;color:#fff" onclick="sipSheet()"><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,10,46,.92),rgba(18,10,46,.3))"></div><div style="position:absolute;left:16px;top:20px"><b>Daily ${M.short} SIP from ₹10</b><div class="xs" style="opacity:.75">${S.sip ? `Active · ₹${S.sip}/day` : "Auto-invest, pause anytime"}</div></div><span style="position:absolute;right:16px;top:30px">${ic("chevR", 20, "#fff")}</span></div>
-        <div class="card list" style="margin-top:12px">${[["shield", "Stored in insured vaults", "Brink's · 100% insured"], ["download", "Convert to coins", "Delivered home from 0.5 g"], ["refresh", "Sell any time", "Money in your wallet instantly"]].map(([i, t, s]) => `<div class="li" style="cursor:default">${ic(i, 20, "#3A3550")}<div class="grow"><div class="tt" style="font-weight:500">${t}</div><div class="st">${s}</div></div></div>`).join("")}</div><div style="height:24px"></div>`;
+        <div class="card list" style="margin-top:12px">${[["shield", "Stored in insured vaults", "Brink's · 100% insured"], ["download", "Convert to coins", "Delivered home from 0.5 g"], ["refresh", "Sell any time", "Money in your bank within 24 hours"]].map(([i, t, s]) => `<div class="li" style="cursor:default">${ic(i, 20, "#3A3550")}<div class="grow"><div class="tt" style="font-weight:500">${t}</div><div class="st">${s}</div></div></div>`).join("")}</div><div style="height:24px"></div>`;
       if (anim) $("#mb", el).animate([{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}], {duration: 400, easing: "ease-out"});
     };
     const msBtns = $$("#ms button", el);
@@ -98,12 +98,12 @@ function sellSheet(m) {
     <div style="text-align:center;font-size:34px;font-weight:700" id="sg"></div><div class="small t-p b" style="text-align:center" id="sa"></div>
     <input type="range" min="0.01" max="${own.toFixed(4)}" step="0.01" value="${g}" id="sr" style="width:100%;margin:18px 0;accent-color:#5B2BE0">
     <div class="row" style="gap:8px">${[25, 50, 75, 100].map(x => `<button class="chip" style="flex:1;justify-content:center" data-x="${x}">${x}%</button>`).join("")}</div>
-    <div class="row xs t-muted" style="margin-top:14px;gap:6px">${ic("wallet", 15)} Money goes to your SiriPay wallet instantly</div>
+    <div class="row xs t-muted" style="margin-top:14px;gap:6px">${ic("building", 15)} Money goes to your bank (HDFC •• 2210) within 24 hours</div>
     <button class="btn btn-ink" style="margin-top:16px" id="sb">Sell</button>`, mount: sh => {
       const draw = () => { $("#sg", sh).textContent = `${g.toFixed(4)} g`; $("#sa", sh).textContent = `You get ${inr(g * M.p * .97, 2)}`; $("#sr", sh).value = g; $("#sb", sh).textContent = `Sell for ${inr(g * M.p * .97)}` };
       $("#sr", sh).oninput = e => { g = +e.target.value; draw() };
       $$("[data-x]", sh).forEach(b => b.onclick = () => { g = +(own * b.dataset.x / 100).toFixed(4); draw() });
-      $("#sb", sh).onclick = async () => { const b = $("#sb", sh); b.innerHTML = `<span class="spin"></span> Selling`; await wait(1100); const amt = Math.round(g * M.p * .97); if (m === "gold") S.gold -= g; else S.silver -= g; S.wallet += amt; addLedger(`Sold ${M.short}`, `${g.toFixed(4)} g`, amt, "coin"); addOrder({id: "SPS" + Date.now().toString().slice(-8), cat: "gold", t: `Sold ${M.short} · ${g.toFixed(4)} g`, s: "Credited to wallet", amt, st: "Credited", vis: ["ph", M.ph]}); save(); closeSheet(() => { refresh(); toast(`${inr(amt)} added to wallet`, `Sold ${g.toFixed(4)} g ${M.short}`, "wallet"); confetti(30) }) };
+      $("#sb", sh).onclick = async () => { const b = $("#sb", sh); b.innerHTML = `<span class="spin"></span> Selling`; await wait(1100); const amt = Math.round(g * M.p * .97); if (m === "gold") S.gold -= g; else S.silver -= g;  addOrder({id: "SPS" + Date.now().toString().slice(-8), cat: "gold", t: `Sold ${M.short} · ${g.toFixed(4)} g`, s: "To HDFC •• 2210", amt, st: "Credited", vis: ["ph", M.ph]}); save(); closeSheet(() => { refresh(); toast(`${inr(amt)} on its way to your bank`, `Sold ${g.toFixed(4)} g ${M.short}`, "wallet"); confetti(30) }) };
       draw();
     }});
 }

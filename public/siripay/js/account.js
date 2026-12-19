@@ -31,8 +31,8 @@ R.order = p => {
     <div class="sec-h"><span class="h3">Status</span></div>
     <div class="card p16">${steps.map((s, i) => `<div class="row rv" style="align-items:flex-start;gap:14px;animation-delay:${.1 + i * .15}s"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:${o.st === "Refunded" && i === 2 ? "#E5484D" : "#5B2BE0"};display:grid;place-items:center">${ic(o.st === "Refunded" && i === 2 ? "x" : "check", 12, "#fff", 3)}</span>${i < steps.length - 1 ? `<span style="width:2px;height:30px;background:#5B2BE0"></span>` : ""}</div><div style="padding-bottom:12px"><div class="small b">${s}</div><div class="xs t-muted">${o.day} · ${["10:05:12", "10:05:14", "10:05:19"][i]} AM</div></div></div>`).join("")}</div>
     <div class="sec-h"><span class="h3">Payment details</span></div>
-    <div class="card p16">${o.plan ? `<div class="kv"><span>Plan</span><b>${o.plan}</b></div>` : ""}<div class="kv"><span>Paid via</span><b>${o.via || "SiriPay Wallet + coins"}</b></div><div class="kv"><span>Order ID</span><b>${o.id}</b></div><div class="kv"><span>Amount</span><b>${inr(o.amt, 2)}</b></div></div>
-    <div class="coinbox" style="margin-top:12px">${coinIc()} ${Math.max(1, Math.round(o.amt / 100))} SiriPay Coins earned on this order</div>
+    <div class="card p16">${o.plan ? `<div class="kv"><span>Plan</span><b>${o.plan}</b></div>` : ""}<div class="kv"><span>Paid via</span><b>${o.via || "SiriPay Coins + UPI"}</b></div><div class="kv"><span>Order ID</span><b>${o.id}</b></div><div class="kv"><span>Amount</span><b>${inr(o.amt, 2)}</b></div></div>
+    <div class="coinbox" style="margin-top:12px">${coinIc()} You won ${Math.max(1, Math.round(o.amt / 100))} SiriPay Coins on this order</div>
     <div style="height:20px"></div>
   </div></div>
   <div class="cta"><div class="btn-row"><button class="btn btn-w" onclick="go('help')">Need help?</button><button class="btn btn-p" onclick="${primary[1]}">${primary[0]}</button></div></div>`;
@@ -45,15 +45,15 @@ R.profile = () => {
     <div class="rv" style="border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#2A1471,#5B2BE0);position:relative;overflow:hidden">
       <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,255,255,.15)"></div>
       <div class="row" style="cursor:pointer" onclick="go('details')">${avatarHtml(58)}<div style="flex:1"><div class="h3">${esc(S.user.name)}</div><div class="xs" style="opacity:.75">${fmtPhone(S.user.phone)}</div></div>${ic("chevR", 20, "#fff")}</div>
-      <div class="between" style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)"><button class="row small b" style="color:#fff" onclick="coinsSheet()">${coinIc(20)} ${S.coins} SiriPay Coins</button><span class="xs b" style="color:#FFD88A">Saved ${inr(S.saved)} so far</span></div>
+      <div class="between" style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)"><button class="row small b" style="color:#fff" onclick="coinsSheet()">${coinIc(20)} ${S.coins.toLocaleString("en-IN")} SiriPay Coins</button><span class="xs b" style="color:#FFD88A">Saved ${inr(S.saved)} so far</span></div>
     </div>
-    <div class="grid3" style="margin-top:12px">${[["wallet", "Wallet", inr(S.wallet), "walletSheet()"], ["card", "Gift cards", S.cards.filter(c => c.status === "Active").length + " active", "go('mycards')"], ["plane", "Bookings", S.bookings.filter(b => b.when === "up").length + " upcoming", "go('bookings')"]].map(([i, t, s, g], k) => `<button class="card rv" style="padding:12px;text-align:left;animation-delay:${k * .05}s" onclick="${g}"><span class="ico-box" style="width:34px;height:34px">${ic(i, 17)}</span><div class="small b" style="margin-top:8px">${t}</div><div class="xs t-muted">${s}</div></button>`).join("")}</div>
+    <div class="grid3" style="margin-top:12px">${[["coin", "SiriPay Coins", S.coins.toLocaleString("en-IN"), "coinsSheet()"], ["card", "Gift cards", S.cards.filter(c => c.status === "Active").length + " active", "go('mycards')"], ["plane", "Bookings", S.bookings.filter(b => b.when === "up").length + " upcoming", "go('bookings')"]].map(([i, t, s, g], k) => `<button class="card rv" style="padding:12px;text-align:left;animation-delay:${k * .05}s" onclick="${g}"><span class="ico-box" style="width:34px;height:34px">${ic(i, 17)}</span><div class="small b" style="margin-top:8px">${t}</div><div class="xs t-muted">${s}</div></button>`).join("")}</div>
     <div class="card list" style="margin-top:12px">
       <div class="li" onclick="go('refer')"><span class="ico-box">${ic("users", 19)}</span><div class="grow"><div class="tt">Refer &amp; earn ₹500</div><div class="st">Invite friends &amp; family</div></div><span class="pill">NEW</span>${ic("chevR", 18, "#A29DB3")}</div>
       <div class="li" onclick="go('help')"><span class="ico-box">${ic("info", 19)}</span><div class="grow"><div class="tt">Help &amp; support</div><div class="st">We're here 24×7</div></div>${ic("chevR", 18, "#A29DB3")}</div>
     </div>
     <div class="card list" style="margin-top:12px">
-      ${[["person", "Profile details", "go('details')"], ["history", "Wallet &amp; coins history", "go('history')"], ["lock", "Settings &amp; security", "go('settings')"], ["shield", "About SiriPay", "go('about')"]].map(([i, t, g]) => `<div class="li" onclick="${g}">${ic(i, 20, "#3A3550")}<div class="grow tt" style="font-weight:500">${t}</div>${ic("chevR", 18, "#A29DB3")}</div>`).join("")}
+      ${[["person", "Profile details", "go('details')"], ["history", "Coins history", "go('history')"], ["lock", "Settings &amp; security", "go('settings')"], ["shield", "About SiriPay", "go('about')"]].map(([i, t, g]) => `<div class="li" onclick="${g}">${ic(i, 20, "#3A3550")}<div class="grow tt" style="font-weight:500">${t}</div>${ic("chevR", 18, "#A29DB3")}</div>`).join("")}
     </div>
     <button class="btn btn-w" style="margin-top:14px;color:#E5484D" onclick="logout()">${ic("logout", 18, "#E5484D")} Log out</button>
     <div class="xs t-faint" style="text-align:center;margin:14px 0 30px">SiriPay by Budgetree · v1.0</div>
@@ -79,8 +79,8 @@ R.details = () => {
   return {html, mount: el => { $("#ds", el).onclick = () => { const n = $("#dn", el).value.trim(); if (n.length < 2) return toast("Enter your name", "", "info"); S.user.name = n; S.user.dob = $("#dd", el).value || null; save(); markDirty(); toast("Profile updated"); back() } }};
 };
 R.history = () => {
-  const html = `${sb()}${hdr("Wallet &amp; coins history", {right: `<button class="ibtn" onclick="toast('Statement emailed','Last 3 months · PDF','mail')">${ic("download", 18)}</button>`})}
-  <div class="pad"><div class="row" style="gap:10px"><div class="card" style="flex:1;padding:12px"><div class="xs t-muted">Wallet</div><b style="font-size:18px">${inr(S.wallet)}</b></div><div class="card" style="flex:1;padding:12px"><div class="xs t-muted">SiriPay Coins</div><b style="font-size:18px" class="row">${coinIc(18)} ${S.coins}</b></div></div>
+  const html = `${sb()}${hdr("Coins history", {right: `<button class="ibtn" onclick="toast('Statement emailed','Last 3 months · PDF','mail')">${ic("download", 18)}</button>`})}
+  <div class="pad"><div class="row" style="gap:10px"><div class="card" style="flex:1;padding:12px"><div class="xs t-muted">Worth</div><b style="font-size:18px">${inr(S.coins)}</b></div><div class="card" style="flex:1;padding:12px"><div class="xs t-muted">SiriPay Coins</div><b style="font-size:18px" class="row">${coinIc(18)} ${S.coins}</b></div></div>
   <div class="chips" id="hc" style="margin-top:12px">${["All", "Gift cards", "Bills", "Travel", "Coins"].map((c, i) => `<button class="chip ${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div></div>
   <div class="scroll"><div class="pad" id="hl"></div></div>`;
   return {html, mount: el => {
