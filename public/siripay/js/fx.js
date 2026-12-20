@@ -81,10 +81,12 @@ function celebrate(kind) {
 
 /* ---------- hanging banner: no close button, push it away with your finger ---------- */
 hang = o => {
+  // never stack on top of a permission popup or another banner - wait for the screen to be clear
+  if ($("#app .adlg") || $("#app .hang") || $("#app .sheet")) { let n = 0; const t = setInterval(() => { if (++n > 40) return clearInterval(t); if (!$("#app .adlg") && !$("#app .hang") && !$("#app .sheet")) { clearInterval(t); hang(o) } }, 500); return }
   const app = $("#app");
   const scrim = document.createElement("div"); scrim.className = "scrim";
   const h = document.createElement("div"); h.className = "hang";
-  h.innerHTML = `<div class="strings"></div><div class="hb" style="background:${o.bg}"><div class="shine"></div>${o.html}</div><div class="swipe-tip"><span class="hand">${ic("arrow", 16, "#fff", 2)}</span>Push it aside to close</div>`;
+  h.innerHTML = `<div class="strings"></div><div class="hb" style="background:${o.bg}"><div class="shine"></div>${o.html}</div><div class="swipe-tip"><span class="hand">${ic("arrow", 16, "#fff", 2)}</span>Push it aside or tap outside</div>`;
   app.append(scrim, h);
   const close = (cb, dir = 1, vy = 0) => {
     h.style.animation = "none"; h.style.transition = "transform .55s cubic-bezier(.4,0,.8,.4), opacity .55s";
@@ -106,5 +108,12 @@ hang = o => {
     setTimeout(() => { h.style.transition = ""; h.style.animation = "swing 3.4s ease-in-out infinite" }, 700);
   };
   h.addEventListener("pointerdown", e => { e.preventDefault(); x0 = e.clientX; y0 = e.clientY; dx = dy = 0; t0 = performance.now(); moved = false; h.style.animation = "none"; h.style.transition = "none"; document.addEventListener("pointermove", mv); document.addEventListener("pointerup", upf) });
-  scrim.onclick = () => { h.animate([{transform: "rotate(0)"}, {transform: "rotate(5deg)"}, {transform: "rotate(-4deg)"}, {transform: "rotate(0)"}], {duration: 600, easing: "ease-in-out"}) };
+  scrim.onclick = () => close(null, Math.random() > .5 ? 1 : -1);
 };
+
+/* safety net: a dimmed layer with nothing on top of it must never block the app */
+setInterval(() => {
+  const sc = $$("#app .scrim"); if (!sc.length) return;
+  const live = $$("#app .sheet, #app .adlg, #app .hang").length;
+  if (!live) sc.forEach(s => s.remove());
+}, 1000);
