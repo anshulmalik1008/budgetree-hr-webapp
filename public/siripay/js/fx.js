@@ -19,7 +19,8 @@ function fxKind(why = "") {
   const p0 = pay;
   pay = o => {
     const k = fxKind(o.coinWhy), s0 = o.onSuccess;
-    return p0({...o, onSuccess: r => { window._fx = k; setTimeout(() => { if (window._fx === k) window._fx = null }, 2500); return s0 && s0(r) }});
+    const imgs = o.items ? [...new Set(o.items.map(i => i.img).filter(Boolean))] : (o.art ? [o.art] : []);
+    return p0({...o, onSuccess: r => { window._fx = k; window._fxImgs = imgs; setTimeout(() => { if (window._fx === k) window._fx = null }, 2500); return s0 && s0(r) }});
   };
   const c0 = confetti;
   confetti = n => { if (window._fx || window._fxOn) return; c0(n) };
@@ -61,12 +62,16 @@ function burst(kind) {
   L.insertAdjacentHTML("afterbegin", `<div class="bar3d ${gold ? "g" : "s"}"><span>${gold ? "24K" : "999"}</span></div>`);
 }
 
+function giftFan() {
+  const imgs = (window._fxImgs && window._fxImgs.length ? window._fxImgs : [IMG.c("amazon")]).slice(0, 5), n = imgs.length, step = n > 1 ? Math.min(30, 100 / (n - 1)) : 0;
+  return imgs.map((src, i) => `<img class="fc ${n === 1 ? "solo" : ""}" src="${src}" style="--a:${(i - (n - 1) / 2) * step}deg;--d:${.55 + i * .1}s" alt="">`).join("");
+}
 function celebrate(kind) {
   if (kind === "flight") fxLayer("fx-flight", `<svg class="trail" viewBox="0 0 390 844"><path d="M-40 760 C 120 640, 200 420, 430 120" /></svg>${[[30, 180, 1], [250, 300, .8], [80, 480, 1.2]].map(([x, y, s], i) => `<span class="cloud" style="left:${x}px;top:${y}px;transform:scale(${s});animation-delay:${i * .2}s"></span>`).join("")}<div class="flyer">${PLANE}</div><div class="fx-cap">Have a great flight</div>`, 3000);
   else if (kind === "train") fxLayer("fx-train", `<div class="track"></div><div class="speed">${[0, 1, 2, 3, 4].map(i => `<i style="top:${i * 14}px;animation-delay:${i * .12}s"></i>`).join("")}</div><div class="mover">${TRAIN}</div><span class="steam"></span><div class="fx-cap">All aboard!</div>`, 3000);
   else if (kind === "bus") fxLayer("fx-bus", `<div class="road"><i></i></div><div class="mover">${BUS}</div><div class="fx-cap">Your seats are ready</div>`, 3000);
   else if (kind === "gold" || kind === "silver") burst(kind);
-  else if (kind === "gift") fxLayer("fx-gift", `<div class="box"><div class="lid"></div><div class="body"></div><div class="ribbon"></div></div>${["myntra", "amazon", "swiggy", "pvr", "starbucks"].map((b, i) => `<img class="fc" src="${IMG.c(b)}" style="--a:${-60 + i * 30}deg;--d:${.55 + i * .08}s" alt="">`).join("")}<div class="fx-cap">Your gift card is ready</div>`, 3000);
+  else if (kind === "gift") fxLayer("fx-gift", `<div class="box"><div class="lid"></div><div class="body"></div><div class="ribbon"></div></div>${giftFan()}<div class="fx-cap">${(window._fxImgs || []).length > 1 ? "Your gift cards are ready" : "Your gift card is ready"}</div>`, 3000);
   else if (kind === "recharge") fxLayer("fx-recharge", `<div class="phone"><div class="bat"><i></i></div><div class="bolt">${ic("bolt", 36, "#FFD66B", 2.2)}</div></div><div class="fx-cap">Recharged!</div>`, 2800);
   else if (kind === "fastag") fxLayer("fx-fastag", `<div class="road"><i></i></div><div class="gate"><span class="arm"></span><span class="post"></span></div><div class="car">${ic("car", 64, "#5B2BE0", 2)}</div><div class="fx-cap">FASTag topped up</div>`, 3000);
   else if (kind === "hotel") fxLayer("fx-hotel", `<div class="moon"></div><div class="bld">${Array.from({length: 15}, (_, i) => `<i style="animation-delay:${.3 + (i * 7 % 15) * .08}s"></i>`).join("")}</div><div class="key">${ic("key", 30, "#5B2BE0", 2)}</div><div class="fx-cap">Your stay is confirmed</div>`, 3200);
