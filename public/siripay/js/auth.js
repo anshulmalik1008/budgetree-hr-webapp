@@ -160,7 +160,7 @@ R.otp = p => {
       if (p.mode === "signup" && !email) return go("email", {}, {replace: true});
       if (p.mode === "signup" && email) {
         S.user.name = SU.name; S.user.phone = SU.phone; S.user.email = SU.email; S.auth = true; S.welcome = true; save();
-        return go("permintro", {}, {reset: true, anim: "fade"});
+        S.onboarded = true; save(); return go("home", {}, {reset: true, anim: "fade"});
       }
       S.auth = true; if (!S.onboarded) S.welcome = true; save();
       go("home", {}, {reset: true, anim: "fade"});

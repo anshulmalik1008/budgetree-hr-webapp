@@ -25,7 +25,7 @@ const aiConnected = () => Object.keys(AIAPPS).filter(k => S.apps[k]);
 /* ---------- AI screen ---------- */
 R.ai = p => {
   const empty = !S.chat.length;
-  const html = `${sb()}<div class="hdr"><button class="ibtn" onclick="back()" aria-label="Back">${ic("chevL", 20)}</button><span style="width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#7A4DF2,#3F1AB3);display:grid;place-items:center;flex:none">${ic("sparkle", 18, "#fff")}</span><div style="flex:1"><div class="b">SiriPay AI</div><div class="xs t-muted">Your money &amp; shopping assistant</div></div><button class="ibtn" onclick="aiHistory()" aria-label="Chats">${ic("history", 19)}</button></div>
+  const html = `${sb()}<div class="hdr"><button class="ibtn" onclick="back()" aria-label="Back">${ic("chevL", 20)}</button><span style="width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -6px rgba(91,43,224,.5)">${aiLogo(26)}</span><div style="flex:1"><div class="b">SiriPay AI</div><div class="xs t-muted">Your money &amp; shopping assistant</div></div><button class="ibtn" onclick="aiHistory()" aria-label="Chats">${ic("history", 19)}</button></div>
   <div class="scroll" id="cs">${empty ? aiWelcome() : `<div class="chatwrap" id="cw">${S.chat.map((m, i) => aiMsg(m, i)).join("")}</div>`}</div>
   <div style="padding:8px 16px 24px;flex:none;background:linear-gradient(180deg,rgba(247,246,250,0),var(--bg) 30%)"><div class="row" style="background:#fff;border-radius:28px;box-shadow:0 8px 24px -10px rgba(30,16,70,.25),inset 0 0 0 1px #EEEBF4;padding:6px 6px 6px 14px;gap:8px">
     <button onclick="toast('Attach','Share a bill photo or screenshot','paperclip')" aria-label="Attach">${ic("plus", 20, "#6E6982")}</button><input id="aq" placeholder="Ask SiriPay AI anything" style="flex:1;border:0;outline:0;font-size:15px;background:none;min-width:0" autocomplete="off">
@@ -43,7 +43,7 @@ R.ai = p => {
 function aiWelcome() {
   const con = aiConnected();
   const sug = [["blinkit", "Order milk &amp; bread", "on Blinkit · save 2.5%", "Order milk, bread, eggs, Maggi and bananas on Blinkit"], [null, "Recharge Jio ₹299", "for my number", "Recharge my Jio with 299", "phone"], [null, "Pay electricity bill", "BSES · due 24 Dec", "Pay my electricity bill", "bolt"], ["uber", "Cab to the airport", "Fri 26 Dec, 4 AM", "Book a cab to the airport at 4 AM"]];
-  return `<div class="pad" style="text-align:center;padding-top:14px"><div class="orb" style="width:104px;height:104px;margin:10px auto 0;animation:tickIn .6s var(--spring)">${ic("sparkle", 46, "#fff", 1.5)}</div>
+  return `<div class="pad" style="text-align:center;padding-top:14px"><div class="orb" style="width:104px;height:104px;margin:10px auto 0;animation:tickIn .6s var(--spring)">${aiLogo(66)}</div>
     <div class="h2 rv" style="margin-top:28px">Hi ${esc(S.user.name.split(" ")[0])}, how can I help?</div><div class="small t-muted rv" style="margin-top:4px">Shop, pay, book and save - just ask</div></div>
   <div class="pad"><div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">${sug.map(([k, a, b, q, i], n) => `<button class="card rv" style="padding:12px 14px;text-align:left;animation-delay:${n * .05}s" onclick="aiSend('${q}')">${k ? appLogo(k, 28) : `<span class="ico-box" style="width:28px;height:28px;border-radius:8px">${ic(i, 15)}</span>`}<div class="small b" style="margin-top:10px">${a}</div><div class="xs t-muted">${b}</div></button>`).join("")}</div>
     <div class="sec-h"><span class="h3" style="font-size:15px">Connected apps</span><a onclick="go('aiapps')">Manage</a></div>
@@ -52,7 +52,7 @@ function aiWelcome() {
 }
 function aiMsg(m, i) {
   if (m.k === "me") return `<div class="msg-me">${esc(m.t)}</div>`;
-  return `<div class="msg-ai"><span class="av">${ic("sparkle", 14, "#fff")}</span><div class="bd">${m.src ? `<span class="srcchip">${appLogo(m.src, 20).replace("applogo", "")} ${m.srcT}</span>` : ""}${m.t ? `<div class="tx">${m.t}</div>` : ""}${m.card ? aiCard(m.card, i) : ""}${m.qr ? `<div class="qr">${m.qr.map(([l, a, pr]) => `<button class="${pr ? "p" : ""}" onclick="${a.replace(/"/g, "&quot;")}">${l}</button>`).join("")}</div>` : ""}</div></div>`;
+  return `<div class="msg-ai"><span class="av">${aiLogo(20)}</span><div class="bd">${m.src ? `<span class="srcchip">${appLogo(m.src, 20).replace("applogo", "")} ${m.srcT}</span>` : ""}${m.t ? `<div class="tx">${m.t}</div>` : ""}${m.card ? aiCard(m.card, i) : ""}${m.qr ? `<div class="qr">${m.qr.map(([l, a, pr]) => `<button class="${pr ? "p" : ""}" onclick="${a.replace(/"/g, "&quot;")}">${l}</button>`).join("")}</div>` : ""}</div></div>`;
 }
 function aiPush(m) {
   S.chat.push(m); save();
@@ -64,7 +64,7 @@ function aiPush(m) {
 function aiTyping(on, label) {
   const el = stack[stack.length - 1]?.el; if (!el) return; const cw = $("#cw", el); if (!cw) return;
   $$(".tyrow", cw).forEach(x => x.remove());
-  if (on) { cw.insertAdjacentHTML("beforeend", `<div class="msg-ai tyrow"><span class="av">${ic("sparkle", 14, "#fff")}</span><div class="bd">${label ? `<span class="srcchip" style="animation:rv .3s both">${label}</span>` : ""}<span class="typing"><i></i><i></i><i></i></span></div></div>`); const sc = $("#cs", el); sc.scrollTo({top: sc.scrollHeight, behavior: "smooth"}) }
+  if (on) { cw.insertAdjacentHTML("beforeend", `<div class="msg-ai tyrow"><span class="av">${aiLogo(20)}</span><div class="bd">${label ? `<span class="srcchip" style="animation:rv .3s both">${label}</span>` : ""}<span class="typing"><i></i><i></i><i></i></span></div></div>`); const sc = $("#cs", el); sc.scrollTo({top: sc.scrollHeight, behavior: "smooth"}) }
 }
 async function aiSend(q) {
   aiPush({k: "me", t: q});
@@ -124,7 +124,7 @@ function aiCard(c, i) {
     return `<div class="acard" style="padding:12px">
       <div style="border-radius:16px;padding:12px;background:var(--pl);box-shadow:inset 0 0 0 1.5px #5B2BE0"><span class="pill" style="background:#5B2BE0;color:#fff;height:20px;font-size:9.5px">RECOMMENDED · SAVE ₹${save_}</span>
         <div class="row" style="margin-top:10px"><img src="${IMG.c(a.gc)}" style="width:86px;border-radius:9px;transform:rotate(-5deg);box-shadow:0 6px 14px rgba(0,0,0,.2)"><div><b class="small">${a.n} gift card</b><div class="xs t-muted">₹${c.total} value · instant</div><div class="b t-p" style="font-size:16px;margin-top:4px">You pay ₹${payAmt}</div><div class="xs b" style="color:#B7791F">+ ${Math.max(1, Math.round(payAmt / 100))} SiriPay Coins</div></div></div>
-        <div class="xs b" style="color:var(--pd);margin-top:8px">Card is applied to your ${a.n} order automatically</div></div>
+        <div class="xs b" style="color:var(--pd);margin-top:8px">Added to your ${a.n} balance, then used for this order</div></div>
       <div class="row" style="margin-top:10px;padding:10px 12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--pl2);cursor:pointer" onclick="toast('Opening ${a.n}','You can pay there without the saving','arrow')">${appLogo(c.app, 32)}<div style="flex:1"><div class="small b">Pay on ${a.n} directly</div><div class="xs t-muted">₹${c.total} · no savings</div></div>${ic("chevR", 16, "#A29DB3")}</div>
       ${c.done ? `<div class="pill" style="margin-top:10px;width:100%;justify-content:center;height:40px">${ic("check", 14, "#5B2BE0", 2.6)} Paid ₹${payAmt}</div>` : `<button class="btn btn-p" style="height:46px;margin-top:10px;font-size:14px" onclick="aiPayApp(${i})">Buy gift card &amp; pay ₹${payAmt}</button>`}</div>`;
   }
@@ -134,6 +134,12 @@ function aiCard(c, i) {
       ${c.cab || a.cat === "movie" ? "" : `<div style="display:flex;padding:14px 10px 4px">${steps.map((s_, k) => `<div style="flex:1;text-align:center;position:relative">${k ? `<span style="position:absolute;left:-50%;right:50%;top:9px;height:2px;background:${k <= 1 ? "#5B2BE0" : "#E6E2EF"}"></span>` : ""}<span style="position:relative;width:20px;height:20px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:${k <= 1 ? "#5B2BE0" : "#E6E2EF"}">${k <= 1 ? ic("check", 11, "#fff", 3) : ""}</span><div class="xs" style="margin-top:6px;${k <= 1 ? "font-weight:600" : "color:var(--muted)"}">${s_}</div></div>`).join("")}</div>`}
       <div style="padding:8px 14px 14px">${[["Paid with", `${a.n} gift card · SiriPay`], ["You saved", `₹${c.saved} + ${c.coins} SiriPay Coins`, "t-p"], [c.cab ? "Pickup" : a.cat === "movie" ? "Seats" : a.cat === "cafe" ? "Pickup at" : "Deliver to", c.cab ? "Home · Sector 150, Noida" : a.cat === "movie" ? "G12, G13 · M-ticket sent" : a.cat === "cafe" ? "Sector 18 store, Noida" : "Home · Sector 150, Noida"]].map(([k, v, cl]) => `<div class="kv" style="font-size:12.5px;padding:4px 0"><span>${k}</span><b class="${cl || ""}">${v}</b></div>`).join("")}
       <div class="btn-row" style="margin-top:8px"><button class="btn btn-w" style="height:40px;font-size:13px" onclick="go('mycards')">View gift card</button><button class="btn btn-ink" style="height:40px;font-size:13px" onclick="toast('Opening ${a.n}','${a.cat === "movie" ? "Your tickets" : "Live tracking"}','pin')">${a.cat === "movie" ? "View tickets" : "Track on " + a.n}</button></div></div></div>`;
+  }
+  if (c.type === "confirm") {
+    const a = AIAPPS[c.app], items = S.chat[c.cart].card.items;
+    return `<div class="acard" style="padding:14px"><div class="row">${appLogo(c.app, 36)}<div style="flex:1"><b class="small">${a.cat === "movie" ? "Booking" : "Order"} on ${a.n}</b><div class="xs t-muted">${items.reduce((x, it) => x + it.q, 0)} items · Home · Sector 150, Noida</div></div><b>₹${c.total}</b></div>
+      <div class="kv" style="font-size:12.5px;margin-top:8px"><span>Pay from</span><b>${a.n} balance (gift card)</b></div><div class="kv" style="font-size:12.5px"><span>You saved</span><b class="t-p">₹${c.saved}</b></div>
+      ${c.done ? `<div class="pill" style="margin-top:10px;width:100%;justify-content:center;height:40px">${ic("check", 14, "#5B2BE0", 2.6)} Placed</div>` : `<button class="btn btn-p" style="height:46px;margin-top:10px;font-size:14px" onclick="aiPlace(${i})">Place ${a.cat === "movie" ? "booking" : "order"} · ₹${c.total}</button><div class="xs t-muted" style="text-align:center;margin-top:8px">Nothing is ordered until you tap this</div>`}</div>`;
   }
   if (c.type === "recharge") { const pl = PLANS.find(p => p.p === c.amt); const off = c.amt === 299 ? 5 : 0; return `<div class="acard"><div style="height:74px;background:linear-gradient(90deg,rgba(30,16,70,.85),rgba(30,16,70,.35)),url(${IMG.p("mobile")}) center/cover;padding:14px;color:#fff"><b style="font-size:16px">Jio Prepaid · ₹${c.amt}</b><div class="xs" style="opacity:.85">${pl.v} · ${pl.d} · ${pl.x}</div></div><div style="padding:10px 14px 14px">${[["Number", fmtPhone(S.user.phone)], ["Offer", off ? "₹5 off · auto-applied" : "Best price"], ["You pay", inr(c.amt - off)]].map(([k, v]) => `<div class="kv" style="font-size:12.5px;padding:4px 0"><span>${k}</span><b>${v}</b></div>`).join("")}<div class="btn-row" style="margin-top:8px"><button class="btn btn-w" style="height:40px;font-size:13px" onclick="go('mobile')">Change plan</button><button class="btn btn-p" style="height:40px;font-size:13px" onclick="MR.num=S.user.phone;MR.op='Jio';rechargePlan(${c.amt})">Pay ${inr(c.amt - off)}</button></div></div></div>` }
   if (c.type === "bill") return `<div class="acard" style="padding:14px"><div class="row"><span class="ico-box">${ic("bolt", 20)}</span><div><b class="small">BSES Rajdhani Power</b><div class="xs t-muted">CA 1520 8834</div></div></div><div class="between" style="margin:12px 0 6px"><b style="font-size:26px">₹2,340</b><span class="pill red">Due 24 Dec</span></div>${[["Bill date", "04 Dec 2026"], ["Units", "312 kWh"], ["Coins", "Earn 23"]].map(([k, v]) => `<div class="kv" style="font-size:12.5px;padding:3px 0"><span>${k}</span><b>${v}</b></div>`).join("")}<div class="btn-row" style="margin-top:10px"><button class="btn btn-w" style="height:40px;font-size:13px" onclick="S.autopay.electricity=true;save();toast('AutoPay on','BSES will be paid on the due date','clock')">Set AutoPay</button><button class="btn btn-p" style="height:40px;font-size:13px" onclick="payBill('electricity',{biller:'BSES Rajdhani Power Ltd',id:'1520883400'})">Pay ₹2,340</button></div></div>`;
@@ -159,12 +165,19 @@ function aiPayApp(i) {
       S.cards.unshift({id: a.gc, v: c.total, no: Array.from({length: 4}, () => 1000 + Math.floor(Math.random() * 9000)).join(" "), pin: String(100000 + Math.floor(Math.random() * 900000)), exp: `Used on ${a.n} order #${id}`, status: "Used"});
       addOrder({id, cat: a.cat === "movie" ? "exp" : "gift", t: `${a.n} ${a.cat === "movie" ? "booking" : "order"} · gift card ₹${c.total}`, s: `Via SiriPay AI · ${S.chat[c.cart].card.items.length} items`, amt, st: "Delivered", vis: ["card", a.gc], via: r.via});
       addLedger(`${a.n} gift card`, "SiriPay AI order", -amt, "gift"); S.saved += saved; save();
-      const n = S.chat[c.cart].card.items.reduce((x, it) => x + it.q, 0);
-      S.chat.push({k: "ai", src: c.app, srcT: `Gift card applied · ${a.cat === "movie" ? "tickets booked" : "order placed"}`, card: {type: "order", app: c.app, id, n, saved, coins: r.coins}}, {k: "ai", t: `Done! ${a.cat === "movie" ? "Enjoy the show." : "I'll keep you posted on delivery."} You saved <b>₹${saved}</b> with the gift card.`, qr: a.cat === "grocery" ? [["Reorder every week", "toast('Weekly reorder set','Every Saturday, 9 AM','refresh')"], ["Add more items", "aiFocus('Add curd and butter')"]] : [["View gift card", "go('mycards')"]]}); save();
+      S.chat.push({k: "ai", src: c.app, srcT: `₹${c.total} added to your ${a.n} balance`, t: `Gift card bought and added to your ${a.n} balance. Ready to place the ${a.cat === "movie" ? "booking" : "order"}?`, card: {type: "confirm", app: c.app, total: c.total, cart: c.cart, saved, coins: r.coins, id}}); save();
       const i2 = stack.map(s => s.name).lastIndexOf("ai"); stack.splice(i2 + 1, stack.length - i2 - 2).forEach(s => s.el.remove());
       go("ai", {}, {replace: true, anim: "fade"});
       setTimeout(() => { const t = stack[stack.length - 1]; if (t && t.name === "ai") { stack.splice(-2, 1).forEach(s => s.el.remove()) } confetti(60) }, 500);
     }});
+}
+async function aiPlace(i) {
+  const c = S.chat[i].card; if (c.done) return; c.done = true; save(); refresh();
+  const a = AIAPPS[c.app], n = S.chat[c.cart].card.items.reduce((x, it) => x + it.q, 0);
+  aiTyping(true, `${appLogo(c.app, 20).replace("applogo", "")} Placing on ${a.n}…`); await wait(1300); aiTyping(false);
+  aiPush({k: "ai", src: c.app, srcT: `${a.cat === "movie" ? "Booked" : "Order placed"} on ${a.n}`, card: {type: "order", app: c.app, id: c.id, n, saved: c.saved, coins: c.coins}}); confetti(50);
+  await wait(300);
+  aiPush({k: "ai", t: `Done! ${a.cat === "movie" ? "Enjoy the show." : "I'll keep you posted on delivery."} You saved <b>₹${c.saved}</b> with the gift card.`, qr: a.cat === "grocery" ? [["Reorder every week", "toast('Weekly reorder set','Every Saturday, 9 AM','refresh')"], ["Add more items", "aiFocus('Add curd and butter')"]] : [["View gift card", "go('mycards')"]]});
 }
 function aiBookCab(i) {
   const c = S.chat[i].card, o = [["Uber Go", 612], ["Uber Premier", 798], ["Uber XL", 1040]][c.sel], saved = Math.round(o[1] * .02), amt = o[1] - saved;
@@ -211,9 +224,9 @@ R.aiconsent = p => {
   const a = AIAPPS[p.app];
   const can = [["bag", `See your ${a.n} cart${a.cat === "movie" ? ", shows and seats" : " and saved addresses"}`], ["plus", a.cat === "movie" ? "Hold seats when you ask" : "Add or remove items when you ask"], ["check", "Place an order only after you tap Confirm"], ["gift", `Pay with a ${a.n} gift card bought on SiriPay`]];
   const never = [`See your ${a.n} password or saved cards`, "Order or pay on its own", "Share your data with advertisers"];
-  const safe = [["phone", `You verify with an OTP from ${a.n}`], ["lock", "Access is encrypted and expires in 90 days"], ["link", "Disconnect anytime in Profile › Apps"], ["shield", "Consent recorded as per the DPDP Act, 2023"]];
+  const safe = [["phone", `You log in on ${a.n}'s own page with their OTP`], ["lock", "Access is encrypted and expires in 90 days"], ["link", "Disconnect anytime in Profile › Apps"], ["shield", "Consent recorded as per the DPDP Act, 2023"]];
   const html = `${sb()}${hdr("Connect " + a.n)}<div class="scroll"><div class="pad">
-    <div style="text-align:center"><div class="row" style="justify-content:center;gap:12px;margin-top:4px">${appLogo(p.app, 60)}<span style="display:flex;gap:4px">${[3, 5, 3].map(r => `<i style="width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:#D9D3EA"></i>`).join("")}</span><span style="width:60px;height:60px;border-radius:18px;background:linear-gradient(145deg,#7A4DF2,#3F1AB3);display:grid;place-items:center">${ic("sparkle", 28, "#fff")}</span></div>
+    <div style="text-align:center"><div class="row" style="justify-content:center;gap:12px;margin-top:4px">${appLogo(p.app, 60)}<span style="display:flex;gap:4px">${[3, 5, 3].map(r => `<i style="width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:#D9D3EA"></i>`).join("")}</span><span style="width:60px;height:60px;border-radius:18px;background:linear-gradient(145deg,#7A4DF2,#3F1AB3);display:grid;place-items:center">${aiLogo(40)}</span></div>
       <div class="h2" style="margin-top:16px">SiriPay AI wants to connect to ${a.n}</div><div class="small t-muted" style="margin-top:6px">Read what it can do before you allow</div></div>
     <div class="cap" style="margin:22px 0 8px">SiriPay AI will be able to</div>
     <div class="card list">${can.map(([i, t]) => `<div class="li" style="cursor:default;padding:12px 14px"><span class="ico-box" style="width:32px;height:32px;border-radius:10px">${ic(i, 16)}</span><div class="grow small b" style="color:var(--ink2)">${t}</div></div>`).join("")}</div>
@@ -223,24 +236,32 @@ R.aiconsent = p => {
     <div class="card p16">${safe.map(([i, t], k) => `<div class="row small" style="${k ? "margin-top:10px" : ""};color:var(--ink2)">${ic(i, 17, "#5B2BE0")} ${t}</div>`).join("")}</div>
     <div class="row small" style="margin:18px 0 6px;cursor:pointer;align-items:flex-start" id="agree"><span class="check" style="margin-top:1px">${ic("check", 14, "#fff", 2.6)}</span><span class="t-muted">I allow SiriPay AI to access my ${a.n} account as listed above, using <b style="color:var(--ink)">${fmtPhone(S.user.phone)}</b></span></div>
   </div></div>
-  <div class="cta"><button class="btn btn-p dis" id="al">Allow &amp; verify with OTP</button><button class="btn" style="height:44px;color:var(--muted);margin-top:4px" onclick="S.aiPending=null;save();back()">Don't allow</button></div>`;
+  <div class="cta"><button class="btn btn-p dis" id="al">Continue to ${a.n} login</button><button class="btn" style="height:44px;color:var(--muted);margin-top:4px" onclick="S.aiPending=null;save();back()">Don't allow</button></div>`;
   return {html, mount: el => { let ok = false; $("#agree", el).onclick = () => { ok = !ok; $(".check", el).classList.toggle("on", ok); $("#al", el).classList.toggle("dis", !ok) }; $("#al", el).onclick = () => go("aiotp", {app: p.app}, {replace: true}) }};
 };
 R.aiotp = p => {
-  const a = AIAPPS[p.app];
-  const html = `${sb()}${hdr("", {right: ""})}<div class="scroll"><div class="pad">
-    <div class="row">${appLogo(p.app, 52)}<span class="ico-box" style="width:26px;height:26px;border-radius:50%">${ic("link", 14)}</span><span style="width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#7A4DF2,#3F1AB3);display:grid;place-items:center">${ic("sparkle", 24, "#fff")}</span></div>
-    <div class="h1" style="margin-top:22px">Verify with ${a.n}</div><div class="small t-muted" style="margin-top:6px">Enter the OTP ${a.n} sent to</div><div class="b" style="margin:4px 0 22px">${fmtPhone(S.user.phone)}</div>
-    <div class="otp" id="otp">${[0, 1, 2].map(() => `<div class="box"></div>`).join("")}<span class="dash"></span>${[3, 4, 5].map(() => `<div class="box"></div>`).join("")}<input id="oi" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
-    <div class="otp-msg" id="om"><span class="t-muted small">Type any 6 digits</span></div>
-    <div class="row xs" style="margin-top:14px;background:var(--pl);border-radius:16px;padding:12px 14px;color:var(--pd);align-items:flex-start">${ic("shield", 18, "#5B2BE0")}<div><b>This links your ${a.n} account to SiriPay AI.</b><div class="t-p" style="margin-top:2px">We don't see your ${a.n} password or payment details.</div></div></div>
-  </div></div><div class="cta"><button class="btn btn-p dis" id="go">Verify &amp; connect</button></div>`;
+  const a = AIAPPS[p.app], dark = a.color !== "#F8CB46", fg = dark ? "#fff" : "#1C1C1C";
+  const html = `<div style="flex:none;background:${a.color};color:${fg}">${sb(!dark ? false : true)}<div class="row" style="padding:4px 16px 14px"><button class="ibtn" style="background:rgba(255,255,255,.2);box-shadow:none;color:${fg}" onclick="back()">${ic("x", 18, fg)}</button><div style="flex:1;text-align:center" class="small b">${a.n.toLowerCase()}.com · secure login ${ic("lock", 12, fg)}</div><span class="spacer"></span></div></div>
+  <div class="scroll"><div class="pad" style="padding-top:26px">
+    <div style="text-align:center">${appLogo(p.app, 64)}<div class="h2" style="margin-top:14px" id="ttl">Log in to ${a.n}</div><div class="small t-muted" style="margin-top:4px" id="sub">${a.n} sent an OTP to ${fmtPhone(S.user.phone)}</div></div>
+    <div id="stage" style="margin-top:26px"><div style="display:flex;justify-content:center"><div class="otp" id="otp">${[0, 1, 2].map(() => `<div class="box"></div>`).join("")}<span class="dash"></span>${[3, 4, 5].map(() => `<div class="box"></div>`).join("")}<input id="oi" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div></div>
+      <div class="otp-msg" id="om" style="justify-content:center"><span class="t-muted small">Type any 6 digits</span></div></div>
+    <div class="row xs t-muted" style="justify-content:center;margin-top:30px;gap:6px">${ic("shield", 14)} This page is run by ${a.n}. SiriPay never sees this OTP.</div>
+  </div></div><div class="cta" id="cta"><button class="btn dis" id="go" style="background:${a.color};color:${fg}">Verify</button></div>`;
   return {html, mount: el => {
-    const i = $("#oi", el), bx = $$(".box", el), b = $("#go", el);
-    let done = false; const wrap = $("#otp", el);
+    const i = $("#oi", el), b = $("#go", el); let done = false; const wrap = $("#otp", el);
     const paint = () => { otpPaint(wrap, i, done); b.classList.toggle("dis", i.value.length < 6) };
     i.oninput = () => { i.value = i.value.replace(/\D/g, "").slice(0, 6); paint(); if (i.value.length === 6) setTimeout(verify, 250) }; i.onfocus = i.onblur = paint; wrap.onclick = () => i.focus(); setTimeout(() => i.focus(), 400);
-    const verify = async () => { if (done || i.value.length < 6) return; done = true; i.blur(); paint(); b.innerHTML = `<span class="spin"></span> Connecting`; $("#om", el).innerHTML = `<span class="t-muted small">Verifying with ${a.n}…</span>`; await otpMerge(wrap); await wait(900); await otpDone(wrap, true); S.apps[p.app] = true; S.appsAt = S.appsAt || {}; S.appsAt[p.app] = Date.now(); save(); markDirty(); go("aiconnected", {app: p.app}, {replace: true}) };
+    const verify = async () => {
+      if (done || i.value.length < 6) return; done = true; i.blur(); paint(); b.innerHTML = `<span class="spin"></span> Verifying`;
+      await otpMerge(wrap); await wait(900); await otpDone(wrap, true); await wait(200);
+      // the brand's own consent step (OAuth)
+      $("#ttl", el).textContent = `Allow SiriPay AI?`; $("#sub", el).textContent = `${a.n} account · ${fmtPhone(S.user.phone)}`;
+      $("#stage", el).innerHTML = `<div class="card list" style="animation:rv .4s both">${[["bag", a.cat === "movie" ? "View shows and hold seats" : "View and edit your cart"], ["pin", "Use your saved addresses"], ["check", "Place orders you confirm"], ["receipt", "See order status"]].map(([x, y]) => `<div class="li" style="cursor:default;padding:12px 14px">${ic(x, 18, "#3A3550")}<div class="grow small b" style="color:var(--ink2)">${y}</div></div>`).join("")}</div><div class="xs t-muted" style="text-align:center;margin-top:12px">You can remove access anytime in ${a.n} › Settings</div>`;
+      $("#cta", el).innerHTML = `<div class="btn-row"><button class="btn btn-w" id="dn">Deny</button><button class="btn" id="ok" style="background:${a.color};color:${fg}">Allow</button></div>`;
+      $("#dn", el).onclick = () => { S.aiPending = null; save(); back(); toast(`${a.n} not connected`, "You denied access", "info") };
+      $("#ok", el).onclick = () => { S.apps[p.app] = true; S.appsAt = S.appsAt || {}; S.appsAt[p.app] = Date.now(); save(); markDirty(); go("aiconnected", {app: p.app}, {replace: true}) };
+    };
     b.onclick = verify;
   }};
 };

@@ -108,7 +108,7 @@ function markDirty() { stack.forEach(s => s.dirty = true) }
 function navBar(active) {
   const items = [["home", "home", "Home"], ["gifthome", "gift", "Gift cards"], ["ai", "sparkle", "SiriPay AI"], ["orders", "receipt", "Orders"], ["profile", "person", "Profile"]];
   return `<nav class="nav">${items.map(([k, i, l]) => k === "ai"
-    ? `<button class="navai" onclick="go('ai')" aria-label="SiriPay AI"><span class="mid">${ic("sparkle", 24, "#fff", 1.8)}</span><span class="lb">${l}</span></button>`
+    ? `<button class="navai" onclick="go('ai')" aria-label="SiriPay AI"><span class="mid"><img src="assets/fav.svg" alt="" style="width:40px;height:40px;position:relative;z-index:1"></span><span class="lb">${l}</span></button>`
     : `<button class="${active === k ? "on" : ""}" onclick="${active === k ? "scrollTopNow()" : `tab('${k}')`}" aria-label="${l}"><span class="nb">${ic(i, 22, "currentColor", active === k ? 2.1 : 1.8)}</span><span class="lb">${l}</span></button>`).join("")}</nav>`;
 }
 function scrollTopNow() { const sc = stack[stack.length - 1]?.el.querySelector(".scroll"); sc && sc.scrollTo({top: 0, behavior: "smooth"}) }

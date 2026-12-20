@@ -89,7 +89,7 @@ R.metalok = p => {
     <div style="text-align:left;margin-top:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px 16px" class="rv">${[["Amount paid", inr(p.a, 2)], ["Rate", `${inr(M.rate, 2)}/g + GST`], ["Locker balance", `${(p.m === "gold" ? S.gold : S.silver).toFixed(4)} g`], ["Paid via", p.via], ["Invoice", "Sent to email"]].map(([k, v]) => `<div class="kv"><span style="color:rgba(255,255,255,.65)">${k}</span><b>${v}</b></div>`).join("")}</div>
     <div class="coinbox" style="margin-top:12px;text-align:left">${coinIc()} ${p.coins} SiriPay Coins earned</div>
   </div></div>
-  <div class="cta" style="background:none;position:relative"><button class="btn" style="background:rgba(255,255,255,.12);color:#fff" onclick="sipSheet()">Start a daily ${M.short} SIP</button><button class="btn btn-w" style="margin-top:10px" onclick="tab('home')">Done</button></div>`;
+  <div class="cta" style="background:none;position:relative"><button class="btn" style="background:rgba(255,255,255,.12);color:#fff" onclick="tab('home');setTimeout(()=>go('metal',{m:'${p.m}'}),350)">View my locker</button><button class="btn btn-w" style="margin-top:10px" onclick="tab('home')">Done</button></div>`;
   return {html, dark: true, mount: () => setTimeout(() => confetti(60), 500)};
 };
 function sellSheet(m) {
@@ -103,7 +103,7 @@ function sellSheet(m) {
       const draw = () => { $("#sg", sh).textContent = `${g.toFixed(4)} g`; $("#sa", sh).textContent = `You get ${inr(g * M.p * .97, 2)}`; $("#sr", sh).value = g; $("#sb", sh).textContent = `Sell for ${inr(g * M.p * .97)}` };
       $("#sr", sh).oninput = e => { g = +e.target.value; draw() };
       $$("[data-x]", sh).forEach(b => b.onclick = () => { g = +(own * b.dataset.x / 100).toFixed(4); draw() });
-      $("#sb", sh).onclick = async () => { const b = $("#sb", sh); b.innerHTML = `<span class="spin"></span> Selling`; await wait(1100); const amt = Math.round(g * M.p * .97); if (m === "gold") S.gold -= g; else S.silver -= g;  addOrder({id: "SPS" + Date.now().toString().slice(-8), cat: "gold", t: `Sold ${M.short} · ${g.toFixed(4)} g`, s: "To HDFC •• 2210", amt, st: "Credited", vis: ["ph", M.ph]}); save(); closeSheet(() => { refresh(); toast(`${inr(amt)} on its way to your bank`, `Sold ${g.toFixed(4)} g ${M.short}`, "wallet"); confetti(30) }) };
+      $("#sb", sh).onclick = async () => { const b = $("#sb", sh); b.innerHTML = `<span class="spin"></span> Selling`; await wait(1100); const amt = Math.round(g * M.p * .97); if (m === "gold") S.gold -= g; else S.silver -= g;  addOrder({id: "SPS" + Date.now().toString().slice(-8), cat: "gold", t: `Sold ${M.short} · ${g.toFixed(4)} g`, s: "To HDFC •• 2210", amt, st: "Credited", vis: ["ph", M.ph]}); save(); markDirty(); closeSheet(() => go("success", {title: `${M.short} sold`, amount: amt, sub: `${g.toFixed(4)} g of ${M.n} at ${inr(M.p * .97, 2)}/g`, rows: [["Credited to", "HDFC Bank •• 2210"], ["Locker balance", `${(m === "gold" ? S.gold : S.silver).toFixed(4)} g`], ["Transaction ID", rid("SPG")], ["Arrives", "Within 24 hours"]], primaryGo: "back()"})) };
       draw();
     }});
 }
